@@ -86,12 +86,15 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 
 /* ══════ FEED ══════ */
 .feed{display:flex;flex-direction:column;gap:1rem;margin-top:1rem}
+
+/* ── کارت پست: ساختار انعطاف‌پذیر برای یکسان‌سازی ── */
 .post-card{
   position:relative;padding:1.3rem 1.4rem 1.1rem;
   border-radius:20px;background:var(--panel);border:1px solid var(--stroke);
   backdrop-filter:blur(16px);cursor:pointer;text-align:right;
   transition:transform .4s var(--ease),border-color .4s var(--ease),box-shadow .4s var(--ease),background .3s;
   animation:cardIn .5s ease forwards;
+  display:flex;flex-direction:column;
 }
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 .post-card:hover{
@@ -100,7 +103,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
   background:rgba(255,255,255,.06);
   transform:translateY(-3px);
 }
-.post-head{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.9rem}
+.post-head{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.9rem;flex:none}
 .post-avatar{
   width:46px;height:46px;border-radius:14px;flex:none;
   display:grid;place-items:center;font-weight:900;font-size:1rem;color:#001830;
@@ -121,34 +124,57 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 .post-cat.edu{background:rgba(217,194,0,.13);color:var(--gold);border-color:rgba(217,194,0,.4)}
 .post-cat.news{background:rgba(95,168,211,.13);color:var(--blue);border-color:rgba(95,168,211,.4)}
 .post-cat.personal{background:rgba(125,219,160,.13);color:var(--green);border-color:rgba(125,219,160,.4)}
-.post-title{font-size:1.05rem;font-weight:900;letter-spacing:-.02em;color:var(--text);line-height:1.5;margin-bottom:.6rem}
 
-/* ── تامنیل ── */
-.post-thumb,
-.post-page-thumb{
+/* ── عنوان: ۲ خط ثابت ── */
+.post-title{
+  font-size:1.05rem;font-weight:900;letter-spacing:-.02em;color:var(--text);
+  line-height:1.5;margin-bottom:.6rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;min-height:3.15em;
+}
+
+/* ── تامنیل: نسبت ۱۶:۹ ثابت ── */
+.post-thumb{
   position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
   border-radius:14px;border:1px solid var(--stroke);
   background:#0a1526;cursor:zoom-in;
-  margin-bottom:.8rem;
+  margin-bottom:.8rem;flex:none;
 }
-.post-thumb img,
-.post-page-thumb img{
+.post-thumb img{
   width:100%;height:100%;object-fit:cover;display:block;
   transition:transform .5s var(--ease);
 }
 .post-card:hover .post-thumb img{transform:scale(1.03)}
-.post-thumb::after,
-.post-page-thumb::after{
+.post-thumb::after{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(to top,rgba(0,0,0,.35),transparent 40%);
 }
 
+/* ── متن: ۳ خط ثابت ── */
 .post-text{
   color:var(--muted);font-size:.84rem;line-height:1.9;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
   overflow:hidden;margin-bottom:.4rem;
+  min-height:5.7em;flex:none;
 }
-.post-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+
+/* ── لینک‌ها و تگ‌ها: اسکرول افقی بدون scrollbar ── */
+.post-links,
+.post-tags{
+  display:flex;gap:.4rem;
+  overflow-x:auto;overflow-y:hidden;
+  flex-wrap:nowrap;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch;
+  margin-top:.6rem;
+  padding-bottom:2px;
+}
+.post-links::-webkit-scrollbar,
+.post-tags::-webkit-scrollbar{display:none}
+.post-links > *,
+.post-tags > *{flex:0 0 auto;white-space:nowrap}
+
 .post-link{
   display:inline-flex;align-items:center;gap:.35rem;
   padding:.4rem .8rem;border-radius:99px;
@@ -157,9 +183,14 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 }
 .post-link:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-1px)}
 .post-link i{font-size:.65rem}
-.post-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
 .post-tag{font-size:.62rem;padding:.2rem .55rem;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--muted);font-weight:600}
-.post-foot{display:flex;align-items:center;gap:.5rem;padding-top:.8rem;margin-top:.8rem;border-top:1px solid var(--stroke);flex-wrap:wrap}
+
+/* ── فوتر: همیشه پایین کارت ── */
+.post-foot{
+  display:flex;align-items:center;gap:.5rem;
+  padding-top:.8rem;margin-top:auto;
+  border-top:1px solid var(--stroke);flex-wrap:wrap;
+}
 .post-action{
   display:inline-flex;align-items:center;gap:.35rem;
   padding:.4rem .8rem;border-radius:99px;
@@ -178,6 +209,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 }
 .post-more:hover{gap:.55rem}
 .post-more i{font-size:.65rem}
+
 .empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.88rem;border-radius:18px;background:var(--panel);border:1px dashed var(--stroke)}
 .empty i{font-size:2rem;color:var(--gold);display:block;margin-bottom:.7rem;opacity:.5}
 
@@ -204,13 +236,57 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 .post-page-date{font-size:.72rem;color:var(--muted);display:inline-flex;align-items:center;gap:.35rem}
 .post-page-date i{color:var(--gold);font-size:.65rem}
 .post-page-title{font-size:clamp(1.2rem,4vw,1.7rem);font-weight:900;letter-spacing:-.02em;line-height:1.4;margin-bottom:1rem}
+.post-page-thumb{
+  position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+  border-radius:14px;border:1px solid var(--stroke);
+  background:#0a1526;cursor:zoom-in;
+  margin-bottom:1rem;
+}
+.post-page-thumb img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.post-page-thumb::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.35),transparent 40%);
+}
 
 /* ── محتوای پست ── */
 .post-page-body{color:var(--text);font-size:.92rem;line-height:2}
-.post-page-body p{margin-bottom:.9rem}
+.post-page-body p{margin-bottom:1.1rem}
 .post-page-body p:last-child{margin-bottom:0}
-.pc-heading{font-size:1.1rem;font-weight:900;letter-spacing:-.02em;color:var(--text);margin:1.4rem 0 .7rem;padding-right:.7rem;border-right:3px solid var(--gold);line-height:1.5}
+
+/* هدینگ با بولت طلایی و قابلیت کلیک */
+.pc-heading{
+  font-size:1.22rem;font-weight:900;letter-spacing:-.02em;color:var(--text);
+  margin:2.2rem 0 1.1rem;
+  padding:.7rem 2.2rem .7rem 1rem;
+  line-height:1.6;position:relative;
+  background:linear-gradient(90deg, rgba(217,194,0,.09), transparent 75%);
+  border-right:4px solid var(--gold);
+  border-radius:0 10px 10px 0;
+  transition:background .3s, border-color .3s;
+}
+.pc-heading::before{
+  content:"";
+  position:absolute;right:.7rem;top:50%;
+  transform:translateY(-50%);
+  width:11px;height:11px;background:var(--gold);border-radius:50%;
+  box-shadow:0 0 14px rgba(217,194,0,.8);
+}
 .pc-heading:first-child{margin-top:0}
+a.pc-heading{display:block;text-decoration:none;cursor:pointer}
+a.pc-heading:hover{
+  background:linear-gradient(90deg, rgba(217,194,0,.18), transparent 75%);
+  border-right-color:#e6ce0a;
+}
+a.pc-heading::after{
+  content:"\f35d";
+  font-family:"Font Awesome 6 Free";font-weight:900;
+  position:absolute;left:1rem;top:50%;transform:translateY(-50%);
+  font-size:.7rem;color:var(--gold);opacity:.6;transition:opacity .3s;
+}
+a.pc-heading:hover::after{opacity:1}
+
 .pc-figure{margin:1.2rem 0;display:flex;flex-direction:column;gap:.4rem}
 .pc-img{
   width:100%;max-height:520px;object-fit:contain;
@@ -220,6 +296,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 }
 .pc-img:hover{border-color:var(--gold)}
 .pc-caption{text-align:center;font-size:.72rem;color:var(--muted);font-style:italic;padding:0 .5rem}
+
 .pc-link{
   display:flex;align-items:center;gap:.8rem;
   padding:.9rem 1rem;border-radius:13px;
@@ -234,6 +311,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 .pc-link-body small{font-size:.72rem;color:var(--muted)}
 .pc-link-url{font-family:"Space Grotesk",ui-monospace,monospace;font-size:.68rem;color:var(--gold);opacity:.7;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-link-icon{color:var(--gold);font-size:.7rem;opacity:.6;flex:none}
+
 .pc-quote{
   margin:1.2rem 0;padding:1rem 1.2rem;border-radius:13px;
   background:rgba(217,194,0,.05);border-right:3px solid var(--gold);
@@ -242,9 +320,11 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 .pc-quote > i{position:absolute;top:.7rem;left:1rem;color:var(--gold);opacity:.25;font-size:1.5rem}
 .pc-quote p{font-style:italic;color:var(--text);font-size:.9rem;line-height:1.9;margin:0}
 .pc-quote cite{display:block;margin-top:.5rem;font-size:.72rem;color:var(--muted);font-style:normal}
+
 .pc-list{margin:.8rem 1.5rem .8rem 1rem;padding:0;color:var(--text);font-size:.9rem;line-height:1.9}
 .pc-list li{margin-bottom:.35rem;padding-right:.4rem}
 .pc-list li::marker{color:var(--gold);font-weight:800}
+
 .pc-code{
   margin:1rem 0;padding:1rem 1.2rem;border-radius:11px;
   background:#000812;border:1px solid var(--stroke);
@@ -335,8 +415,8 @@ footer a{color:var(--gold);font-weight:700}
   .post-card{padding:1rem 1rem .9rem;border-radius:16px}
   .post-avatar{width:40px;height:40px;border-radius:12px;font-size:.9rem}
   .post-avatar.lg{width:52px;height:52px;border-radius:15px;font-size:1.1rem}
-  .post-title{font-size:.95rem}
-  .post-text{font-size:.78rem}
+  .post-title{font-size:.95rem;min-height:2.85em}
+  .post-text{font-size:.78rem;min-height:5.3em}
   .post-action{font-size:.65rem;padding:.35rem .65rem}
   .post-more{font-size:.7rem}
   .post-page{padding:1.2rem 1rem;border-radius:18px}
@@ -346,7 +426,8 @@ footer a{color:var(--gold);font-weight:700}
   .post-page-actions .post-action{width:100%}
   .to-top{width:46px;height:46px;border-radius:14px}
   footer .wrap{flex-direction:column;align-items:flex-start}
-  .pc-heading{font-size:1rem}
+  .pc-heading{font-size:1rem;padding:.6rem 1.9rem .6rem .9rem;margin:1.8rem 0 .9rem}
+  .pc-heading::before{right:.55rem;width:9px;height:9px}
   .pc-link{padding:.75rem .85rem}
 }
 
@@ -361,7 +442,6 @@ footer a{color:var(--gold);font-weight:700}
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  /* مخفی کردن همه چیز غیر از پست */
   .bg, #stars, header, footer, .to-top, .mbtn, .toast, #lightbox,
   .back-link, .post-page-actions, .pdf-hint, #relatedSection,
   .related-title, .post-page-cat-row .post-page-date:nth-of-type(2),
@@ -383,45 +463,38 @@ footer a{color:var(--gold);font-weight:700}
   .post-page-title{color: #111 !important}
   .post-page-body{color: #222 !important}
   .post-page-body p{color: #222 !important; orphans: 3; widows: 3}
-  .post-avatar{
-    background: #e8e8e8 !important;
-    color: #333 !important;
-    box-shadow: none !important;
-  }
+  .post-avatar{background: #e8e8e8 !important;color: #333 !important;box-shadow: none !important}
   .post-avatar.lg{background: #e8e8e8 !important}
   .post-page-meta b{color: #111 !important}
   .post-page-meta small{color: #666 !important}
   .post-page-date{color: #666 !important}
-  .post-cat{
-    background: #f5f5f5 !important;
-    border: 1px solid #ccc !important;
-    color: #333 !important;
-  }
-  /* تامنیل */
+  .post-cat{background: #f5f5f5 !important;border: 1px solid #ccc !important;color: #333 !important}
   .post-page-thumb{
-    border: 1px solid #ddd !important;
-    background: #f5f5f5 !important;
-    page-break-inside: avoid;
-    cursor: default !important;
+    border: 1px solid #ddd !important;background: #f5f5f5 !important;
+    page-break-inside: avoid;cursor: default !important;
   }
-  .post-page-thumb img{max-height: 85mm !important; object-fit: contain !important; width: auto !important; height: auto !important; margin: 0 auto}
+  .post-page-thumb img{max-height: 85mm !important;object-fit: contain !important;width: auto !important;height: auto !important;margin: 0 auto}
   .post-page-thumb::after{display: none !important}
-  /* محتوا */
-  .pc-heading{color: #111 !important; border-color: #999 !important; page-break-after: avoid}
+  .pc-heading{
+    color: #111 !important;border-color: #999 !important;
+    page-break-after: avoid;
+    background: none !important;
+    border-right: 3px solid #999 !important;
+    border-radius: 0 !important;
+    padding-right: 1.5rem !important;
+  }
+  .pc-heading::before{background:#999 !important;box-shadow:none !important}
+  .pc-heading::after{display:none !important}
   .pc-figure{page-break-inside: avoid; margin: .8rem 0 !important}
   .pc-img{
-    max-height: 100mm !important;
-    object-fit: contain !important;
-    border: 1px solid #ddd !important;
-    background: #f9f9f9 !important;
+    max-height: 100mm !important;object-fit: contain !important;
+    border: 1px solid #ddd !important;background: #f9f9f9 !important;
     cursor: default !important;
   }
   .pc-caption{color: #666 !important}
   .pc-link{
-    background: #f9f9f9 !important;
-    border: 1px solid #ccc !important;
-    color: #111 !important;
-    text-decoration: none !important;
+    background: #f9f9f9 !important;border: 1px solid #ccc !important;
+    color: #111 !important;text-decoration: none !important;
     page-break-inside: avoid;
   }
   .pc-link-body b{color: #111 !important}
@@ -429,8 +502,7 @@ footer a{color:var(--gold);font-weight:700}
   .pc-link-url{color: #666 !important}
   .pc-link-icon, .pc-link > i:first-child{color: #888 !important}
   .pc-quote{
-    background: #f9f9f9 !important;
-    border-right: 3px solid #999 !important;
+    background: #f9f9f9 !important;border-right: 3px solid #999 !important;
     page-break-inside: avoid;
   }
   .pc-quote > i{color: #999 !important; opacity: .4 !important}
@@ -438,29 +510,15 @@ footer a{color:var(--gold);font-weight:700}
   .pc-quote cite{color: #666 !important}
   .pc-list{color: #222 !important}
   .pc-list li::marker{color: #999 !important}
-  .pc-code{
-    background: #f5f5f5 !important;
-    color: #111 !important;
-    border: 1px solid #ddd !important;
-    page-break-inside: avoid;
-  }
-  /* لینک‌های خارجی: آدرس بعد از متن */
+  .pc-code{background: #f5f5f5 !important;color: #111 !important;border: 1px solid #ddd !important;page-break-inside: avoid}
   .post-page-body a[href^="http"]:not(.pc-link):after,
   .pc-link:after{
     content: " (" attr(href) ")";
-    font-size: .8em;
-    color: #666;
-    direction: ltr;
-    unicode-bidi: embed;
+    font-size: .8em;color: #666;
+    direction: ltr;unicode-bidi: embed;
   }
-  /* تگ‌ها */
-  .post-tags .post-tag{
-    background: #f0f0f0 !important;
-    border: 1px solid #ddd !important;
-    color: #555 !important;
-  }
-  /* عنوان صفحه */
-  .post-page-title{ page-break-after: avoid; }
+  .post-tags .post-tag{background: #f0f0f0 !important;border: 1px solid #ddd !important;color: #555 !important}
+  .post-page-title{page-break-after: avoid}
 }
 </style>
 </head>
@@ -639,7 +697,7 @@ const CAT_INFO = {
   personal: { label: 'شخصی',   icon: 'fa-solid fa-heart' }
 };
 
-/* ══════ استخراج متن پیش‌نمایش از content ══════ */
+/* ══════ استخراج متن پیش‌نمایش ══════ */
 function previewText(post){
   if (post.content && Array.isArray(post.content)){
     return post.content
@@ -824,6 +882,9 @@ function renderContentBlocks(content){
       case 'text':
         return `<p>${esc(block.value).replace(/\n/g, '<br>')}</p>`;
       case 'heading':
+        if (block.url){
+          return `<a class="pc-heading" href="${esc(block.url)}" target="_blank" rel="noopener">${esc(block.value)}</a>`;
+        }
         return `<h3 class="pc-heading">${esc(block.value)}</h3>`;
       case 'image':
         return `<figure class="pc-figure">
@@ -915,7 +976,6 @@ function renderSinglePost(id){
     <p class="pdf-hint"><i class="fa-solid fa-circle-info"></i> در پنجره پرینت، گزینه «Save as PDF» را انتخاب کنید</p>
   `;
 
-  // ایونت‌های دکمه‌ها
   page.querySelectorAll('.post-action').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -932,20 +992,17 @@ function renderSinglePost(id){
     });
   });
 
-  // کلیک روی تامنیل → لایت‌باکس
   const thumb = page.querySelector('.post-page-thumb');
   if (thumb){
     thumb.addEventListener('click', () => openLightbox(thumb.dataset.img, ''));
   }
 
-  // کلیک روی تصاویر محتوا → لایت‌باکس
   page.querySelectorAll('.pc-img').forEach(img => {
     img.addEventListener('click', () => {
       openLightbox(img.src, img.dataset.caption || '');
     });
   });
 
-  // پست‌های مرتبط
   let related = POSTS.filter(p => p.id !== id && p.category === post.category);
   if (related.length < 2) related = POSTS.filter(p => p.id !== id);
   related = related.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
