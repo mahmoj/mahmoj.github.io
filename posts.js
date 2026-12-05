@@ -27,7 +27,7 @@
 
 const AUTHOR = {
   name: 'مهدی مجاهد',
-  handle: 'mahdi',
+  handle: 'mahmoj_ir',
   avatar: 'م'   // حرف اول یا مسیر تصویر: 'img/avatar.jpg'
 };
 
