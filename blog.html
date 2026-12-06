@@ -20,6 +20,7 @@
   --soft:rgba(217,194,0,.13);--ease:cubic-bezier(.16,1,.3,1);
   --ease-2:cubic-bezier(.34,1.56,.64,1);
   --blue:#5FA8D3;--green:#7DDBA0;
+  --read-scale: 1;
 }
 html{scroll-behavior:smooth;overflow-x:clip;max-width:100%;-webkit-text-size-adjust:100%}
 @supports not (overflow: clip){html{overflow-x:hidden}}
@@ -196,15 +197,50 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 .empty i{font-size:2rem;color:var(--gold);display:block;margin-bottom:.7rem;opacity:.5}
 
 /* ══════ SINGLE POST ══════ */
+.post-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.7rem;flex-wrap:wrap;margin-bottom:.5rem;
+}
 .back-link{
   display:inline-flex;align-items:center;gap:.45rem;
   padding:.55rem 1rem;border-radius:99px;
   background:var(--panel);border:1px solid var(--stroke);
   color:var(--text);font-size:.78rem;font-weight:700;
-  transition:.3s;margin-bottom:.5rem;
+  transition:.3s;margin-bottom:0;
 }
 .back-link i{color:var(--gold)}
 .back-link:hover{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+
+/* ── کنترل اندازه متن ── */
+.read-controls{
+  display:inline-flex;align-items:center;gap:.2rem;
+  background:var(--panel);border:1px solid var(--stroke);
+  border-radius:99px;padding:.25rem;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  flex:none;
+}
+.read-controls button{
+  min-width:34px;height:34px;padding:0 .55rem;
+  border-radius:50%;
+  font-size:.74rem;font-weight:800;
+  color:var(--muted);
+  transition:.3s var(--ease);
+  display:grid;place-items:center;
+  font-family:"Vazirmatn",sans-serif;
+  line-height:1;
+}
+.read-controls button:hover:not(:disabled){
+  background:var(--soft);color:var(--gold);
+}
+.read-controls button:active:not(:disabled){transform:scale(.92)}
+.read-controls button:disabled{
+  opacity:.3;cursor:not-allowed;
+}
+.read-controls button.reset{
+  color:var(--gold);font-size:.82rem;font-weight:900;
+  border-radius:99px;
+}
+
 .post-page{
   padding:1.6rem clamp(1.1rem,3vw,2rem);
   border-radius:22px;background:var(--panel);border:1px solid var(--stroke);
@@ -230,19 +266,26 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
   background:linear-gradient(to top,rgba(0,0,0,.35),transparent 40%);
 }
 
-.post-page-body{color:var(--text);font-size:.92rem;line-height:2}
+/* ── محتوای پست (متن‌ها با read-scale مقیاس می‌شن) ── */
+.post-page-body{
+  color:var(--text);
+  font-size:calc(.92rem * var(--read-scale));
+  line-height:2;
+  transition:font-size .25s var(--ease);
+}
 .post-page-body p{margin-bottom:1.1rem}
 .post-page-body p:last-child{margin-bottom:0}
 
 .pc-heading{
-  font-size:1.22rem;font-weight:900;letter-spacing:-.02em;color:var(--text);
+  font-size:calc(1.22rem * var(--read-scale));
+  font-weight:900;letter-spacing:-.02em;color:var(--text);
   margin:2.2rem 0 1.1rem;
   padding:.7rem 2.2rem .7rem 1rem;
   line-height:1.6;position:relative;
   background:linear-gradient(90deg, rgba(217,194,0,.09), transparent 75%);
   border-right:4px solid var(--gold);
   border-radius:0 10px 10px 0;
-  transition:background .3s, border-color .3s;
+  transition:background .3s, border-color .3s, font-size .25s var(--ease);
 }
 .pc-heading::before{
   content:"";position:absolute;right:.7rem;top:50%;
@@ -270,7 +313,7 @@ a.pc-heading:hover::after{opacity:1}
   cursor:zoom-in;background:#0a1526;transition:border-color .3s;
 }
 .pc-img:hover{border-color:var(--gold)}
-.pc-caption{text-align:center;font-size:.72rem;color:var(--muted);font-style:italic;padding:0 .5rem}
+.pc-caption{text-align:center;font-size:calc(.72rem * var(--read-scale));color:var(--muted);font-style:italic;padding:0 .5rem;transition:font-size .25s var(--ease)}
 
 .pc-link{
   display:flex;align-items:center;gap:.8rem;
@@ -282,8 +325,8 @@ a.pc-heading:hover::after{opacity:1}
 .pc-link:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-2px)}
 .pc-link > i:first-child{font-size:1.1rem;color:var(--gold);flex:none}
 .pc-link-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
-.pc-link-body b{font-size:.85rem;font-weight:800;color:var(--text)}
-.pc-link-body small{font-size:.72rem;color:var(--muted)}
+.pc-link-body b{font-size:calc(.85rem * var(--read-scale));font-weight:800;color:var(--text);transition:font-size .25s var(--ease)}
+.pc-link-body small{font-size:calc(.72rem * var(--read-scale));color:var(--muted);transition:font-size .25s var(--ease)}
 .pc-link-url{font-family:"Space Grotesk",ui-monospace,monospace;font-size:.68rem;color:var(--gold);opacity:.7;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-link-icon{color:var(--gold);font-size:.7rem;opacity:.6;flex:none}
 
@@ -293,10 +336,16 @@ a.pc-heading:hover::after{opacity:1}
   position:relative;
 }
 .pc-quote > i{position:absolute;top:.7rem;left:1rem;color:var(--gold);opacity:.25;font-size:1.5rem}
-.pc-quote p{font-style:italic;color:var(--text);font-size:.9rem;line-height:1.9;margin:0}
-.pc-quote cite{display:block;margin-top:.5rem;font-size:.72rem;color:var(--muted);font-style:normal}
+.pc-quote p{font-style:italic;color:var(--text);font-size:calc(.9rem * var(--read-scale));line-height:1.9;margin:0;transition:font-size .25s var(--ease)}
+.pc-quote cite{display:block;margin-top:.5rem;font-size:calc(.72rem * var(--read-scale));color:var(--muted);font-style:normal;transition:font-size .25s var(--ease)}
 
-.pc-list{margin:.8rem 1.5rem .8rem 1rem;padding:0;color:var(--text);font-size:.9rem;line-height:1.9}
+.pc-list{
+  margin:.8rem 1.5rem .8rem 1rem;padding:0;
+  color:var(--text);
+  font-size:calc(.9rem * var(--read-scale));
+  line-height:1.9;
+  transition:font-size .25s var(--ease);
+}
 .pc-list li{margin-bottom:.35rem;padding-right:.4rem}
 .pc-list li::marker{color:var(--gold);font-weight:800}
 
@@ -316,6 +365,47 @@ a.pc-heading:hover::after{opacity:1}
   transition:text-decoration-color .3s;
 }
 .pc-inline-link:hover{text-decoration-color:var(--gold)}
+
+/* ══════ جدول داخل پست ══════ */
+.pc-table-wrap{
+  margin:1.2rem 0;
+  border-radius:12px;
+  border:1px solid var(--stroke);
+  overflow:hidden;
+  background:rgba(217,194,0,.03);
+}
+.pc-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:calc(.78rem * var(--read-scale));
+  transition:font-size .25s var(--ease);
+}
+.pc-table th,
+.pc-table td{
+  padding:.65rem .85rem;
+  text-align:right;
+  border-bottom:1px solid var(--stroke);
+  vertical-align:top;
+  line-height:1.75;
+}
+.pc-table th{
+  background:rgba(217,194,0,.1);
+  color:var(--gold);
+  font-weight:800;
+  font-size:.92em;
+  letter-spacing:.02em;
+}
+.pc-table td:first-child{
+  color:var(--muted);
+  font-weight:700;
+  width:32%;
+  white-space:nowrap;
+}
+.pc-table td:last-child{
+  color:var(--text);
+}
+.pc-table tr:last-child td{border-bottom:0}
+.pc-table tbody tr:hover td{background:rgba(255,255,255,.025)}
 
 /* ══════ بلوک پرامپت ══════ */
 .pc-prompt{
@@ -350,20 +440,22 @@ a.pc-heading:hover::after{opacity:1}
 .pc-prompt-copy i{font-size:.65rem}
 .pc-prompt-body{padding:1rem 1.2rem}
 .pc-prompt-text{
-  font-size:.84rem;line-height:1.95;color:var(--text);
+  font-size:calc(.84rem * var(--read-scale));
+  line-height:1.95;color:var(--text);
   direction:rtl;text-align:justify;
   display:-webkit-box;
   -webkit-line-clamp:3;
   -webkit-box-orient:vertical;
   overflow:hidden;
-  transition:.3s;
+  transition:font-size .25s var(--ease);
   white-space:pre-wrap;
   word-break:break-word;
 }
 .pc-prompt-text.ltr{
   direction:ltr;text-align:left;
   font-family:"Space Grotesk",ui-monospace,monospace;
-  font-size:.8rem;line-height:1.75;
+  font-size:calc(.8rem * var(--read-scale));
+  line-height:1.75;
 }
 .pc-prompt.open .pc-prompt-text{
   -webkit-line-clamp:unset;
@@ -471,31 +563,36 @@ footer a{color:var(--gold);font-weight:700}
   .post-more{font-size:.7rem}
   .post-page{padding:1.2rem 1rem;border-radius:18px}
   .post-page-title{font-size:1.15rem}
-  .post-page-body{font-size:.85rem;line-height:1.95}
+  .post-page-body{font-size:calc(.85rem * var(--read-scale));line-height:1.95}
+  .pc-heading{font-size:calc(1rem * var(--read-scale));padding:.6rem 1.9rem .6rem .9rem;margin:1.8rem 0 .9rem}
+  .pc-heading::before{right:.55rem;width:9px;height:9px}
+  .pc-link{padding:.75rem .85rem}
+  .pc-prompt-text{font-size:calc(.78rem * var(--read-scale))}
+  .pc-prompt-text.ltr{font-size:calc(.74rem * var(--read-scale))}
+  .pc-table{font-size:calc(.72rem * var(--read-scale))}
+  .pc-table th, .pc-table td{padding:.5rem .65rem}
+  .pc-table td:first-child{width:38%}
+  .read-controls button{min-width:30px;height:30px;font-size:.68rem;padding:0 .45rem}
+  .read-controls button.reset{font-size:.74rem}
   .post-page-actions{flex-direction:column}
   .post-page-actions .post-action{width:100%}
   .to-top{width:46px;height:46px;border-radius:14px}
   footer .wrap{flex-direction:column;align-items:flex-start}
-  .pc-heading{font-size:1rem;padding:.6rem 1.9rem .6rem .9rem;margin:1.8rem 0 .9rem}
-  .pc-heading::before{right:.55rem;width:9px;height:9px}
-  .pc-link{padding:.75rem .85rem}
-  .pc-prompt-head{padding:.65rem .85rem}
-  .pc-prompt-body{padding:.85rem .9rem}
-  .pc-prompt-text{font-size:.78rem}
-  .pc-prompt-text.ltr{font-size:.74rem}
 }
 
 /* ══════ PRINT ══════ */
 @media print{
   @page{ margin: 15mm 12mm; size: A4; }
   html, body{
+    --read-scale: 1 !important;
     background: #fff !important;color: #111 !important;
     -webkit-print-color-adjust: exact;print-color-adjust: exact;
   }
   .bg, #stars, header, footer, .to-top, .mbtn, .toast, #lightbox,
   .back-link, .post-page-actions, .pdf-hint, #relatedSection,
   .related-title, .post-page-cat-row .post-page-date:nth-of-type(2),
-  #feedView, section:has(> .wrap > .back-link){
+  #feedView, section:has(> .wrap > .back-link),
+  .read-controls, .post-topbar{
     display: none !important;
   }
   main{padding-top: 0 !important}
@@ -569,6 +666,21 @@ footer a{color:var(--gold);font-weight:700}
     display:block !important;
     color:#222 !important;
   }
+  .pc-table-wrap{
+    border:1px solid #ccc !important;
+    background:#fafafa !important;
+    page-break-inside:avoid;
+  }
+  .pc-table th{
+    background:#eee !important;
+    color:#333 !important;
+    border-bottom:1px solid #ccc !important;
+  }
+  .pc-table td{
+    color:#222 !important;
+    border-bottom:1px solid #ddd !important;
+  }
+  .pc-table td:first-child{color:#555 !important}
   .post-page-body a[href^="http"]:not(.pc-link):not(.pc-inline-link):after,
   .pc-link:after,
   .pc-inline-link:after{
@@ -580,6 +692,7 @@ footer a{color:var(--gold);font-weight:700}
   .post-page-title{page-break-after: avoid}
 }
 </style>
+  
   <link rel="manifest" href="manifest.json">
 <script>
 if ('serviceWorker' in navigator){
@@ -589,6 +702,7 @@ if ('serviceWorker' in navigator){
   });
 }
 </script>
+  
 </head>
 <body>
 
@@ -645,7 +759,14 @@ if ('serviceWorker' in navigator){
 <main id="postView" style="display:none">
   <section>
     <div class="wrap">
-      <a href="blog.html" class="back-link"><i class="fa-solid fa-arrow-right"></i> بازگشت به وبلاگ</a>
+      <div class="post-topbar">
+        <a href="blog.html" class="back-link"><i class="fa-solid fa-arrow-right"></i> بازگشت به وبلاگ</a>
+        <div class="read-controls" id="readControls" aria-label="تنظیم اندازه متن">
+          <button data-action="dec" title="کوچک‌تر" aria-label="کوچک‌تر">A−</button>
+          <button data-action="reset" class="reset" title="اندازه پیش‌فرض" aria-label="بازنشانی">Aa</button>
+          <button data-action="inc" title="بزرگ‌تر" aria-label="بزرگ‌تر">A+</button>
+        </div>
+      </div>
     </div>
   </section>
   <section style="padding-top:.5rem">
@@ -757,6 +878,42 @@ function updateSavedCount(){
   const el = $('#savedCount');
   if (el) el.textContent = toFa(getSaved().length);
 }
+
+/* ══════ اندازه متن ══════ */
+const READ_MIN = 0.85;
+const READ_MAX = 1.4;
+const READ_STEP = 0.05;
+const READ_KEY = 'blog_read_scale';
+
+let readScale = (() => {
+  try {
+    const v = parseFloat(localStorage.getItem(READ_KEY));
+    if (!isNaN(v) && v >= READ_MIN && v <= READ_MAX) return v;
+  } catch(e){}
+  return 1;
+})();
+
+function applyReadScale(){
+  document.documentElement.style.setProperty('--read-scale', readScale);
+  const decBtn = $('.read-controls [data-action="dec"]');
+  const incBtn = $('.read-controls [data-action="inc"]');
+  if (decBtn) decBtn.disabled = readScale <= READ_MIN + 0.001;
+  if (incBtn) incBtn.disabled = readScale >= READ_MAX - 0.001;
+  try { localStorage.setItem(READ_KEY, readScale); } catch(e){}
+}
+
+$$('.read-controls button').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const action = btn.dataset.action;
+    if (action === 'dec') readScale = Math.max(READ_MIN, +(readScale - READ_STEP).toFixed(2));
+    else if (action === 'inc') readScale = Math.min(READ_MAX, +(readScale + READ_STEP).toFixed(2));
+    else readScale = 1;
+    applyReadScale();
+  });
+});
+
+applyReadScale();
 
 /* ══════ دسته‌بندی‌ها ══════ */
 const CAT_INFO = {
@@ -997,6 +1154,19 @@ function renderContentBlocks(content){
           </div>
         </div>`;
       }
+      case 'table':
+        return `<div class="pc-table-wrap">
+          <table class="pc-table">
+            <thead><tr>
+              ${(block.headers || ['ویژگی','مقدار']).map(h => `<th>${esc(h)}</th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${(block.rows || []).map(r => `<tr>${
+                r.map((c, i) => `<td>${i === 0 ? esc(c) : textWithLinks(c)}</td>`).join('')
+              }</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
       case 'code':
         return `<pre class="pc-code"><code>${esc(block.value)}</code></pre>`;
       default:
