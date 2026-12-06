@@ -154,7 +154,6 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
   min-height:5.7em;flex:none;
 }
 
-/* ── فقط تگ‌ها: اسکرول افقی بدون scrollbar ── */
 .post-tags{
   display:flex;gap:.35rem;
   overflow-x:auto;overflow-y:hidden;
@@ -167,7 +166,6 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 }
 .post-tags::-webkit-scrollbar{display:none}
 .post-tags > *{flex:0 0 auto;white-space:nowrap}
-
 .post-tag{font-size:.62rem;padding:.2rem .55rem;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--muted);font-weight:600}
 
 .post-foot{
@@ -226,9 +224,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
   background:#0a1526;cursor:zoom-in;
   margin-bottom:1rem;
 }
-.post-page-thumb img{
-  width:100%;height:100%;object-fit:cover;display:block;
-}
+.post-page-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .post-page-thumb::after{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(to top,rgba(0,0,0,.35),transparent 40%);
@@ -249,8 +245,7 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
   transition:background .3s, border-color .3s;
 }
 .pc-heading::before{
-  content:"";
-  position:absolute;right:.7rem;top:50%;
+  content:"";position:absolute;right:.7rem;top:50%;
   transform:translateY(-50%);
   width:11px;height:11px;background:var(--gold);border-radius:50%;
   box-shadow:0 0 14px rgba(217,194,0,.8);
@@ -262,8 +257,7 @@ a.pc-heading:hover{
   border-right-color:#e6ce0a;
 }
 a.pc-heading::after{
-  content:"\f35d";
-  font-family:"Font Awesome 6 Free";font-weight:900;
+  content:"\f35d";font-family:"Font Awesome 6 Free";font-weight:900;
   position:absolute;left:1rem;top:50%;transform:translateY(-50%);
   font-size:.7rem;color:var(--gold);opacity:.6;transition:opacity .3s;
 }
@@ -273,8 +267,7 @@ a.pc-heading:hover::after{opacity:1}
 .pc-img{
   width:100%;max-height:520px;object-fit:contain;
   border-radius:12px;border:1px solid var(--stroke);
-  cursor:zoom-in;background:#0a1526;
-  transition:border-color .3s;
+  cursor:zoom-in;background:#0a1526;transition:border-color .3s;
 }
 .pc-img:hover{border-color:var(--gold)}
 .pc-caption{text-align:center;font-size:.72rem;color:var(--muted);font-style:italic;padding:0 .5rem}
@@ -315,7 +308,6 @@ a.pc-heading:hover::after{opacity:1}
   font-size:.78rem;line-height:1.7;color:#e6d97a;
 }
 
-/* لینک داخل متن */
 .pc-inline-link{
   color:var(--gold);font-weight:700;
   text-decoration:underline;
@@ -324,6 +316,72 @@ a.pc-heading:hover::after{opacity:1}
   transition:text-decoration-color .3s;
 }
 .pc-inline-link:hover{text-decoration-color:var(--gold)}
+
+/* ══════ بلوک پرامپت ══════ */
+.pc-prompt{
+  margin:1.2rem 0;border-radius:13px;
+  background:rgba(217,194,0,.05);
+  border:1px solid rgba(217,194,0,.3);
+  overflow:hidden;transition:border-color .3s;
+}
+.pc-prompt.open{border-color:var(--gold)}
+.pc-prompt-head{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.75rem 1rem;
+  background:rgba(217,194,0,.08);
+  border-bottom:1px solid rgba(217,194,0,.2);
+  flex-wrap:wrap;
+}
+.pc-prompt-head > i{color:var(--gold);font-size:.9rem;flex:none}
+.pc-prompt-head > b{
+  flex:1;min-width:0;
+  font-size:.82rem;font-weight:800;color:var(--gold);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pc-prompt-copy{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.35rem .75rem;border-radius:99px;
+  background:rgba(217,194,0,.15);
+  border:1px solid rgba(217,194,0,.4);
+  color:var(--gold);font-size:.68rem;font-weight:700;
+  cursor:pointer;transition:.3s;flex:none;
+}
+.pc-prompt-copy:hover{background:var(--gold);color:#001830}
+.pc-prompt-copy i{font-size:.65rem}
+.pc-prompt-body{padding:1rem 1.2rem}
+.pc-prompt-text{
+  font-size:.84rem;line-height:1.95;color:var(--text);
+  direction:rtl;text-align:justify;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  transition:.3s;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.pc-prompt-text.ltr{
+  direction:ltr;text-align:left;
+  font-family:"Space Grotesk",ui-monospace,monospace;
+  font-size:.8rem;line-height:1.75;
+}
+.pc-prompt.open .pc-prompt-text{
+  -webkit-line-clamp:unset;
+  overflow:visible;
+  display:block;
+}
+.pc-prompt-toggle{
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+  width:100%;padding:.55rem;margin-top:.7rem;
+  background:rgba(217,194,0,.06);
+  border:1px solid rgba(217,194,0,.25);
+  border-radius:9px;
+  color:var(--gold);font-size:.72rem;font-weight:700;
+  cursor:pointer;transition:.3s;
+}
+.pc-prompt-toggle:hover{background:var(--soft);border-color:var(--gold)}
+.pc-prompt-toggle i{font-size:.65rem;transition:transform .35s var(--ease)}
+.pc-prompt.open .pc-prompt-toggle i{transform:rotate(180deg)}
 
 .post-page-actions{
   display:flex;gap:.5rem;flex-wrap:wrap;
@@ -421,6 +479,10 @@ footer a{color:var(--gold);font-weight:700}
   .pc-heading{font-size:1rem;padding:.6rem 1.9rem .6rem .9rem;margin:1.8rem 0 .9rem}
   .pc-heading::before{right:.55rem;width:9px;height:9px}
   .pc-link{padding:.75rem .85rem}
+  .pc-prompt-head{padding:.65rem .85rem}
+  .pc-prompt-body{padding:.85rem .9rem}
+  .pc-prompt-text{font-size:.78rem}
+  .pc-prompt-text.ltr{font-size:.74rem}
 }
 
 /* ══════ PRINT ══════ */
@@ -494,6 +556,19 @@ footer a{color:var(--gold);font-weight:700}
   .pc-list li::marker{color: #999 !important}
   .pc-code{background: #f5f5f5 !important;color: #111 !important;border: 1px solid #ddd !important;page-break-inside: avoid}
   .pc-inline-link{color:#111 !important;text-decoration:underline !important}
+  .pc-prompt{
+    background:#f9f9f9 !important;border:1px solid #ccc !important;
+    page-break-inside:avoid;
+  }
+  .pc-prompt-head{background:#f0f0f0 !important;border-color:#ddd !important}
+  .pc-prompt-head > i, .pc-prompt-head > b{color:#333 !important}
+  .pc-prompt-copy, .pc-prompt-toggle{display:none !important}
+  .pc-prompt-text, .pc-prompt-text.ltr{
+    -webkit-line-clamp:unset !important;
+    overflow:visible !important;
+    display:block !important;
+    color:#222 !important;
+  }
   .post-page-body a[href^="http"]:not(.pc-link):not(.pc-inline-link):after,
   .pc-link:after,
   .pc-inline-link:after{
@@ -681,7 +756,7 @@ const CAT_INFO = {
   personal: { label: 'شخصی',   icon: 'fa-solid fa-heart' }
 };
 
-/* ══════ استخراج متن پیش‌نمایش (بدون سینتکس لینک) ══════ */
+/* ══════ استخراج متن پیش‌نمایش ══════ */
 function previewText(post){
   if (post.content && Array.isArray(post.content)){
     return post.content
@@ -847,7 +922,6 @@ async function sharePost(id){
 }
 
 /* ══════ رندر متن با لینک‌های داخلی ══════ */
-/* سینتکس: [متن](https://example.com) */
 function textWithLinks(text){
   return esc(text)
     .replace(/\n/g, '<br>')
@@ -888,17 +962,58 @@ function renderContentBlocks(content){
           <p>${textWithLinks(block.value)}</p>
           ${block.author ? `<cite>— ${esc(block.author)}</cite>` : ''}
         </blockquote>`;
-      case 'list':
+      case 'list': {
         const tag = block.ordered ? 'ol' : 'ul';
         return `<${tag} class="pc-list">
-          ${(block.items || []).map(it => `<li>${esc(it)}</li>`).join('')}
+          ${(block.items || []).map(it => `<li>${textWithLinks(it)}</li>`).join('')}
         </${tag}>`;
+      }
+      case 'prompt': {
+        const isLtr = block.lang === 'en';
+        const ltrClass = isLtr ? ' ltr' : '';
+        return `<div class="pc-prompt">
+          <div class="pc-prompt-head">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <b>${esc(block.title || 'پرامپت')}</b>
+            <button class="pc-prompt-copy" type="button" data-copy="${esc(block.value)}">
+              <i class="fa-solid fa-copy"></i> کپی
+            </button>
+          </div>
+          <div class="pc-prompt-body">
+            <div class="pc-prompt-text${ltrClass}">${esc(block.value)}</div>
+            <button class="pc-prompt-toggle" type="button">
+              <span>نمایش کامل</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+          </div>
+        </div>`;
+      }
       case 'code':
         return `<pre class="pc-code"><code>${esc(block.value)}</code></pre>`;
       default:
         return '';
     }
   }).join('');
+}
+
+/* ══════ اتصال ایونت‌های محتوا ══════ */
+function bindContentEvents(container){
+  container.querySelectorAll('.pc-prompt-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const prompt = btn.closest('.pc-prompt');
+      prompt.classList.toggle('open');
+      const span = btn.querySelector('span');
+      if (span) span.textContent = prompt.classList.contains('open') ? 'بستن' : 'نمایش کامل';
+    });
+  });
+  container.querySelectorAll('.pc-prompt-copy').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const text = btn.dataset.copy || '';
+      if (text) copy(text, 'پرامپت کپی شد ✦');
+    });
+  });
 }
 
 /* ══════ نمایش تک‌پست ══════ */
@@ -956,6 +1071,8 @@ function renderSinglePost(id){
     </div>
     <p class="pdf-hint"><i class="fa-solid fa-circle-info"></i> در پنجره پرینت، گزینه «Save as PDF» را انتخاب کنید</p>
   `;
+
+  bindContentEvents(page);
 
   page.querySelectorAll('.post-action').forEach(btn => {
     btn.addEventListener('click', (e) => {
