@@ -445,7 +445,15 @@ footer a{color:var(--gold);font-weight:700}
 }
 </style>
 </head>
-
+<link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' })
+      .catch(err => console.warn('SW:', err));
+  });
+}
+</script>
 <body>
 
 <div class="bg">
