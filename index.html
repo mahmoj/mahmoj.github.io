@@ -274,7 +274,9 @@ body.lock .header.scrolled{
   15%{opacity:.55}
   35%{opacity:0;transform:scale(1.18)}
 }
-
+/* دکمه وبلاگ — با تأخیر پالس تا با جعبه ابزار هم‌زمان نباشد */
+.icon-btn.blog-btn::after{animation-delay:1.75s}
+  
 .burger{
   position:relative;z-index:140;width:48px;height:48px;border-radius:15px;
   display:grid;place-items:center;flex:none;
@@ -1214,15 +1216,26 @@ footer{
     </span>
   </a>
 
-  <div class="header-actions">
+
+  
+  
+<div class="header-actions">
     <a href="tools.html" class="icon-btn tools-btn" aria-label="جعبه ابزار" title="جعبه ابزار">
       <i class="fa-solid fa-toolbox"></i>
+    </a>
+
+    <a href="blog.html" class="icon-btn tools-btn blog-btn" aria-label="وبلاگ" title="وبلاگ">
+      <i class="fa-solid fa-blog"></i>
     </a>
 
     <button class="burger" id="burger" aria-label="منو" aria-expanded="false">
       <i></i><i></i><i></i>
     </button>
   </div>
+
+
+
+  
 </header>
 
 <!-- ===== NAV ===== -->
