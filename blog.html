@@ -580,6 +580,15 @@ footer a{color:var(--gold);font-weight:700}
   .post-page-title{page-break-after: avoid}
 }
 </style>
+  <link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' })
+      .catch(err => console.warn('SW:', err));
+  });
+}
+</script>
 </head>
 <body>
 
