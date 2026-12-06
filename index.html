@@ -1184,6 +1184,17 @@ footer{
   [data-reveal]{opacity:1!important;transform:none!important}
 }
 </style>
+  
+<link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' })
+      .catch(err => console.warn('SW:', err));
+  });
+}
+</script>
+  
 </head>
 
 <body>
