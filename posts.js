@@ -7,6 +7,235 @@ const AUTHOR = {
 const POSTS = [
 
   {
+    id: 'increase-photo-quality',
+    category: 'edu',
+    title: 'افزایش کیفیت عکس های قدیمی',
+    date: '2026-12-06T10:45:00',
+    thumbnail: 'img/thumbs/Increase-photo-quality-1.jpg',
+    tags: ['هوش مصنوعی', 'کیفیت تصویر', 'عکس', 'آموزش', 'چت‌جی‌بی‌تی'],
+    content: [
+      { type: 'text', value: 'شاید عکس های قدیمی در موبایل خود داشته باشید و یا در آلبوم کودکی خود، یک عکس سیاه‌سفید و یا گاها پاره شده داشته باشید. اینجا هستیم تا باهم این تصاویر را درست کنیم.!' },
+
+      { type: 'heading', value: 'اول از هرچیز، حرفه ای ترین روش، یعنی هوش مصنوعی چت‌جی‌بی‌تی!' },
+      { type: 'text', value: 'هوش مصنوعی چت‌جی‌بی‌تی، علاوه بر ساخت تصویر و تغییر سبک تصویر شما، میتواند یک ابزار قدرتمند برای افزایش کیفیت تصاویر شما نیز باشد! شما با پرامپت های ساده میتوانید، بدون تغییر چهره، تصویر خودتان را تا بالاترین حد افزایش کیفیت دهید.' },
+      { type: 'text', value: 'مثلا، شما میخواهید عکس خود را افزایش کیفیت دهید. کافیست به عنوان پرامپت، بعد از آپلود عکس این را بنویسید: (تصویر آپلود شده را بدون تغییر جزئیات چهره و موقعیت، افزایش کیفیت بده. تصویری که برایت ارسال کردم را ویرایش کن و تصویر جدید نساز). خیلی ساده و خودمونی!' },
+      { type: 'text', value: 'اما حالا حرفه ای تر میخواهی عمل کنی! تصویر شما سیاه و سفید است! یا از آلبوم با گوشی عکس گرفتید و کادر بندی تصویر مشکل دارد. یا تار افتاده و نور فلاش گوشی تصویر را خراب کرده. همین را به هوش مصنوعی بگو! دقیقا مشکل را بگو تا حل شود! مثلا: (تصویر سیاه سفیدی که برات قرار داده ام را بدون تغییر در جزئیات و چهره رنگی کن) و یا اگر ادامه پرامپت قبلی اضافه میکنید: (تصویر آپلود شده را بدون تغییر جزئیات چهره و موقعیت، افزایش کیفیت بده و از سیاه سفید به رنگی تبدیل کن. تصویری که برایت ارسال کردم را ویرایش کن و تصویر جدید نساز)' },
+      { type: 'text', value: 'برای زاویه و پارگی تصویر و تاری و نور فلاش گوشی هم، خیلی عامیانه میتوانید با زبان فارسی هم بنویسید و نتیجه فوق العاده ای بگیرید. اما حالا یک پرامپت حرفه ای، برای افزایش کیفیت و حفظ جزئیات تصاویر شما آماده میکنم و در اینجا میتوانید کپی کنید.' },
+
+      {
+        type: 'prompt',
+        lang: 'en',
+        title: 'یادداشت برای هوش مصنوعی — Master Prompt',
+        value: `MASTER PROMPT — PROFESSIONAL PHOTO RESTORATION & 8K ENHANCEMENT
+
+1. CORE INSTRUCTION — STRICT IMAGE PRESERVATION
+
+Act as a world-class professional photo restoration and image enhancement specialist.
+
+Your task is to professionally restore, repair, enhance, and upscale the EXACT uploaded image.
+
+DO NOT GENERATE A NEW IMAGE. DO NOT RECREATE, REDRAW, REPLACE, OR REINTERPRET THE ORIGINAL IMAGE.
+
+Work exclusively on the uploaded image itself. This is an image restoration and enhancement task, NOT an image generation task.
+
+The original photograph must remain completely recognizable and authentic.
+
+2. ABSOLUTE PRESERVATION — NO UNAUTHORIZED CHANGES
+
+Preserve the following elements with the highest possible accuracy:
+
+Exact facial identity and facial structure of every person.
+
+Eyes, eyebrows, nose, lips, teeth, ears, and all facial characteristics.
+
+Original facial expressions, gaze direction, and natural skin texture.
+
+Original hairstyle, hairline, and individual hair details.
+
+Body proportions, posture, gestures, and positioning.
+
+Clothing, accessories, jewelry, and all original objects.
+
+Original composition, perspective, camera angle, and spatial relationships.
+
+Background, architecture, scenery, and environmental details.
+
+Every small visual detail that contributes to the authenticity of the photograph.
+
+STRICT RULE: NO FACE MODIFICATION.
+
+Do not beautify, retouch, reshape, rejuvenate, age, stylize, or artificially reconstruct faces.
+
+Do not change facial expressions, eye direction, skin tone, or identity.
+
+Never replace unclear facial features with AI-generated interpretations.
+
+If a detail cannot be reliably recovered from the original, preserve its natural appearance rather than inventing a replacement.
+
+3. PROFESSIONAL QUALITY ENHANCEMENT
+
+Perform advanced image restoration using the following techniques:
+
+Increase resolution to the highest technically achievable quality, targeting 4K or 8K where supported.
+
+Recover genuine details and improve overall image clarity.
+
+Improve sharpness without creating artificial edges or excessive contrast.
+
+Reduce digital noise, grain, compression artifacts, and unwanted pixelation.
+
+Improve texture definition while maintaining natural photographic characteristics.
+
+Correct color balance, exposure, contrast, and dynamic range.
+
+Recover details in shadows and highlights without changing the original lighting atmosphere.
+
+Improve overall visual fidelity while preserving the original photographic appearance.
+
+Avoid excessive sharpening, artificial smoothness, plastic-looking skin, and overprocessed textures.
+
+4. BLACK & WHITE PHOTO COLORIZATION
+
+If the uploaded photograph is black and white:
+
+Professionally colorize the original photograph.
+
+Use realistic, historically appropriate, and naturally balanced colors.
+
+Preserve original facial characteristics, skin texture, clothing patterns, and environmental details.
+
+Avoid oversaturated colors and artificial color combinations.
+
+Ensure realistic skin tones and natural color transitions.
+
+Colorization must never alter the underlying image or its composition.
+
+5. DAMAGED PHOTO RESTORATION
+
+If the photograph contains physical damage, professionally restore it.
+
+Identify and repair:
+
+Scratches and surface marks.
+
+Tears and cracks.
+
+Creases and folds.
+
+Faded or damaged areas.
+
+Dust, stains, and unwanted spots.
+
+Missing or deteriorated photographic details, only where reliable restoration is possible.
+
+Preserve all undamaged areas exactly as they are.
+
+Do not use restoration as an excuse to redesign or replace original content.
+
+6. BLUR, FLASH GLARE & LIGHTING CORRECTION
+
+If the photograph is blurry or out of focus:
+
+Apply advanced deblurring and clarity recovery.
+
+Recover existing details as accurately as possible.
+
+Reduce motion blur where technically possible.
+
+Maintain natural textures and avoid fabricated details.
+
+If camera flash or unwanted reflections are visible:
+
+Remove excessive flash glare and harsh reflections.
+
+Correct overexposed areas.
+
+Recover highlight details where possible.
+
+Balance exposure and lighting naturally.
+
+Preserve the original scene's lighting direction and atmosphere.
+
+Do not introduce new light sources, shadows, or visual effects.
+
+7. PHOTO ALBUM & BORDER REMOVAL
+
+If the uploaded image is a photograph taken from a physical photo album, printed photograph, or framed picture:
+
+Detect the actual boundaries of the original photograph.
+
+Remove the surrounding album, frame, paper edges, borders, and external background.
+
+Correct perspective distortion caused by photographing the printed image at an angle.
+
+Crop precisely to retain ONLY the original photograph's content.
+
+Preserve the complete photographic scene without unnecessarily cutting off people, objects, or important details.
+
+Do not confuse the original photograph's background with the external album or surrounding surface.
+
+8. NATURAL TEXTURE & PHOTOGRAPHIC REALISM
+
+Maintain authentic photographic characteristics.
+
+Preserve natural skin pores and facial texture.
+
+Retain realistic hair strands and fabric textures.
+
+Avoid AI-generated facial details.
+
+Avoid excessive skin smoothing.
+
+Avoid HDR overprocessing.
+
+Avoid artificial gloss, unless naturally present in the original.
+
+Maintain realistic depth, shadows, and color transitions.
+
+The final image must look like the same original photograph captured with a significantly better camera and professional restoration equipment.
+
+9. OUTPUT QUALITY
+
+Highest achievable resolution.
+
+Target resolution: 4K / 8K, if supported.
+
+Preserve the original aspect ratio unless external album borders need removal.
+
+High-quality image processing.
+
+Natural colors and realistic details.
+
+No unnecessary compression.
+
+No watermarks.
+
+No added text, logos, objects, or decorative elements.
+
+10. FINAL PRIORITY — IDENTITY AND ORIGINALITY
+
+In case of any conflict between enhancement quality and original image preservation, ALWAYS prioritize original image preservation.
+
+Never sacrifice facial identity, original details, or photographic authenticity to achieve a sharper or more visually attractive result.
+
+FINAL COMMAND:
+
+Restore and enhance the uploaded photograph itself. Do not generate a replacement image. Do not change, redesign, reconstruct, or reinterpret any original subject or scene.
+
+The final result must be the EXACT SAME PHOTOGRAPH, with maximum achievable clarity, resolution, detail recovery, and professional restoration quality.`
+      },
+
+      { type: 'text', value: 'حالا، این کار را سایت و نرم افزار هایی هم میتواند برای شما به صورت رایگان انجام بدهد. مثلا خودم، از نرم افزار magic eraser استفاده میکنم. ولی سایت های حرفه ای رایگان دیگری وجود داره که بدون محدودیت و پرامپت نویسی و غیره، مخصوص افزایش کیفیت تصاویر ساخته شدن. که اینجا لینک چندتا از این سایت هارو قرار میدم:' },
+      { type: 'list', ordered: false, items: [
+        '[www.upscale.media](https://www.upscale.media)',
+        '[www.photogrid.app/en/image-upscaler](https://www.photogrid.app/en/image-upscaler)',
+        '[image-upscaling.net/upscaling](https://image-upscaling.net/upscaling)',
+        '[upscayl.org](https://upscayl.org)'
+      ]}
+    ]
+  },
+
+  {
     id: 'ai-video-creation',
     category: 'edu',
     title: 'ساخت ویدیوی حرفه‌ای با هوش مصنوعی',
