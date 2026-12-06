@@ -1,0 +1,21 @@
+{
+  "name": "مهدی مجاهد",
+  "short_name": "مهدی مجاهد",
+  "description": "وبلاگ، جعبه ابزار و نمونه‌کارهای مهدی مجاهد",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000d18",
+  "theme_color": "#D9C200",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "img/20261011_025918.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any"
+    }
+  ]
+}
