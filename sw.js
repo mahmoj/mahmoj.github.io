@@ -17,6 +17,7 @@ const PRECACHE = [
   './portfolio.html',
   './quiz.html',
   './posts.js',
+  './offline.html',
   './manifest.json',
   './img/20261011_025918.ico'
 ];
