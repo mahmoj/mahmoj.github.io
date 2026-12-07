@@ -2905,6 +2905,487 @@ TOOLS.push({
 });
 
 /* ══════ GENERAL ══════ */
+
+
+
+
+
+
+
+    TOOLS.push({
+  id:'pdf-studio', cat:'general', icon:'fa-solid fa-file-pdf',
+  title:'استودیوی PDF', tag:'عمومی',
+  desc:'تبدیل عکس به PDF، تبدیل PDF به عکس، فشرده‌سازی، ادغام و جداکردن صفحات.',
+  html:`<style>
+      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+      .pdf-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+      .pdf-tab i{color:var(--gold);font-size:.8rem}
+      .pdf-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+      .pdf-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
+      .pdf-pane{display:none;animation:fiFade .3s ease}
+      .pdf-pane.active{display:block}
+      @keyframes fiFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      .pdf-drop{padding:1.2rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%;margin-bottom:1rem}
+      .pdf-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .pdf-drop i{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:.4rem}
+      .pdf-drop b{font-size:.8rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .pdf-drop small{font-size:.64rem;color:var(--muted);display:block}
+      .pdf-drop input{display:none}
+      .pdf-file-item{display:flex;gap:.6rem;align-items:center;padding:.6rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);margin-bottom:.5rem;font-size:.75rem}
+      .pdf-file-item .pdf-ico{width:32px;height:32px;border-radius:8px;background:rgba(217,194,0,.15);color:var(--gold);display:grid;place-items:center;font-size:.9rem;flex:none}
+      .pdf-file-item .pdf-info{flex:1;min-width:0}
+      .pdf-file-item .pdf-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+      .pdf-file-item .pdf-info small{color:var(--muted);font-size:.6rem}
+      .pdf-page-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(100px, 1fr));gap:.5rem;margin-top:1rem}
+      .pdf-page-card{padding:.6rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);text-align:center;font-size:.7rem;transition:.3s}
+      .pdf-page-card img{width:100%;height:auto;border-radius:6px;margin-bottom:.4rem;border:1px solid var(--stroke)}
+      .pdf-page-card:hover{border-color:var(--gold);background:var(--soft)}
+      .pdf-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700}
+      .pdf-progress.on{display:block}
+    </style>
+    
+    <div class="pdf-tabs" id="pdfTabs">
+      <button class="pdf-tab active" data-pane="p-img2pdf"><i class="fa-solid fa-image"></i> عکس به PDF</button>
+      <button class="pdf-tab" data-pane="p-pdf2img"><i class="fa-solid fa-file-image"></i> PDF به عکس</button>
+      <button class="pdf-tab" data-pane="p-compress"><i class="fa-solid fa-compress"></i> فشرده‌سازی</button>
+      <button class="pdf-tab" data-pane="p-merge"><i class="fa-solid fa-object-group"></i> ادغام</button>
+      <button class="pdf-tab" data-pane="p-split"><i class="fa-solid fa-scissors"></i> جداکردن</button>
+    </div>
+
+    <div class="pdf-progress" id="pdfProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری کتابخانه‌ها و پردازش...</div>
+
+    <!-- 1. IMAGE TO PDF -->
+    <div class="pdf-pane active" id="p-img2pdf">
+      <label class="pdf-drop" for="i2pInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب تصاویر (چندتایی)</b><small>JPG, PNG, WebP</small></span><input type="file" id="i2pInput" accept="image/*" multiple></label>
+      <div id="i2pList"></div>
+      <div class="frow">
+        <div class="f"><label>سایز کاغذ</label><select id="i2pSize"><option value="fit">بر اساس سایز عکس</option><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Letter</option></select></div>
+        <div class="f"><label>حالت خروجی</label><select id="i2pMode"><option value="single">یک فایل PDF (همه)</option><option value="separate">فایل‌های PDF جداگانه (ZIP)</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>حاشیه (پیکسل)</label><input type="number" id="i2pMargin" value="0" min="0" max="100"></div>
+        <div class="f" style="display:flex;align-items:flex-end"><button class="btn primary" id="i2pBtn" style="width:100%"><span>ساخت PDF <i class="fa-solid fa-bolt"></i></span></button></div>
+      </div>
+    </div>
+
+    <!-- 2. PDF TO IMAGE -->
+    <div class="pdf-pane" id="p-pdf2img">
+      <label class="pdf-drop" for="p2iInput"><span><i class="fa-solid fa-file-pdf"></i><b>انتخاب فایل PDF</b><small>تبدیل صفحات به تصویر</small></span><input type="file" id="p2iInput" accept=".pdf"></label>
+      <div id="p2iInfo" style="font-size:.75rem;color:var(--gold);margin-bottom:.8rem"></div>
+      <div class="frow">
+        <div class="f"><label>کیفیت (DPI)</label><select id="p2iDpi"><option value="1.5">وب (72)</option><option value="2.5" selected>استاندارد (150)</option><option value="4">چاپ (300)</option></select></div>
+        <div class="f"><label>فرمت خروجی</label><select id="p2iFormat"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>محدوده صفحات (مثلا 1-3, 5)</label><input type="text" id="p2iRange" placeholder="خالی = همه صفحات" style="direction:ltr;text-align:right"></div>
+        <div class="f" style="display:flex;align-items:flex-end"><button class="btn primary" id="p2iBtn" style="width:100%"><span>استخراج عکس‌ها <i class="fa-solid fa-image"></i></span></button></div>
+      </div>
+      <div class="pdf-page-grid" id="p2iGrid"></div>
+      <button class="btn ghost" id="p2iZipBtn" style="display:none;margin-top:1rem;width:100%"><span>دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i></span></button>
+    </div>
+
+    <!-- 3. COMPRESS PDF -->
+    <div class="pdf-pane" id="p-compress">
+      <label class="pdf-drop" for="cInput"><span><i class="fa-solid fa-compress"></i><b>انتخاب فایل PDF</b><small>کاهش حجم بدون از دست دادن محتوا</small></span><input type="file" id="cInput" accept=".pdf"></label>
+      <div id="cInfo" style="font-size:.75rem;color:var(--gold);margin-bottom:.8rem"></div>
+      <div class="frow">
+        <div class="f"><label>کیفیت تصاویر (درصد)</label><input type="range" id="cQuality" min="10" max="90" value="60"><div style="text-align:center;font-size:.65rem;color:var(--muted);margin-top:.2rem" id="cQualityVal">۶۰٪</div></div>
+        <div class="f"><label>رزولوشن (DPI)</label><select id="cDpi"><option value="1">72 (کم‌حجم)</option><option value="1.5" selected>108 (استاندارد)</option><option value="2">144 (کیفیت بالا)</option></select></div>
+      </div>
+      <button class="btn primary" id="cBtn" style="width:100%"><span>فشرده‌سازی <i class="fa-solid fa-down-left-and-up-right-to-center"></i></span></button>
+    </div>
+
+    <!-- 4. MERGE PDFs -->
+    <div class="pdf-pane" id="p-merge">
+      <label class="pdf-drop" for="mInput"><span><i class="fa-solid fa-object-group"></i><b>انتخاب فایل‌های PDF (چندتایی)</b><small>چند فایل را به یک PDF تبدیل کنید</small></span><input type="file" id="mInput" accept=".pdf" multiple></label>
+      <div id="mList"></div>
+      <button class="btn primary" id="mBtn" style="width:100%"><span>ادغام فایل‌ها <i class="fa-solid fa-code-merge"></i></span></button>
+    </div>
+
+    <!-- 5. SPLIT PDF -->
+    <div class="pdf-pane" id="p-split">
+      <label class="pdf-drop" for="sInput"><span><i class="fa-solid fa-scissors"></i><b>انتخاب فایل PDF</b><small>جدا کردن صفحات مورد نظر</small></span><input type="file" id="sInput" accept=".pdf"></label>
+      <div id="sInfo" style="font-size:.75rem;color:var(--gold);margin-bottom:.8rem"></div>
+      <div class="frow">
+        <div class="f"><label>حالت جدا کردن</label><select id="sMode"><option value="extract">استخراج صفحات خاص</option><option value="split_all">جدا کردن تمام صفحات (تک‌تک)</option><option value="every_n">تقسیم هر N صفحه</option></select></div>
+        <div class="f" id="sRangeBox"><label>محدوده (مثلا 1-3, 5)</label><input type="text" id="sRange" placeholder="1-3, 5" style="direction:ltr;text-align:right"></div>
+        <div class="f" id="sNBox" style="display:none"><label>هر N صفحه</label><input type="number" id="sEveryN" value="2" min="1" style="direction:ltr;text-align:right"></div>
+      </div>
+      <button class="btn primary" id="sBtn" style="width:100%"><span>جدا کردن و دانلود <i class="fa-solid fa-download"></i></span></button>
+    </div>`,
+  init(){
+    // --- ابزارهای کمکی و لود کتابخانه‌ها ---
+    const loadScript = (url, globalVar) => {
+      return new Promise((resolve, reject) => {
+        if (window[globalVar]) return resolve();
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    };
+    
+    const initLibs = async () => {
+      const prog = document.getElementById('pdfProgress');
+      prog.classList.add('on');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', 'PDFLib');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'JSZip');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      prog.classList.remove('on');
+    };
+
+    // تنظیمات تب‌ها
+    document.querySelectorAll('.pdf-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.pdf-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pdf-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
+    });
+
+    // پارس کردن محدوده صفحات (مثلا "1-3, 5" به [0,1,2,4])
+    function parseRange(str, max) {
+      if(!str.trim()) return Array.from({length: max}, (_, i) => i);
+      let pages = new Set();
+      str.split(',').forEach(part => {
+        part = part.trim();
+        if(part.includes('-')) {
+          let [start, end] = part.split('-').map(Number);
+          if(start && end) {
+            for(let i = Math.max(1, start); i <= Math.min(max, end); i++) pages.add(i-1);
+          }
+        } else {
+          let num = Number(part);
+          if(num && num >= 1 && num <= max) pages.add(num-1);
+        }
+      });
+      return Array.from(pages).sort((a,b) => a-b);
+    }
+
+    async function fileToArrayBuffer(file) {
+      return new Promise(res => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    // ==========================================
+    // 1. IMAGE TO PDF
+    // ==========================================
+    let i2pFiles = [];
+    document.getElementById('i2pInput').addEventListener('change', (e) => {
+      Array.from(e.target.files).forEach(f => i2pFiles.push(f));
+      renderI2P();
+      e.target.value = '';
+    });
+
+    function renderI2P() {
+      const list = document.getElementById('i2pList');
+      list.innerHTML = i2pFiles.map((f, i) => `
+        <div class="pdf-file-item">
+          <div class="pdf-ico"><i class="fa-solid fa-image"></i></div>
+          <div class="pdf-info"><b>${f.name}</b><small>${(f.size/1024).toFixed(1)} KB</small></div>
+          <button class="btn sm ghost" onclick="window.pdfRmI2P(${i})"><span><i class="fa-solid fa-xmark"></i></span></button>
+        </div>
+      `).join('');
+    }
+    window.pdfRmI2P = (idx) => { i2pFiles.splice(idx, 1); renderI2P(); };
+
+    document.getElementById('i2pBtn').addEventListener('click', async () => {
+      if(!i2pFiles.length) return toast('عکسی انتخاب نشده است');
+      const btn = document.getElementById('i2pBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پردازش...';
+      await initLibs();
+
+      const { PDFDocument } = PDFLib;
+      const sizeOpt = document.getElementById('i2pSize').value;
+      const mode = document.getElementById('i2pMode').value;
+      const margin = parseInt(document.getElementById('i2pMargin').value) || 0;
+
+      const sizes = { a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792] };
+
+      const createPdf = async (files) => {
+        const doc = await PDFDocument.create();
+        for(let f of files) {
+          const buf = await fileToArrayBuffer(f);
+          let img;
+          if(f.type === 'image/png') img = await doc.embedPng(buf);
+          else img = await doc.embedJpg(buf); // fallback to jpg
+          
+          let pw, ph;
+          if(sizeOpt === 'fit') {
+            pw = img.width + margin*2; ph = img.height + margin*2;
+          } else {
+            [pw, ph] = sizes[sizeOpt];
+            if(img.width > img.height) [pw, ph] = [ph, pw]; // Landscape
+          }
+          const page = doc.addPage([pw, ph]);
+          
+          let dw, dh;
+          if(sizeOpt === 'fit') {
+            dw = img.width; dh = img.height;
+            page.drawImage(img, { x: margin, y: margin, width: dw, height: dh });
+          } else {
+            const scale = Math.min((pw-margin*2)/img.width, (ph-margin*2)/img.height);
+            dw = img.width * scale; dh = img.height * scale;
+            page.drawImage(img, { x: (pw-dw)/2, y: (ph-dh)/2, width: dw, height: dh });
+          }
+        }
+        return doc.save();
+      };
+
+      try {
+        if(mode === 'single') {
+          const pdfBytes = await createPdf(i2pFiles);
+          const blob = new Blob([pdfBytes], {type: 'application/pdf'});
+          download(blob, 'images-merged.pdf');
+        } else {
+          const zip = new JSZip();
+          for(let i=0; i<i2pFiles.length; i++) {
+            const pdfBytes = await createPdf([i2pFiles[i]]);
+            zip.file(`image-${i+1}.pdf`, pdfBytes);
+          }
+          const content = await zip.generateAsync({type: 'blob'});
+          download(content, 'images-separated.zip');
+        }
+        toast('با موفقیت ساخته شد ✦');
+      } catch(e) { console.error(e); toast('خطا در ساخت PDF'); }
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'ساخت PDF <i class="fa-solid fa-bolt"></i>';
+    });
+
+    // ==========================================
+    // 2. PDF TO IMAGE
+    // ==========================================
+    let p2iPdf = null;
+    let p2iImages = [];
+    document.getElementById('p2iInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if(!f) return;
+      document.getElementById('p2iInfo').textContent = 'در حال خواندن...';
+      await initLibs();
+      const buf = await fileToArrayBuffer(f);
+      p2iPdf = await pdfjsLib.getDocument({data: buf}).promise;
+      document.getElementById('p2iInfo').textContent = `تعداد صفحات: ${p2iPdf.numPages}`;
+      e.target.value = '';
+    });
+
+    document.getElementById('p2iBtn').addEventListener('click', async () => {
+      if(!p2iPdf) return toast('فایل PDF انتخاب نشده');
+      const btn = document.getElementById('p2iBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال تبدیل...';
+      
+      const rangeStr = document.getElementById('p2iRange').value;
+      const pages = parseRange(rangeStr, p2iPdf.numPages);
+      const scale = parseFloat(document.getElementById('p2iDpi').value);
+      const mime = document.getElementById('p2iFormat').value;
+      const grid = document.getElementById('p2iGrid');
+      grid.innerHTML = ''; p2iImages = [];
+
+      for(let i of pages) {
+        const page = await p2iPdf.getPage(i+1);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        
+        const blob = await new Promise(r => canvas.toBlob(r, mime, 0.9));
+        const url = URL.createObjectURL(blob);
+        p2iImages.push({blob, url, page: i+1});
+        
+        grid.innerHTML += `<div class="pdf-page-card"><img src="${url}"><b>صفحه ${toFa(i+1)}</b></div>`;
+      }
+      
+      document.getElementById('p2iZipBtn').style.display = 'inline-flex';
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'استخراج عکس‌ها <i class="fa-solid fa-image"></i>';
+      toast('تبدیل انجام شد ✦');
+    });
+
+    document.getElementById('p2iZipBtn').addEventListener('click', async () => {
+      const zip = new JSZip();
+      const ext = document.getElementById('p2iFormat').value.split('/')[1];
+      p2iImages.forEach(img => zip.file(`page-${img.page}.${ext}`, img.blob));
+      const content = await zip.generateAsync({type: 'blob'});
+      download(content, 'pdf-pages.zip');
+    });
+
+    // ==========================================
+    // 3. COMPRESS PDF
+    // ==========================================
+    let cPdf = null;
+    document.getElementById('cQuality').addEventListener('input', (e) => document.getElementById('cQualityVal').textContent = toFa(e.target.value) + '٪');
+    document.getElementById('cInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if(!f) return;
+      document.getElementById('cInfo').textContent = 'حجم اصلی: ' + fmtBytes(f.size);
+      await initLibs();
+      const buf = await fileToArrayBuffer(f);
+      cPdf = await pdfjsLib.getDocument({data: buf}).promise;
+      e.target.value = '';
+    });
+
+    document.getElementById('cBtn').addEventListener('click', async () => {
+      if(!cPdf) return toast('فایل PDF انتخاب نشده');
+      const btn = document.getElementById('cBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال فشرده‌سازی...';
+      
+      const quality = parseInt(document.getElementById('cQuality').value) / 100;
+      const scale = parseFloat(document.getElementById('cDpi').value);
+      const { PDFDocument } = PDFLib;
+      const newDoc = await PDFDocument.create();
+
+      for(let i=1; i<=cPdf.numPages; i++) {
+        const page = await cPdf.getPage(i);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width, canvas.height); // background
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        
+        const imgData = canvas.toDataURL('image/jpeg', quality);
+        const img = await newDoc.embedJpg(imgData);
+        const p = newDoc.addPage([viewport.width, viewport.height]);
+        p.drawImage(img, { x: 0, y: 0, width: viewport.width, height: viewport.height });
+      }
+
+      const pdfBytes = await newDoc.save();
+      const blob = new Blob([pdfBytes], {type: 'application/pdf'});
+      download(blob, 'compressed.pdf');
+      
+      const percent = Math.round((1 - (blob.size / (cPdf._pdfInfo ? cPdf._pdfInfo.numPages : 1))) * 100); // just approx display
+      document.getElementById('cInfo').innerHTML += ` | حجم جدید: <span style="color:#7ddba0">${fmtBytes(blob.size)}</span>`;
+      
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'فشرده‌سازی <i class="fa-solid fa-down-left-and-up-right-to-center"></i>';
+      toast('فشرده‌سازی انجام شد ✦');
+    });
+
+    // ==========================================
+    // 4. MERGE PDFs
+    // ==========================================
+    let mFiles = [];
+    document.getElementById('mInput').addEventListener('change', (e) => {
+      Array.from(e.target.files).forEach(f => mFiles.push(f));
+      renderMerge(); e.target.value = '';
+    });
+    function renderMerge() {
+      document.getElementById('mList').innerHTML = mFiles.map((f, i) => `
+        <div class="pdf-file-item">
+          <div class="pdf-ico"><i class="fa-solid fa-file-pdf"></i></div>
+          <div class="pdf-info"><b>${f.name}</b><small>${fmtBytes(f.size)}</small></div>
+          <button class="btn sm ghost" onclick="window.pdfRmMerge(${i})"><span><i class="fa-solid fa-xmark"></i></span></button>
+        </div>
+      `).join('');
+    }
+    window.pdfRmMerge = (i) => { mFiles.splice(i, 1); renderMerge(); };
+
+    document.getElementById('mBtn').addEventListener('click', async () => {
+      if(mFiles.length < 2) return toast('حداقل دو فایل PDF نیاز است');
+      const btn = document.getElementById('mBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ادغام...';
+      await initLibs();
+      const { PDFDocument } = PDFLib;
+      const mergedPdf = await PDFDocument.create();
+
+      for(let f of mFiles) {
+        const buf = await fileToArrayBuffer(f);
+        const pdf = await PDFDocument.load(buf);
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach(p => mergedPdf.addPage(p));
+      }
+      const pdfBytes = await mergedPdf.save();
+      download(new Blob([pdfBytes], {type: 'application/pdf'}), 'merged.pdf');
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'ادغام فایل‌ها <i class="fa-solid fa-code-merge"></i>';
+      toast('ادغام با موفقیت انجام شد ✦');
+    });
+
+    // ==========================================
+    // 5. SPLIT PDF
+    // ==========================================
+    let sPdf = null;
+    document.getElementById('sInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if(!f) return;
+      document.getElementById('sInfo').textContent = 'در حال خواندن...';
+      await initLibs();
+      const buf = await fileToArrayBuffer(f);
+      sPdf = await PDFLib.PDFDocument.load(buf);
+      document.getElementById('sInfo').textContent = `تعداد صفحات: ${sPdf.getPageCount()}`;
+      e.target.value = '';
+    });
+
+    document.getElementById('sMode').addEventListener('change', (e) => {
+      document.getElementById('sRangeBox').style.display = e.target.value === 'extract' ? 'block' : 'none';
+      document.getElementById('sNBox').style.display = e.target.value === 'every_n' ? 'block' : 'none';
+    });
+
+    document.getElementById('sBtn').addEventListener('click', async () => {
+      if(!sPdf) return toast('فایل PDF انتخاب نشده');
+      const btn = document.getElementById('sBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پردازش...';
+      
+      const mode = document.getElementById('sMode').value;
+      const total = sPdf.getPageCount();
+      const { PDFDocument } = PDFLib;
+
+      try {
+        if(mode === 'extract') {
+          const rangeStr = document.getElementById('sRange').value;
+          const pages = parseRange(rangeStr, total);
+          if(!pages.length) throw new Error('محدوده نامعتبر');
+          const newDoc = await PDFDocument.create();
+          const copied = await newDoc.copyPages(sPdf, pages);
+          copied.forEach(p => newDoc.addPage(p));
+          const bytes = await newDoc.save();
+          download(new Blob([bytes], {type: 'application/pdf'}), 'extracted-pages.pdf');
+        
+        } else if(mode === 'split_all') {
+          const zip = new JSZip();
+          for(let i=0; i<total; i++) {
+            const newDoc = await PDFDocument.create();
+            const [copied] = await newDoc.copyPages(sPdf, [i]);
+            newDoc.addPage(copied);
+            const bytes = await newDoc.save();
+            zip.file(`page-${i+1}.pdf`, bytes);
+          }
+          const content = await zip.generateAsync({type: 'blob'});
+          download(content, 'split-all.zip');
+
+        } else if(mode === 'every_n') {
+          const n = parseInt(document.getElementById('sEveryN').value) || 2;
+          const zip = new JSZip();
+          let part = 1;
+          for(let i=0; i<total; i+=n) {
+            const newDoc = await PDFDocument.create();
+            const pageIndices = [];
+            for(let j=0; j<n && i+j<total; j++) pageIndices.push(i+j);
+            const copied = await newDoc.copyPages(sPdf, pageIndices);
+            copied.forEach(p => newDoc.addPage(p));
+            const bytes = await newDoc.save();
+            zip.file(`part-${part}.pdf`, bytes);
+            part++;
+          }
+          const content = await zip.generateAsync({type: 'blob'});
+          download(content, 'split-parts.zip');
+        }
+        toast('عملیات با موفقیت انجام شد ✦');
+      } catch(e) {
+        console.error(e); toast('خطا در پردازش PDF');
+      }
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'جدا کردن و دانلود <i class="fa-solid fa-download"></i>';
+    });
+  }
+});
+
+
+
+    
+
+
+
+
+    
 TOOLS.push({
   id:'qr', cat:'general', icon:'fa-solid fa-qrcode',
   title:'سازندهٔ QR کد', tag:'عمومی',
