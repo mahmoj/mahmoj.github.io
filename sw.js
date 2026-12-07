@@ -4,7 +4,7 @@
  *  باید عوض کنی (مثلاً v1.0.0 → v1.0.1)
  * ═══════════════════════════════════════════════════════ */
 
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const STATIC_CACHE = 'static-' + VERSION;
 const RUNTIME_CACHE = 'runtime-' + VERSION;
 
@@ -98,4 +98,37 @@ self.addEventListener('fetch', event => {
       }).catch(() => new Response('', { status: 503 }));
     })
   );
+});
+
+
+// ─── استراتژی کش کردن هوشمند کتابخانه‌های خارجی ───
+const externalCDNs = [
+  'cdn.jsdelivr.net',
+  'cdnjs.cloudflare.com',
+  'unpkg.com'
+];
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  
+  // اگر درخواست مربوط به CDNهای معروف بود
+  if (externalCDNs.includes(url.hostname)) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        // اگر در کش بود، همان را برگردان (آفلاین کار می‌کند)
+        if (cachedResponse) return cachedResponse;
+        
+        // اگر نبود، از اینترنت بگیر و همزمان در کش ذخیره کن
+        return fetch(event.request).then((networkResponse) => {
+          return caches.open('external-libs-v1').then((cache) => {
+            cache.put(event.request, networkResponse.clone());
+            return networkResponse;
+          });
+        }).catch(() => {
+          // اگر اینترنت نبود و در کش هم نبود، خطا برمی‌گرداند
+          return new Response('آفلاین - کتابخانه در دسترس نیست', { status: 503 });
+        });
+      })
+    );
+  }
 });
