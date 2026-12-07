@@ -2862,47 +2862,266 @@ TOOLS.push({
   }
 });
 
+    
+
+
 TOOLS.push({
-  id:'bgremove', cat:'image', icon:'fa-solid fa-scissors',
-  title:'حذف پس‌زمینه', tag:'تصویر',
-  desc:'رنگ پس‌زمینه را انتخاب و حذف کنید.',
-  html:`<label class="file" for="brf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b><small>پس‌زمینهٔ یکدست بهتر جواب می‌دهد</small></span><input type="file" id="brf" accept="image/*"></label>
-    <label class="chk" style="margin-top:1rem"><input type="checkbox" id="brpick" checked> انتخاب رنگ با کلیک روی تصویر</label>
-    <div class="frow"><div class="f"><label>رنگ پس‌زمینه</label><input type="color" id="brc" value="#ffffff"></div><div class="f"><label>تلورانس: <span id="brtv">۳۰</span></label><input type="range" id="brt" min="0" max="150" value="30"></div></div>
-    <div class="btnrow"><button class="btn" id="brrun"><span>حذف کن</span></button><button class="btn ghost" id="brreset"><span>بازنشانی</span></button><button class="btn ghost" id="brdl"><span>دانلود PNG</span></button></div>
-    <canvas id="brcv" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke);cursor:crosshair;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0px"></canvas>`,
+  id:'bg-remover', cat:'image', icon:'fa-solid fa-wand-magic-sparkles',
+  title:'حذف پس‌زمینه تصویر', tag:'تصویر',
+  desc:'حذف پس‌زمینه با دو روش: کلید رنگ (Chroma Key) و هوش مصنوعی سبک (برای افراد).',
+  html:`<style>
+      .bg-tabs{display:flex;gap:.4rem;margin-bottom:1rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+      .bg-tab{flex:1;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+      .bg-tab i{color:var(--gold);font-size:.8rem}
+      .bg-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+      .bg-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
+      .bg-pane{display:none;animation:bgFade .3s ease}
+      .bg-pane.active{display:block}
+      @keyframes bgFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      
+      .bg-drop{padding:1.2rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%;margin-bottom:1rem}
+      .bg-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .bg-drop i{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:.4rem}
+      .bg-drop b{font-size:.8rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .bg-drop small{font-size:.64rem;color:var(--muted);display:block}
+      .bg-drop input{display:none}
+      
+      .bg-canvas-wrap{
+          position:relative;width:100%;border-radius:12px;overflow:hidden;
+          border:1px solid var(--stroke);margin-bottom:1rem;
+          background-image: linear-gradient(45deg, #1a1a1a 25%, transparent 25%), linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1a1a1a 75%), linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+          background-size: 20px 20px;
+          background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+          display:flex;justify-content:center;align-items:center;min-height:200px;
+      }
+      .bg-canvas-wrap canvas{max-width:100%;max-height:400px;display:block;transition:opacity .3s}
+      
+      .bg-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700;background:rgba(217,194,0,.1);border-radius:12px;margin-bottom:1rem;border:1px dashed rgba(217,194,0,.3)}
+      .bg-progress.on{display:block}
+      
+      .bg-color-pick{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}
+      .bg-color-pick input[type="color"]{width:50px;height:46px;padding:.2rem;border-radius:10px;border:1px solid var(--stroke);background:var(--panel);cursor:pointer}
+      .bg-color-pick .f{flex:1;margin:0}
+      
+      .bg-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+      .bg-tools .btn{flex:1 1 auto;min-width:120px}
+      
+      .bg-note{font-size:.68rem;color:var(--muted);line-height:1.8;background:rgba(217,194,0,.05);padding:.8rem;border-radius:10px;border-right:3px solid var(--gold);margin-top:1rem}
+    </style>
+    
+    <div class="bg-tabs" id="bgTabs">
+      <button class="bg-tab active" data-pane="bg-color"><i class="fa-solid fa-eye-dropper"></i> کلید رنگ</button>
+      <button class="bg-tab" data-pane="bg-ai"><i class="fa-solid fa-brain"></i> هوشمند (AI)</button>
+    </div>
+
+    <div class="bg-progress" id="bgProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...</div>
+
+    <!-- COMMON UPLOADER -->
+    <label class="bg-drop" for="bgInput">
+      <span>
+        <i class="fa-solid fa-image"></i>
+        <b>انتخاب تصویر</b>
+        <small>JPG, PNG, WebP — کاملاً در مرورگر شما</small>
+      </span>
+      <input type="file" id="bgInput" accept="image/*">
+    </label>
+
+    <!-- CANVAS PREVIEW -->
+    <div class="bg-canvas-wrap" id="bgCanvasWrap" style="display:none">
+      <canvas id="bgCanvas"></canvas>
+    </div>
+
+    <!-- TAB 1: CHROMA KEY -->
+    <div class="bg-pane active" id="bg-color">
+      <div class="bg-color-pick">
+        <input type="color" id="bgColor" value="#00ff00" title="رنگ پس‌زمینه">
+        <div class="f">
+          <label>تلورانس رنگ (دقت): <span id="bgTolVal">۳۰</span></label>
+          <input type="range" id="bgTol" min="1" max="100" value="30" disabled>
+        </div>
+      </div>
+      <div class="bg-tools">
+        <button class="btn primary" id="bgApplyColor" disabled><span>حذف رنگ <i class="fa-solid fa-wand-magic-sparkles"></i></span></button>
+      </div>
+      <p class="bg-note">رنگ پس‌زمینه را انتخاب کنید و دکمه حذف را بزنید. برای بهترین نتیجه، از تصاویری با پس‌زمینه یکدست (مثل پرده سبز یا دیوار سفید) استفاده کنید.</p>
+    </div>
+
+    <!-- TAB 2: SMART AI -->
+    <div class="bg-pane" id="bg-ai">
+      <div class="bg-tools" style="margin-top:0">
+        <button class="btn primary" id="bgApplyAI" disabled><span>حذف هوشمند پس‌زمینه <i class="fa-solid fa-brain"></i></span></button>
+      </div>
+      <p class="bg-note"><i class="fa-solid fa-circle-info"></i> این روش با استفاده از هوش مصنوعی سبک (حدود ۲ مگابایت)، افراد و حیوانات را به صورت خودکار تشخیص داده و پس‌زمینه را حذف می‌کند. بار اول ممکن است چند ثانیه طول بکشد.</p>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="bg-tools" id="bgActions" style="display:none; margin-top:1rem">
+      <button class="btn ghost" id="bgReset"><span>بازگردانی <i class="fa-solid fa-rotate-left"></i></span></button>
+      <button class="btn primary" id="bgDownload"><span>دانلود PNG <i class="fa-solid fa-download"></i></span></button>
+    </div>`,
   init(){
-    const F = $('#brf'), C = $('#brcv'), CP = $('#brpick'), RC = $('#brc'), RT = $('#brt');
-    const ctx = C.getContext('2d');
-    let origData = null, origCanvas = null;
-    RT.addEventListener('input', () => $('#brtv').textContent = toFa(RT.value));
-    F.addEventListener('change', () => {
-      const f = F.files[0]; if (!f) return;
-      const i = new Image();
-      i.onload = () => { const sc = Math.min(1, 800/i.naturalWidth); C.width = Math.floor(i.naturalWidth*sc); C.height = Math.floor(i.naturalHeight*sc); ctx.clearRect(0,0,C.width,C.height); ctx.drawImage(i,0,0,C.width,C.height); origData = ctx.getImageData(0,0,C.width,C.height); origCanvas = document.createElement('canvas'); origCanvas.width = C.width; origCanvas.height = C.height; origCanvas.getContext('2d').putImageData(origData,0,0); C.style.display = 'block'; };
-      i.src = URL.createObjectURL(f);
+    const fileInput = document.getElementById('bgInput');
+    const canvasWrap = document.getElementById('bgCanvasWrap');
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const progress = document.getElementById('bgProgress');
+    const actions = document.getElementById('bgActions');
+    
+    let originalImage = null;
+    let imgLoaded = false;
+
+    // تغییر تب‌ها
+    document.querySelectorAll('#bgTabs .bg-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#bgTabs .bg-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.bg-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
     });
-    C.addEventListener('click', e => {
-      if (!CP.checked || !origData) return;
-      const r = C.getBoundingClientRect();
-      const x = Math.floor((e.clientX - r.left) * C.width / r.width), y = Math.floor((e.clientY - r.top) * C.height / r.height);
-      const idx = (y * C.width + x) * 4;
-      const h = rgbToHex(origData.data[idx], origData.data[idx+1], origData.data[idx+2]);
-      RC.value = h; toast('رنگ انتخاب شد: ' + h.toUpperCase());
+
+    // آپلود تصویر
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      
+      const img = new Image();
+      img.onload = () => {
+        originalImage = img;
+        imgLoaded = true;
+        
+        // تنظیم سایز کانواس بر اساس تصویر اصلی
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        canvasWrap.style.display = 'flex';
+        actions.style.display = 'flex';
+        
+        document.getElementById('bgApplyColor').disabled = false;
+        document.getElementById('bgApplyAI').disabled = false;
+        document.getElementById('bgTol').disabled = false;
+        
+        e.target.value = '';
+      };
+      img.src = URL.createObjectURL(file);
     });
-    $('#brrun').addEventListener('click', () => {
-      if (!origData){ toast('ابتدا تصویری انتخاب کنید'); return; }
-      const data = new Uint8ClampedArray(origData.data);
-      const [tr,tg,tb] = hexToRgb(RC.value);
-      const tol = +RT.value, tolSq = tol * tol * 3;
-      for (let i = 0; i < data.length; i += 4){ const dr = data[i]-tr, dg = data[i+1]-tg, db = data[i+2]-tb; if (dr*dr + dg*dg + db*db < tolSq) data[i+3] = 0; }
-      ctx.clearRect(0,0,C.width,C.height); ctx.putImageData(new ImageData(data, C.width, C.height), 0, 0);
-      toast('پس‌زمینه حذف شد ✦');
+
+    // بازگردانی
+    document.getElementById('bgReset').addEventListener('click', () => {
+      if(!originalImage) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(originalImage, 0, 0);
+      toast('تصویر بازگردانی شد');
     });
-    $('#brreset').addEventListener('click', () => { if (!origCanvas) return; ctx.clearRect(0,0,C.width,C.height); ctx.drawImage(origCanvas,0,0); });
-    $('#brdl').addEventListener('click', () => { if (!C.width) return; C.toBlob(b => download(b, 'no-bg.png')); });
+
+    // دانلود
+    document.getElementById('bgDownload').addEventListener('click', () => {
+      if(!imgLoaded) return;
+      canvas.toBlob((blob) => {
+        download(blob, 'removed-bg.png');
+        toast('تصویر دانلود شد ✦');
+      }, 'image/png');
+    });
+
+    // ==========================================
+    // 1. CHROMA KEY (حذف رنگ)
+    // ==========================================
+    const tolSlider = document.getElementById('bgTol');
+    tolSlider.addEventListener('input', (e) => {
+      document.getElementById('bgTolVal').textContent = toFa(e.target.value);
+    });
+
+    document.getElementById('bgApplyColor').addEventListener('click', () => {
+      if(!imgLoaded) return;
+      
+      const hex = document.getElementById('bgColor').value;
+      const r = parseInt(hex.substr(1,2), 16);
+      const g = parseInt(hex.substr(3,2), 16);
+      const b = parseInt(hex.substr(5,2), 16);
+      const tol = parseInt(tolSlider.value);
+      const tolSq = tol * tol * 3; // مربع فاصله برای سرعت بیشتر
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(originalImage, 0, 0);
+      
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const dr = data[i] - r;
+        const dg = data[i+1] - g;
+        const db = data[i+2] - b;
+        const distSq = dr*dr + dg*dg + db*db;
+        
+        if (distSq < tolSq) {
+          data[i+3] = 0; // شفاف کردن
+        }
+      }
+      ctx.putImageData(imageData, 0, 0);
+      toast('رنگ پس‌زمینه حذف شد ✦');
+    });
+
+    // ==========================================
+    // 2. SMART AI (MediaPipe)
+    // ==========================================
+    const loadScript = (url, globalVar) => new Promise((resolve, reject) => {
+      if (window[globalVar]) return resolve();
+      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+    });
+
+    document.getElementById('bgApplyAI').addEventListener('click', async () => {
+      if(!imgLoaded) return;
+      
+      const btn = document.getElementById('bgApplyAI');
+      btn.disabled = true;
+      progress.classList.add('on');
+      progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری مدل هوش مصنوعی (حدود ۲ مگابایت)...';
+
+      try {
+        // لود کتابخانه MediaPipe
+        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js', 'SelfieSegmentation');
+        
+        progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش تصویر با هوش مصنوعی...';
+
+        const segmenter = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+
+        segmenter.setOptions({ modelSelection: 1 }); // 1 = Landscape (دقت بالاتر)
+
+        segmenter.onResults((results) => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          
+          // ابتدا ماسک را رسم می‌کنیم
+          ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
+          
+          // حالت blending را تنظیم می‌کنیم تا فقط سوژه باقی بماند
+          ctx.globalCompositeOperation = 'source-in';
+          ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+          
+          // بازگرداندن حالت پیش‌فرض
+          ctx.globalCompositeOperation = 'source-over';
+          
+          progress.classList.remove('on');
+          btn.disabled = false;
+          toast('پس‌زمینه با هوش مصنوعی حذف شد ✦');
+        });
+
+        await segmenter.send({ image: originalImage });
+        
+      } catch (e) {
+        console.error(e);
+        toast('خطا در بارگذاری مدل. ممکن است شبکه شما CDN را مسدود کرده باشد.');
+        progress.classList.remove('on');
+        btn.disabled = false;
+      }
+    });
   }
 });
+
+
+    
 
 /* ══════ GENERAL ══════ */
 
