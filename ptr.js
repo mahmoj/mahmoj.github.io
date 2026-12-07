@@ -3,12 +3,8 @@
     document.documentElement.style.overscrollBehaviorY = 'contain';
     document.body.style.overscrollBehaviorY = 'contain';
     
-    // آماده‌سازی صفحه اصلی (بدنه) برای حرکت و قرار گرفتن روی لودر
-    document.body.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-    document.body.style.willChange = 'transform';
-    document.body.style.position = 'relative';
-    document.body.style.zIndex = '10';
-    document.body.style.backgroundColor = 'var(--bg)'; // رنگ پس‌زمینه اصلی سایت روی بدنه
+    // آماده‌سازی صفحه برای حرکت (استفاده از margin-top به جای transform برای حفظ هدر و مودال‌ها)
+    document.body.style.transition = 'margin-top 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
 
     // تزریق استایل‌های اختصاصی
     const style = document.createElement('style');
@@ -20,8 +16,8 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: #00050a; /* کمی تیره‌تر از پس‌زمینه اصلی برای ایجاد عمق */
-            z-index: 1; /* زیر بدنه اصلی (که z-index 10 دارد) */
+            background: #00050a; /* کمی تیره‌تر از پس‌زمینه اصلی */
+            z-index: -1; /* قرار گرفتن در پشتِ همه عناصر سایت */
             display: flex;
             justify-content: center;
             pointer-events: none;
@@ -31,7 +27,7 @@
         /* کانتینر لودر */
         #custom-ptr-wrap {
             position: absolute;
-            top: 30px; /* فاصله از بالای صفحه */
+            top: 35px; /* فاصله از بالای صفحه */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -40,31 +36,37 @@
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
-        /* دایره لودر */
+        /* دایره لودر (کوچک و مینیمال) */
         #ptr-circle {
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: rgba(0, 24, 48, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 24, 48, 0.9);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
             display: grid;
             place-items: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
 
-        /* آیکون با روش ماسک (تضمینی برای رنگ زرد) */
+        /* آیکون با روش ماسک (تضمینی برای رنگ طلایی) */
         #ptr-circle .icon-mask {
             width: 20px;
             height: 20px;
-            background-color: #D9C200; /* رنگ زرد سایت */
-            -webkit-mask: url('img/20261011_025918.ico') no-repeat center / contain;
-            mask: url('img/20261011_025918.ico') no-repeat center / contain;
+            background-color: #D9C200; /* رنگ طلایی سایت */
+            -webkit-mask-image: url('img/20261011_025918.ico');
+            mask-image: url('img/20261011_025918.ico');
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
             transition: transform 0.1s linear;
         }
 
         /* متن راهنما */
         #ptr-text {
-            margin-top: 12px;
+            margin-top: 10px;
             color: #8b9ba6;
             font-family: "Vazirmatn", sans-serif;
             font-size: 0.7rem;
@@ -75,7 +77,10 @@
         
         /* حالت‌های کشیدن */
         #custom-ptr-wrap.pulling { opacity: 1; transform: translateY(0) scale(1); }
-        #custom-ptr-wrap.ready #ptr-circle { border-color: #D9C200; background: rgba(217, 194, 0, 0.15); }
+        #custom-ptr-wrap.ready #ptr-circle { 
+            border-color: #D9C200; 
+            background: rgba(217, 194, 0, 0.15);
+        }
         #custom-ptr-wrap.ready #ptr-text { color: #D9C200; }
         
         /* انیمیشن چرخش موقع رفرش */
@@ -111,12 +116,12 @@
 
     // شروع لمس
     window.addEventListener('touchstart', (e) => {
+        // فقط اگر در بالاترین نقطه صفحه باشیم و مودالی باز نباشد
         if (window.scrollY <= 0 && !document.body.classList.contains('lock')) {
             startY = e.touches[0].clientY;
             isPulling = true;
             isReady = false;
-            // حذف transition برای اینکه کشیدن انگشت فوری و دقیق باشد
-            document.body.style.transition = 'none';
+            document.body.style.transition = 'none'; // حذف انیمیشن برای پاسخ فوری
         }
     }, { passive: true });
 
@@ -129,7 +134,7 @@
 
         if (distance < 0) {
             isPulling = false;
-            document.body.style.transform = 'translate3d(0,0,0)';
+            document.body.style.marginTop = '0px';
             return;
         }
 
@@ -142,17 +147,15 @@
             let pullHeight = Math.pow(distance, 0.85); 
             if (pullHeight > maxPull) pullHeight = maxPull;
             
-            // ۱. حرکت دادن کل صفحه به پایین (بدنه سایت)
-            document.body.style.transform = `translate3d(0, ${pullHeight}px, 0)`;
+            // ۱. کشیدن بدنه سایت به پایین
+            document.body.style.marginTop = `${pullHeight}px`;
 
-            // ۲. حرکت دادن لودر با تاخیر (حس پارالاکس - حرکت با سرعت کمتر)
-            // وقتی صفحه ۱۰۰ پیکسل پایین می‌آید، لودر فقط ۵۰ پیکسل پایین می‌آید
+            // ۲. حرکت دادن لودر با سرعت کمتر (حس پارالاکس)
             let loaderTranslate = pullHeight * 0.5;
             ptrWrap.style.transform = `translateY(${loaderTranslate}px) scale(${Math.min(1, distance / 50)})`;
 
-            // چرخش ملایم آیکون حین کشیدن
-            let rotation = distance * 2;
-            ptrWrap.querySelector('.icon-mask').style.transform = `rotate(${rotation}deg)`;
+            // چرخش ملایم آیکون
+            ptrWrap.querySelector('.icon-mask').style.transform = `rotate(${distance * 2}deg)`;
 
             // بررسی رسیدن به آستانه
             if (distance > threshold && !isReady) {
@@ -173,8 +176,8 @@
         if (!isPulling) return;
         isPulling = false;
         
-        // بازگرداندن transition برای انیمیشن نرم و فنری
-        document.body.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+        // بازگرداندن انیمیشن نرم
+        document.body.style.transition = 'margin-top 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
         ptrWrap.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
 
         if (isReady) {
@@ -182,8 +185,7 @@
             ptrWrap.classList.add('refreshing');
             ptrWrap.querySelector('#ptr-text').textContent = 'در حال بروزرسانی...';
             
-            // نگه داشتن صفحه در حالت پایین و لودر در مرکز
-            document.body.style.transform = `translate3d(0, ${threshold}px, 0)`;
+            document.body.style.marginTop = `${threshold}px`;
             ptrWrap.style.transform = `translateY(${threshold * 0.5}px) scale(1)`;
 
             setTimeout(() => {
@@ -191,8 +193,8 @@
             }, 700);
         } else {
             // بازگشت به حالت اولیه
-            document.body.style.transform = 'translate3d(0, 0, 0)';
-            ptrWrap.style.transform = 'translateY(-20px) scale(0.8)';
+            document.body.style.marginTop = '0px';
+            ptrWrap.style.transform = `translateY(-20px) scale(0.8)`;
             ptrWrap.style.opacity = '0';
             
             setTimeout(() => {
