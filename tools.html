@@ -2215,44 +2215,437 @@ TOOLS.push({
 
     /* ══════ IMAGE ══════ */
 TOOLS.push({
-  id:'compress', cat:'image', icon:'fa-solid fa-compress',
-  title:'فشرده‌ساز تصویر', tag:'تصویر',
-  desc:'تصویر را در مرورگر فشرده کنید — بدون آپلود.',
-  html:`<label class="file" for="cf"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب تصویر</b><small>PNG، JPG یا WebP</small></span><input type="file" id="cf" accept="image/*"></label>
-    <div class="f" style="margin-top:1rem"><label>کیفیت: <span id="cqv">۷۰</span>٪</label><input type="range" id="cq" min="10" max="100" value="70"></div>
-    <div class="btnrow"><button class="btn" id="cr"><span>فشرده کن</span></button><button class="btn ghost" id="cd"><span>دانلود</span></button></div>
-    <div class="rinfo" id="ci" style="display:none"></div>
-    <img class="imgp" id="cp" style="display:none" alt="">`,
+  id:'image-opti', cat:'image', icon:'fa-solid fa-compress',
+  title:'استودیوی فشرده‌سازی تصویر', tag:'تصویر',
+  desc:'فشرده‌سازی گروهی، تغییر فرمت و ابعاد، برش هوشمند، تغییر نام و حذف متادیتا.',
+  html:`<style>
+      .io-drop{padding:1.5rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
+      .io-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .io-drop i{font-size:2rem;color:var(--gold);display:block;margin-bottom:.5rem}
+      .io-drop b{font-size:.85rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .io-drop small{font-size:.66rem;color:var(--muted);display:block}
+      .io-drop input{display:none}
+      .io-item{display:flex;gap:.8rem;align-items:center;padding:.8rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);margin-bottom:.6rem}
+      .io-item img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}
+      .io-info{flex:1;min-width:0}
+      .io-info b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+      .io-info .io-sizes{font-size:.68rem;color:var(--muted);display:flex;gap:.5rem;margin-top:.2rem;flex-wrap:wrap}
+      .io-info .io-green{color:#7ddba0;font-weight:700}
+    </style>
+    <label class="io-drop" for="ioInput">
+      <span>
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <b>انتخاب تصاویر (چندتایی)</b>
+        <small>JPG, PNG, WebP — کاملاً در مرورگر شما</small>
+      </span>
+      <input type="file" id="ioInput" accept="image/*" multiple>
+    </label>
+    
+    <div class="f" style="margin-top:1rem">
+      <label>کیفیت پایه: <span id="ioQVal">۸۰</span>٪</label>
+      <input type="range" id="ioQ" min="10" max="100" value="80">
+    </div>
+    
+    <div class="frow">
+      <div class="f">
+        <label>حجم هدف (اختیاری - KB)</label>
+        <input type="number" id="ioTarget" placeholder="مثلاً 400" style="direction:ltr;text-align:right">
+      </div>
+      <div class="f">
+        <label>فرمت خروجی</label>
+        <select id="ioFormat">
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp" selected>WebP</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="frow">
+      <div class="f">
+        <label>حداکثر عرض (پیکسل)</label>
+        <input type="number" id="ioWidth" placeholder="بدون تغییر" style="direction:ltr;text-align:right">
+      </div>
+      <div class="f">
+        <label>حداکثر ارتفاع (پیکسل)</label>
+        <input type="number" id="ioHeight" placeholder="بدون تغییر" style="direction:ltr;text-align:right">
+      </div>
+    </div>
+
+    <div class="f">
+      <label>حالت تغییر ابعاد (اگر عرض/ارتفاع وارد شود)</label>
+      <select id="ioResizeMode">
+        <option value="contain">حفظ نسبت — جای‌گیری در کادر (Contain)</option>
+        <option value="cover">برش هوشمند — پر کردن کادر (Cover)</option>
+        <option value="stretch">کشیدگی — تغییر نسبت (Stretch)</option>
+      </select>
+    </div>
+
+    <label class="chk" style="margin-bottom:.5rem">
+      <input type="checkbox" id="ioStripExif" checked> حذف متادیتا (اطلاعات دوربین و GPS)
+    </label>
+
+    <label class="chk" style="margin-bottom:.5rem">
+      <input type="checkbox" id="ioBulkRename"> تغییر نام گروهی (Bulk Rename)
+    </label>
+    
+    <div id="ioRenameBox" style="display:none; padding:.8rem; background:rgba(0,24,48,.4); border-radius:12px; border:1px dashed var(--gold); margin-bottom:1rem">
+      <div class="frow">
+        <div class="f" style="margin-bottom:0"><label>پیشوند نام</label><input type="text" id="ioRenamePrefix" value="project" style="direction:ltr;text-align:right"></div>
+        <div class="f" style="margin-bottom:0"><label>شروع از شماره</label><input type="number" id="ioRenameStart" value="1" style="direction:ltr;text-align:right"></div>
+        <div class="f" style="margin-bottom:0"><label>تعداد صفر (مثلا 2 = 01)</label><input type="number" id="ioRenamePadding" value="2" min="0" max="5" style="direction:ltr;text-align:right"></div>
+      </div>
+    </div>
+
+    <div class="btnrow" style="margin-bottom:1rem">
+      <button class="btn primary" id="ioProcessBtn"><span>شروع پردازش <i class="fa-solid fa-bolt"></i></span></button>
+      <button class="btn ghost" id="ioZipBtn" style="display:none"><span>دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i></span></button>
+      <button class="btn ghost" id="ioClearBtn"><span>پاک کردن لیست</span></button>
+    </div>
+
+    <div id="ioList"></div>`,
   init(){
-    const F = $('#cf'), Q = $('#cq'), QV = $('#cqv'), P = $('#cp'), I = $('#ci');
-    let orig = null, blob = null;
-    Q.addEventListener('input', () => QV.textContent = toFa(Q.value));
-    F.addEventListener('change', () => {
-      orig = F.files[0]; if (!orig) return;
-      P.src = URL.createObjectURL(orig); P.style.display = 'block';
-      I.style.display = 'flex';
-      I.innerHTML = '<div>حجم اصلی: <b>' + fmtBytes(orig.size) + '</b></div>';
-      blob = null;
+    const fileInput = document.getElementById('ioInput');
+    const listEl = document.getElementById('ioList');
+    const qSlider = document.getElementById('ioQ');
+    const qVal = document.getElementById('ioQVal');
+    const targetInput = document.getElementById('ioTarget');
+    const formatSelect = document.getElementById('ioFormat');
+    const widthInput = document.getElementById('ioWidth');
+    const heightInput = document.getElementById('ioHeight');
+    const resizeModeSelect = document.getElementById('ioResizeMode');
+    const stripExifCheck = document.getElementById('ioStripExif');
+    const bulkRenameCheck = document.getElementById('ioBulkRename');
+    const renameBox = document.getElementById('ioRenameBox');
+    const processBtn = document.getElementById('ioProcessBtn');
+    const zipBtn = document.getElementById('ioZipBtn');
+    const clearBtn = document.getElementById('ioClearBtn');
+
+    let filesData = []; 
+
+    qSlider.addEventListener('input', () => { qVal.textContent = toFa(qSlider.value); });
+    
+    // فعال/غیرفعال کردن باکس تغییر نام
+    bulkRenameCheck.addEventListener('change', () => {
+      renameBox.style.display = bulkRenameCheck.checked ? 'block' : 'none';
+      renderList();
     });
-    $('#cr').addEventListener('click', () => {
-      if (!orig){ toast('ابتدا تصویری انتخاب کنید'); return; }
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = im.naturalWidth; c.height = im.naturalHeight;
-        c.getContext('2d').drawImage(im, 0, 0);
-        c.toBlob(b => {
-          blob = b; P.src = URL.createObjectURL(b);
-          const sv = ((1 - b.size/orig.size) * 100).toFixed(1);
-          I.innerHTML = '<div>حجم اصلی: <b>' + fmtBytes(orig.size) + '</b></div><div>فشرده: <b>' + fmtBytes(b.size) + '</b></div><div>کاهش: <b>' + toFa(sv) + '٪</b></div>';
-          toast('فشرده شد ✦');
-        }, 'image/jpeg', Q.value/100);
+
+    // آپلود فایل
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const id = 'img_' + Math.random().toString(36).substr(2, 9);
+        filesData.push({ id, originalFile: file, newBlob: null, url: URL.createObjectURL(file) });
+      });
+      fileInput.value = ''; 
+      renderList();
+    });
+
+    // پاک کردن لیست
+    clearBtn.addEventListener('click', () => {
+      filesData.forEach(f => {
+        URL.revokeObjectURL(f.url);
+        if (f.blobUrl) URL.revokeObjectURL(f.blobUrl);
+      });
+      filesData = [];
+      renderList();
+    });
+
+    // تولید نام فایل جدید (چه تکی چه گروهی)
+    function getNewFileName(originalName, index, ext) {
+      if (bulkRenameCheck.checked) {
+        const prefix = document.getElementById('ioRenamePrefix').value.trim() || 'image';
+        const start = parseInt(document.getElementById('ioRenameStart').value) || 1;
+        const pad = parseInt(document.getElementById('ioRenamePadding').value) || 0;
+        const num = String(start + index).padStart(pad, '0');
+        return `${prefix}-${num}.${ext}`;
+      } else {
+        const baseName = originalName.replace(/\.[^.]+$/, '');
+        return `${baseName}-optimized.${ext}`;
+      }
+    }
+
+    // رندر لیست عکس‌ها
+    function renderList(){
+      if (filesData.length === 0){
+        listEl.innerHTML = '';
+        zipBtn.style.display = 'none';
+        return;
+      }
+      
+      let html = '';
+      const ext = formatSelect.value.split('/')[1];
+
+      filesData.forEach((item, index) => {
+        const origSize = (item.originalFile.size / 1024).toFixed(1);
+        let statusHtml = '';
+        let newName = getNewFileName(item.originalFile.name, index, ext);
+        
+        if (item.newBlob){
+          const newSize = (item.newBlob.size / 1024).toFixed(1);
+          const percent = Math.max(0, Math.round((1 - (item.newBlob.size / item.originalFile.size)) * 100));
+          statusHtml = `<div class="io-sizes">
+            <span>اصلی: ${toFa(origSize)} KB</span>
+            <span class="io-green">جدید: ${toFa(newSize)} KB (${toFa(percent)}٪ کاهش)</span>
+          </div>`;
+          // اگر تغییر نام فعال بود، اسم جدید رو نشون بده
+          if(bulkRenameCheck.checked) {
+             item.currentName = newName;
+          }
+        } else {
+          statusHtml = `<div class="io-sizes"><span>اصلی: ${toFa(origSize)} KB</span></div>`;
+        }
+
+        html += `
+          <div class="io-item" id="item_${item.id}">
+            <img src="${item.url}" alt="preview">
+            <div class="io-info">
+              <b title="${item.originalFile.name}">${bulkRenameCheck.checked && item.newBlob ? newName : item.originalFile.name}</b>
+              ${statusHtml}
+            </div>
+            ${item.newBlob ? `<button class="btn sm primary" onclick="window.downloadIoFile('${item.id}')"><span><i class="fa-solid fa-download"></i></span></button>` : ''}
+            <button class="btn sm ghost" onclick="window.removeIoFile('${item.id}')"><span><i class="fa-solid fa-xmark"></i></span></button>
+          </div>
+        `;
+      });
+      listEl.innerHTML = html;
+      
+      if (filesData.some(f => f.newBlob)) zipBtn.style.display = 'inline-flex';
+      else zipBtn.style.display = 'none';
+    }
+
+    // تغییر فرمت یا نام، لیست رو دوباره رندر میکنه تا اسم‌ها آپدیت بشن
+    formatSelect.addEventListener('change', renderList);
+
+    window.removeIoFile = (id) => {
+      const idx = filesData.findIndex(f => f.id === id);
+      if (idx > -1){
+        URL.revokeObjectURL(filesData[idx].url);
+        if (filesData[idx].blobUrl) URL.revokeObjectURL(filesData[idx].blobUrl);
+        filesData.splice(idx, 1);
+        renderList();
+      }
+    };
+
+    window.downloadIoFile = (id) => {
+      const index = filesData.findIndex(f => f.id === id);
+      const item = filesData[index];
+      if (item && item.newBlob){
+        const a = document.createElement('a');
+        a.href = item.blobUrl;
+        const ext = formatSelect.value.split('/')[1];
+        a.download = getNewFileName(item.originalFile.name, index, ext);
+        a.click();
+      }
+    };
+
+    // تبدیل فایل به DataURL و برعکس (برای حفظ متادیتا)
+    function fileToDataURL(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+    function dataURLtoBlob(dataURL) {
+      const byteString = atob(dataURL.split(',')[1]);
+      const mimeString = dataURL.split(',')[0].split(':')[1].split(';')[0];
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+      return new Blob([ab], { type: mimeString });
+    }
+    function blobToDataURL(blob) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // پردازش اصلی تصویر
+    async function compressImage(fileObj, settings, index){
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          let targetW = settings.maxW || img.width;
+          let targetH = settings.maxH || img.height;
+
+          // تنظیم ابعاد بر اساس حالت انتخاب شده
+          if (!settings.maxW && !settings.maxH) {
+            canvas.width = img.width;
+            canvas.height = img.height;
+          } else {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+
+          const ctx = canvas.getContext('2d');
+          
+          // پس‌زمینه سفید برای فرمت‌های غیرشفاف
+          if (settings.format === 'image/jpeg'){
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          // رسم تصویر بر اساس حالت
+          if (!settings.maxW && !settings.maxH) {
+            ctx.drawImage(img, 0, 0);
+          } else {
+            if (settings.resizeMode === 'stretch') {
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            } else if (settings.resizeMode === 'contain') {
+              const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const offsetX = (canvas.width - drawW) / 2;
+              const offsetY = (canvas.height - drawH) / 2;
+              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            } else if (settings.resizeMode === 'cover') {
+              const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const offsetX = (canvas.width - drawW) / 2;
+              const offsetY = (canvas.height - drawH) / 2;
+              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            }
+          }
+
+          const toBlob = (quality) => new Promise(res => canvas.toBlob(res, settings.format, quality));
+
+          const processBlob = async () => {
+            let quality = settings.quality;
+            let blob = await toBlob(quality);
+            
+            // رسیدن به حجم دقیق هدف (Binary Search)
+            if (settings.targetSize > 0 && blob.size > settings.targetSize){
+              let minQ = 0.1, maxQ = quality, attempts = 0;
+              while (attempts < 7) { 
+                quality = (minQ + maxQ) / 2;
+                blob = await toBlob(quality);
+                if (blob.size > settings.targetSize) maxQ = quality;
+                else minQ = quality;
+                attempts++;
+              }
+            }
+
+            // بازگرداندن متادیتا در صورت نیاز (فقط برای JPEG)
+            if (!settings.stripExif && settings.format === 'image/jpeg' && window.piexif) {
+              try {
+                const origDataURL = await fileToDataURL(fileObj.originalFile);
+                const exifObj = window.piexif.load(origDataURL);
+                if (Object.keys(exifObj['0th']).length > 0 || Object.keys(exifObj['Exif']).length > 0 || Object.keys(exifObj['GPS']).length > 0) {
+                  const exifBytes = window.piexif.dump(exifObj);
+                  const newDataURL = await blobToDataURL(blob);
+                  const insertedDataURL = window.piexif.insert(exifBytes, newDataURL);
+                  blob = dataURLtoBlob(insertedDataURL);
+                }
+              } catch(e) { console.warn('EXIF preserve failed', e); }
+            }
+
+            resolve(blob);
+          };
+          
+          processBlob();
+        };
+        img.src = URL.createObjectURL(fileObj.originalFile);
+      });
+    }
+
+    processBtn.addEventListener('click', async () => {
+      if (filesData.length === 0){ toast('ابتدا عکسی انتخاب کنید'); return; }
+      
+      const settings = {
+        quality: parseInt(qSlider.value) / 100,
+        targetSize: (parseInt(targetInput.value) || 0) * 1024,
+        format: formatSelect.value,
+        maxW: parseInt(widthInput.value) || 0,
+        maxH: parseInt(heightInput.value) || 0,
+        resizeMode: resizeModeSelect.value,
+        stripExif: stripExifCheck.checked
       };
-      im.src = URL.createObjectURL(orig);
+
+      // اگر کاربر تیک حذف متادیتا رو برداشت، کتابخانه piexif رو لود کن
+      if (!settings.stripExif && settings.format === 'image/jpeg' && !window.piexif) {
+        toast('در حال آماده‌سازی برای حفظ متادیتا...');
+        await new Promise((resolve) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+      }
+
+      processBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...';
+      processBtn.disabled = true;
+
+      for (let i = 0; i < filesData.length; i++){
+        const item = filesData[i];
+        const newBlob = await compressImage(item, settings, i);
+        if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+        item.newBlob = newBlob;
+        item.blobUrl = URL.createObjectURL(newBlob);
+        renderList(); 
+      }
+
+      processBtn.querySelector('span').innerHTML = 'شروع پردازش <i class="fa-solid fa-bolt"></i>';
+      processBtn.disabled = false;
+      toast('پردازش تمام شد ✦');
     });
-    $('#cd').addEventListener('click', () => { if (!blob){ toast('ابتدا فشرده کنید'); return; } download(blob, 'compressed.jpg'); });
+
+    zipBtn.addEventListener('click', async () => {
+      if (typeof JSZip === 'undefined'){
+        toast('در حال بارگذاری کتابخانه ZIP...');
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      zipBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال بسته‌بندی...';
+      zipBtn.disabled = true;
+
+      const zip = new JSZip();
+      const ext = formatSelect.value.split('/')[1];
+      let count = 0;
+
+      filesData.forEach((item, index) => {
+        if (item.newBlob){
+          const fileName = getNewFileName(item.originalFile.name, index, ext);
+          zip.file(fileName, item.newBlob);
+          count++;
+        }
+      });
+
+      if (count === 0){ toast('هیچ فایلی پردازش نشده است'); zipBtn.disabled = false; return; }
+
+      const content = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = `negareno-bulk-${Date.now()}.zip`;
+      a.click();
+
+      zipBtn.querySelector('span').innerHTML = 'دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i>';
+      zipBtn.disabled = false;
+      toast('فایل ZIP دانلود شد ✦');
+    });
   }
 });
+
+
+
+
+
+
+
+
+    
 
 TOOLS.push({
   id:'resize', cat:'image', icon:'fa-solid fa-expand',
