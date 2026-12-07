@@ -3425,6 +3425,489 @@ TOOLS.push({
 
 
 
+
+
+
+    TOOLS.push({
+  id:'audio-studio', cat:'general', icon:'fa-solid fa-music',
+  title:'کارگاه صدا', tag:'عمومی',
+  desc:'تبدیل فرمت، کاهش حجم، ویرایش تگ و برش حرفه‌ای موزیک.',
+  html:`<style>
+      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+      .pdf-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+      .pdf-tab i{color:var(--gold);font-size:.8rem}
+      .pdf-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+      .pdf-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
+      .pdf-pane{display:none;animation:fiFade .3s ease}
+      .pdf-pane.active{display:block}
+      @keyframes fiFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      .pdf-drop{padding:1.2rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%;margin-bottom:1rem}
+      .pdf-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .pdf-drop i{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:.4rem}
+      .pdf-drop b{font-size:.8rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .pdf-drop small{font-size:.64rem;color:var(--muted);display:block}
+      .pdf-drop input{display:none}
+      .pdf-file-item{display:flex;gap:.6rem;align-items:center;padding:.6rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);margin-bottom:.5rem;font-size:.75rem}
+      .pdf-file-item .pdf-ico{width:32px;height:32px;border-radius:8px;background:rgba(217,194,0,.15);color:var(--gold);display:grid;place-items:center;font-size:.9rem;flex:none}
+      .pdf-file-item .pdf-info{flex:1;min-width:0}
+      .pdf-file-item .pdf-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+      .pdf-file-item .pdf-info small{color:var(--muted);font-size:.6rem}
+      .pdf-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700}
+      .pdf-progress.on{display:block}
+      
+      /* Custom Audio Styles */
+      .tag-cover{width:100px;height:100px;border-radius:12px;object-fit:cover;border:1px solid var(--stroke);background:var(--panel);margin-bottom:1rem;display:block}
+      #waveform{width:100%;height:120px;background:var(--panel);border-radius:12px;border:1px solid var(--stroke);margin-bottom:1rem;overflow:hidden}
+      .time-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1rem}
+      .time-inputs .f{margin-bottom:0}
+    </style>
+    
+    <div class="pdf-tabs" id="audioTabs">
+      <button class="pdf-tab active" data-pane="a-convert"><i class="fa-solid fa-right-left"></i> تبدیل فرمت</button>
+      <button class="pdf-tab" data-pane="a-compress"><i class="fa-solid fa-compress"></i> کاهش حجم</button>
+      <button class="pdf-tab" data-pane="a-tags"><i class="fa-solid fa-tags"></i> ویرایش تگ</button>
+      <button class="pdf-tab" data-pane="a-trim"><i class="fa-solid fa-scissors"></i> برش موزیک</button>
+    </div>
+
+    <div class="pdf-progress" id="audioProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال آماده‌سازی موتور صوتی (بار اول ۲۰ مگابایت)...</div>
+
+    <!-- 1. CONVERT FORMAT -->
+    <div class="pdf-pane active" id="a-convert">
+      <label class="pdf-drop" for="aConvInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب فایل صوتی/تصویری</b><small>MP3, WAV, M4A, MP4, OGG</small></span><input type="file" id="aConvInput" accept="audio/*,video/*" multiple></label>
+      <div id="aConvList"></div>
+      <div class="frow">
+        <div class="f"><label>فرمت خروجی</label><select id="aConvFormat"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG</option><option value="m4a">M4A</option></select></div>
+        <div class="f"><label>کیفیت (Bitrate)</label><select id="aConvBitrate"><option value="128k">128 kbps (استاندارد)</option><option value="192k">192 kbps (خوب)</option><option value="320k">320 kbps (عالی)</option><option value="64k">64 kbps (کم‌حجم)</option></select></div>
+      </div>
+      <button class="btn primary" id="aConvBtn" style="width:100%"><span>تبدیل فرمت <i class="fa-solid fa-bolt"></i></span></button>
+    </div>
+
+    <!-- 2. COMPRESS AUDIO -->
+    <div class="pdf-pane" id="a-compress">
+      <label class="pdf-drop" for="aCompInput"><span><i class="fa-solid fa-compress"></i><b>انتخاب فایل صوتی</b><small>کاهش حجم با حفظ کیفیت</small></span><input type="file" id="aCompInput" accept="audio/*" multiple></label>
+      <div id="aCompList"></div>
+      <div class="frow">
+        <div class="f"><label>کیفیت هدف</label><select id="aCompBitrate"><option value="96k">96 kbps (حجم کم)</option><option value="128k" selected>128 kbps (تعادل)</option><option value="192k">192 kbps (کیفیت بالا)</option></select></div>
+        <div class="f" style="display:flex;align-items:flex-end"><button class="btn primary" id="aCompBtn" style="width:100%"><span>فشرده‌سازی <i class="fa-solid fa-bolt"></i></span></button></div>
+      </div>
+    </div>
+
+    <!-- 3. TAGS EDITOR -->
+    <div class="pdf-pane" id="a-tags">
+      <label class="pdf-drop" for="aTagInput"><span><i class="fa-solid fa-file-audio"></i><b>انتخاب فایل MP3</b><small>تغییر نام، خواننده، آلبوم و کاور</small></span><input type="file" id="aTagInput" accept=".mp3"></label>
+      <div id="aTagForm" style="display:none">
+        <img id="aTagCover" class="tag-cover" src="" alt="کاور" style="display:none">
+        <label class="btn ghost sm" style="display:inline-flex;margin-bottom:1rem;cursor:pointer">
+          <span><i class="fa-solid fa-image"></i> آپلود کاور جدید</span>
+          <input type="file" id="aTagCoverInput" accept="image/*" style="display:none">
+        </label>
+        
+        <div class="frow">
+          <div class="f"><label>نام آهنگ (Title)</label><input type="text" id="aTagTitle"></div>
+          <div class="f"><label>خواننده (Artist)</label><input type="text" id="aTagArtist"></div>
+        </div>
+        <div class="frow">
+          <div class="f"><label>آلبوم (Album)</label><input type="text" id="aTagAlbum"></div>
+          <div class="f"><label>سال (Year)</label><input type="text" id="aTagYear"></div>
+        </div>
+        <button class="btn primary" id="aTagBtn" style="width:100%;margin-top:1rem"><span>ذخیره تگ‌ها <i class="fa-solid fa-floppy-disk"></i></span></button>
+      </div>
+    </div>
+
+    <!-- 4. TRIM AUDIO -->
+    <div class="pdf-pane" id="a-trim">
+      <label class="pdf-drop" for="aTrimInput"><span><i class="fa-solid fa-scissors"></i><b>انتخاب فایل صوتی</b><small>برش دقیق با پیش‌نمایش موج صوتی</small></span><input type="file" id="aTrimInput" accept="audio/*"></label>
+      <div id="aTrimWorkspace" style="display:none">
+        <div id="waveform"></div>
+        <div class="btnrow" style="justify-content:center;margin-bottom:1rem">
+          <button class="btn sm primary" id="aTrimPlayBtn"><span><i class="fa-solid fa-play"></i> پخش</span></button>
+        </div>
+        <div class="time-inputs">
+          <div class="f"><label>شروع (ثانیه)</label><input type="number" id="aTrimStart" value="0" step="0.1" min="0"></div>
+          <div class="f"><label>پایان (ثانیه)</label><input type="number" id="aTrimEnd" value="0" step="0.1" min="0"></div>
+        </div>
+        <div class="frow">
+          <div class="f"><label class="chk"><input type="checkbox" id="aTrimFade"> محو شدن (Fade)</label></div>
+        </div>
+        <button class="btn primary" id="aTrimBtn" style="width:100%"><span>برش و دانلود <i class="fa-solid fa-download"></i></span></button>
+      </div>
+    </div>`,
+  init(){
+    // --- Helper Functions ---
+    const loadScript = (url, globalVar) => {
+      return new Promise((resolve, reject) => {
+        if (window[globalVar]) return resolve();
+        const s = document.createElement('script');
+        s.src = url; s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    };
+
+    const initFFmpeg = async () => {
+      if (window.FFmpegCore) return window.ffmpegInstance;
+      const prog = document.getElementById('audioProgress');
+      prog.classList.add('on');
+      await loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
+      
+      const { createFFmpeg } = FFmpeg;
+      const ffmpeg = createFFmpeg({ 
+        log: false, 
+        corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' 
+      });
+      await ffmpeg.load();
+      prog.classList.remove('on');
+      window.ffmpegInstance = ffmpeg;
+      return ffmpeg;
+    };
+
+    const fileToArrayBuffer = (file) => new Promise(res => {
+      const r = new FileReader(); r.onload = () => res(r.result); r.readAsArrayBuffer(file);
+    });
+
+    // --- Tabs Logic ---
+    document.querySelectorAll('#audioTabs .pdf-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#audioTabs .pdf-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pdf-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
+    });
+
+    // ==========================================
+    // 1. CONVERT FORMAT
+    // ==========================================
+    let convFiles = [];
+    document.getElementById('aConvInput').addEventListener('change', (e) => {
+      Array.from(e.target.files).forEach(f => convFiles.push(f));
+      document.getElementById('aConvList').innerHTML = convFiles.map((f, i) => `
+        <div class="pdf-file-item">
+          <div class="pdf-ico"><i class="fa-solid fa-music"></i></div>
+          <div class="pdf-info"><b>${f.name}</b><small>${(f.size/1024/1024).toFixed(2)} MB</small></div>
+          <button class="btn sm ghost" onclick="window.audioRmConv(${i})"><span><i class="fa-solid fa-xmark"></i></span></button>
+        </div>
+      `).join('');
+      e.target.value = '';
+    });
+    window.audioRmConv = (i) => { convFiles.splice(i, 1); document.getElementById('aConvInput').dispatchEvent(new Event('change')); };
+
+    document.getElementById('aConvBtn').addEventListener('click', async () => {
+      if(!convFiles.length) return toast('فایلی انتخاب نشده');
+      const btn = document.getElementById('aConvBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال تبدیل...';
+      
+      try {
+        const ffmpeg = await initFFmpeg();
+        const format = document.getElementById('aConvFormat').value;
+        const bitrate = document.getElementById('aConvBitrate').value;
+        
+        if (convFiles.length === 1) {
+          const file = convFiles[0];
+          ffmpeg.FS('writeFile', 'input', await FFmpeg.fetchFile(file));
+          await ffmpeg.run('-i', 'input', '-b:a', bitrate, `output.${format}`);
+          const data = ffmpeg.FS('readFile', `output.${format}`);
+          download(new Blob([data.buffer], { type: `audio/${format}` }), `converted.${format}`);
+        } else {
+          const zip = new JSZip();
+          for(let i=0; i<convFiles.length; i++) {
+            ffmpeg.FS('writeFile', 'input', await FFmpeg.fetchFile(convFiles[i]));
+            await ffmpeg.run('-i', 'input', '-b:a', bitrate, `output.${format}`);
+            const data = ffmpeg.FS('readFile', `output.${format}`);
+            zip.file(`audio-${i+1}.${format}`, data.buffer);
+          }
+          const content = await zip.generateAsync({type: 'blob'});
+          download(content, 'converted-audios.zip');
+        }
+        toast('تبدیل با موفقیت انجام شد ✦');
+      } catch(e) { console.error(e); toast('خطا در تبدیل فرمت'); }
+      
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'تبدیل فرمت <i class="fa-solid fa-bolt"></i>';
+    });
+
+    // ==========================================
+    // 2. COMPRESS AUDIO
+    // ==========================================
+    let compFiles = [];
+    document.getElementById('aCompInput').addEventListener('change', (e) => {
+      Array.from(e.target.files).forEach(f => compFiles.push(f));
+      document.getElementById('aCompList').innerHTML = compFiles.map((f, i) => `
+        <div class="pdf-file-item">
+          <div class="pdf-ico"><i class="fa-solid fa-music"></i></div>
+          <div class="pdf-info"><b>${f.name}</b><small>${(f.size/1024/1024).toFixed(2)} MB</small></div>
+          <button class="btn sm ghost" onclick="window.audioRmComp(${i})"><span><i class="fa-solid fa-xmark"></i></span></button>
+        </div>
+      `).join('');
+      e.target.value = '';
+    });
+    window.audioRmComp = (i) => { compFiles.splice(i, 1); document.getElementById('aCompInput').dispatchEvent(new Event('change')); };
+
+    document.getElementById('aCompBtn').addEventListener('click', async () => {
+      if(!compFiles.length) return toast('فایلی انتخاب نشده');
+      const btn = document.getElementById('aCompBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پردازش...';
+      
+      try {
+        const ffmpeg = await initFFmpeg();
+        const bitrate = document.getElementById('aCompBitrate').value;
+        
+        if (compFiles.length === 1) {
+          ffmpeg.FS('writeFile', 'input', await FFmpeg.fetchFile(compFiles[0]));
+          await ffmpeg.run('-i', 'input', '-b:a', bitrate, 'output.mp3');
+          const data = ffmpeg.FS('readFile', 'output.mp3');
+          download(new Blob([data.buffer], { type: 'audio/mp3' }), `compressed.mp3`);
+        } else {
+          const zip = new JSZip();
+          for(let i=0; i<compFiles.length; i++) {
+            ffmpeg.FS('writeFile', 'input', await FFmpeg.fetchFile(compFiles[i]));
+            await ffmpeg.run('-i', 'input', '-b:a', bitrate, 'output.mp3');
+            const data = ffmpeg.FS('readFile', 'output.mp3');
+            zip.file(`compressed-${i+1}.mp3`, data.buffer);
+          }
+          const content = await zip.generateAsync({type: 'blob'});
+          download(content, 'compressed-audios.zip');
+        }
+        toast('فشرده‌سازی انجام شد ✦');
+      } catch(e) { console.error(e); toast('خطا در فشرده‌سازی'); }
+      
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'فشرده‌سازی <i class="fa-solid fa-bolt"></i>';
+    });
+
+    // ==========================================
+    // 3. TAG EDITOR
+    // ==========================================
+    let tagFileBuffer = null;
+    let tagCoverBuffer = null;
+
+    document.getElementById('aTagInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if(!file) return;
+      tagFileBuffer = await fileToArrayBuffer(file);
+      tagCoverBuffer = null;
+      document.getElementById('aTagCover').style.display = 'none';
+
+      await loadScript('https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js', 'jsmediatags');
+      
+      jsmediatags.read(file, {
+        onSuccess: function(tag) {
+          const t = tag.tags;
+          document.getElementById('aTagTitle').value = t.title || '';
+          document.getElementById('aTagArtist').value = t.artist || '';
+          document.getElementById('aTagAlbum').value = t.album || '';
+          document.getElementById('aTagYear').value = t.year || '';
+          
+          if (t.picture) {
+            const blob = new Blob([new Uint8Array(t.picture.data)], { type: t.picture.format });
+            document.getElementById('aTagCover').src = URL.createObjectURL(blob);
+            document.getElementById('aTagCover').style.display = 'block';
+          }
+          document.getElementById('aTagForm').style.display = 'block';
+        },
+        onError: function(error) {
+          document.getElementById('aTagForm').style.display = 'block'; // Show form empty
+        }
+      });
+      e.target.value = '';
+    });
+
+    document.getElementById('aTagCoverInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if(!file) return;
+      tagCoverBuffer = await fileToArrayBuffer(file);
+      document.getElementById('aTagCover').src = URL.createObjectURL(file);
+      document.getElementById('aTagCover').style.display = 'block';
+      e.target.value = '';
+    });
+
+    document.getElementById('aTagBtn').addEventListener('click', async () => {
+      if(!tagFileBuffer) return toast('ابتدا یک فایل MP3 انتخاب کنید');
+      const btn = document.getElementById('aTagBtn');
+      btn.disabled = true; btn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ذخیره...';
+
+      try {
+        await loadScript('https://cdn.jsdelivr.net/npm/browser-id3-writer@6.0.0/dist/browser-id3-writer.min.js', 'BrowserID3Writer');
+        
+        const writer = new BrowserID3Writer(tagFileBuffer);
+        const title = document.getElementById('aTagTitle').value;
+        const artist = document.getElementById('aTagArtist').value;
+        const album = document.getElementById('aTagAlbum').value;
+        const year = document.getElementById('aTagYear').value;
+
+        if(title) writer.setFrame('TIT2', title);
+        if(artist) writer.setFrame('TPE1', [artist]);
+        if(album) writer.setFrame('TALB', album);
+        if(year) writer.setFrame('TYER', year);
+        
+        if (tagCoverBuffer) {
+          writer.setFrame('APIC', {
+            type: 3,
+            data: tagCoverBuffer,
+            description: 'Cover'
+          });
+        }
+
+        writer.addTag();
+        const taggedSongBuffer = writer.arrayBuffer;
+        download(new Blob([taggedSongBuffer], {type: 'audio/mp3'}), 'tagged-audio.mp3');
+        toast('تگ‌ها با موفقیت ذخیره شد ✦');
+      } catch(e) { console.error(e); toast('خطا در ذخیره تگ‌ها'); }
+      
+      btn.disabled = false; btn.querySelector('span').innerHTML = 'ذخیره تگ‌ها <i class="fa-solid fa-floppy-disk"></i>';
+    });
+
+    // ==========================================
+    // 4. TRIM AUDIO (Wavesurfer + Offline WebAudio)
+    // ==========================================
+    let wavesurfer = null;
+    let wsRegions = null;
+    let trimAudioCtx = null;
+    let trimAudioBuffer = null;
+
+    document.getElementById('aTrimInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if(!file) return;
+      document.getElementById('aTrimWorkspace').style.display = 'block';
+      
+      const arrayBuffer = await fileToArrayBuffer(file);
+      if(!trimAudioCtx) trimAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      trimAudioBuffer = await trimAudioCtx.decodeAudioData(arrayBuffer.slice(0));
+
+      // Load Wavesurfer
+      await loadScript('https://cdn.jsdelivr.net/npm/wavesurfer.js@7.7.1/dist/wavesurfer.min.js', 'WaveSurfer');
+      await loadScript('https://cdn.jsdelivr.net/npm/wavesurfer.js@7.7.1/dist/plugins/regions.min.js', 'WaveSurfer.Regions');
+      
+      if(wavesurfer) wavesurfer.destroy();
+      
+      wavesurfer = WaveSurfer.create({
+        container: '#waveform',
+        waveColor: 'rgba(217,194,0,0.3)',
+        progressColor: '#D9C200',
+        cursorColor: '#fff',
+        height: 120,
+        url: URL.createObjectURL(file)
+      });
+
+      wavesurfer.on('ready', () => {
+        const duration = wavesurfer.getDuration();
+        document.getElementById('aTrimEnd').value = duration.toFixed(2);
+        document.getElementById('aTrimStart').max = duration;
+        document.getElementById('aTrimEnd').max = duration;
+
+        wsRegions = wavesurfer.registerPlugin(WaveSurfer.Regions.create());
+        const region = wsRegions.addRegion({
+          start: 0,
+          end: duration,
+          color: 'rgba(217,194,0,0.2)',
+          drag: true,
+          resize: true
+        });
+
+        region.on('update-end', () => {
+          document.getElementById('aTrimStart').value = region.start.toFixed(2);
+          document.getElementById('aTrimEnd').value = region.end.toFixed(2);
+        });
+
+        // Sync inputs to region
+        document.getElementById('aTrimStart').addEventListener('input', (e) => {
+          region.setOptions({ start: parseFloat(e.target.value) });
+        });
+        document.getElementById('aTrimEnd').addEventListener('input', (e) => {
+          region.setOptions({ end: parseFloat(e.target.value) });
+        });
+      });
+
+      e.target.value = '';
+    });
+
+    document.getElementById('aTrimPlayBtn').addEventListener('click', () => {
+      if(!wavesurfer) return;
+      wavesurfer.playPause();
+      const icon = document.querySelector('#aTrimPlayBtn i');
+      if(wavesurfer.isPlaying()) icon.className = 'fa-solid fa-pause';
+      else icon.className = 'fa-solid fa-play';
+    });
+
+    document.getElementById('aTrimBtn').addEventListener('click', () => {
+      if(!trimAudioBuffer) return toast('فایلی بارگذاری نشده');
+      const start = parseFloat(document.getElementById('aTrimStart').value);
+      const end = parseFloat(document.getElementById('aTrimEnd').value);
+      const fade = document.getElementById('aTrimFade').checked;
+
+      if (start >= end || end > trimAudioBuffer.duration) return toast('محدوده زمانی نامعتبر است');
+
+      const sampleRate = trimAudioBuffer.sampleRate;
+      const startSample = Math.floor(start * sampleRate);
+      const endSample = Math.floor(end * sampleRate);
+      const frameCount = endSample - startSample;
+
+      const newBuffer = trimAudioCtx.createBuffer(trimAudioBuffer.numberOfChannels, frameCount, sampleRate);
+      
+      for (let channel = 0; channel < trimAudioBuffer.numberOfChannels; channel++) {
+        const oldData = trimAudioBuffer.getChannelData(channel);
+        const newData = newBuffer.getChannelData(channel);
+        
+        for (let i = 0; i < frameCount; i++) {
+          newData[i] = oldData[startSample + i];
+        }
+
+        if (fade) {
+          const fadeSamples = Math.min(Math.floor(sampleRate * 1.5), Math.floor(frameCount / 2)); // 1.5 sec fade
+          for (let i = 0; i < fadeSamples; i++) {
+            const ratio = i / fadeSamples;
+            newData[i] *= ratio; // Fade in
+            newData[frameCount - 1 - i] *= ratio; // Fade out
+          }
+        }
+      }
+
+      // Encode to WAV
+      const wavBlob = bufferToWav(newBuffer);
+      download(wavBlob, 'trimmed-audio.wav');
+      toast('برش با موفقیت انجام شد ✦');
+    });
+
+    // Helper: WebAudio Buffer -> WAV Blob
+    function bufferToWav(buffer) {
+      let numOfChan = buffer.numberOfChannels,
+          length = buffer.length * numOfChan * 2 + 44,
+          bufferArray = new ArrayBuffer(length),
+          view = new DataView(bufferArray),
+          channels = [], i, sample,
+          offset = 0,
+          pos = 0;
+
+      function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+      function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+      setUint32(0x46464952);                         // "RIFF"
+      setUint32(length - 8);                         // file length - 8
+      setUint32(0x45564157);                         // "WAVE"
+      setUint32(0x20746d66);                         // "fmt " chunk
+      setUint32(16);                                 // length = 16
+      setUint16(1);                                  // PCM (uncompressed)
+      setUint16(numOfChan);
+      setUint32(buffer.sampleRate);
+      setUint32(buffer.sampleRate * 2 * numOfChan);  // avg. bytes/sec
+      setUint16(numOfChan * 2);                      // block-align
+      setUint16(16);                                 // 16-bit (hardcoded)
+      setUint32(0x61746164);                         // "data" - chunk
+      setUint32(length - pos - 4);                   // chunk length
+
+      for (i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
+
+      while (pos < length) {
+        for (i = 0; i < numOfChan; i++) {
+          sample = Math.max(-1, Math.min(1, channels[i][offset]));
+          sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+          view.setInt16(pos, sample, true); pos += 2;
+        }
+        offset++;
+      }
+      return new Blob([bufferArray], { type: 'audio/wav' });
+    }
+  }
+});
+
+
+    
+
+
 <!-- ══════ DESIGNER SITES ══════ -->
 TOOLS.push({
   id:'designsites', cat:'general', icon:'fa-solid fa-store',
