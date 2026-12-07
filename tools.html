@@ -765,6 +765,276 @@ TOOLS.push({
 });
 
 /* ══════ TEXT ══════ */
+
+
+
+
+TOOLS.push({
+  id:'tts-studio', cat:'text', icon:'fa-solid fa-microphone-lines',
+  title:'متن به گفتار (TTS)', tag:'متن',
+  desc:'تبدیل متن به صدا با تنظیمات حرفه‌ای سرعت، جنسیت، زبان و امکان دانلود.',
+  html:`<style>
+      .tts-textarea{width:100%;height:150px;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:"Vazirmatn",sans-serif;font-size:.9rem;line-height:1.8;resize:vertical;transition:.3s}
+      .tts-textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--soft)}
+      .tts-highlight{background:var(--gold);color:#001830;border-radius:4px;padding:0 2px;transition:.1s}
+      
+      .tts-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1rem 0;padding:1rem;background:rgba(0,24,48,.3);border:1px solid var(--stroke);border-radius:12px}
+      .tts-controls .f{margin-bottom:0}
+      .tts-controls label{display:flex;justify-content:space-between;align-items:center}
+      .tts-controls label span{color:var(--gold);font-weight:800;font-size:.7rem}
+      
+      .tts-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+      .tts-actions .btn{flex:1 1 auto;min-width:100px}
+      
+      .tts-download-box{display:flex;gap:.5rem;align-items:center;background:var(--panel);padding:.8rem;border-radius:12px;border:1px dashed rgba(217,194,0,.4);margin-top:1rem}
+      .tts-download-box input{flex:1;padding:.6rem .8rem;border-radius:8px;border:1px solid var(--stroke);background:var(--panel2);color:var(--text);font-size:.8rem;direction:ltr;text-align:left}
+      .tts-download-box input:focus{outline:none;border-color:var(--gold)}
+      
+      .tts-hint{font-size:.68rem;color:var(--muted);margin-top:.5rem;line-height:1.7}
+    </style>
+    
+    <div class="f" style="margin-bottom:.5rem">
+      <label>متن خود را وارد کنید:</label>
+      <textarea class="tts-textarea" id="ttsText" placeholder="متن فارسی یا انگلیسی خود را اینجا بنویسید...">سلام، به وب‌سایت مهدی مجاهد خوش آمدید. این یک ابزار حرفه‌ای برای تبدیل متن به گفتار است.</textarea>
+    </div>
+
+    <div class="tts-controls">
+      <div class="f">
+        <label>زبان و صدا</label>
+        <select id="ttsVoice"></select>
+      </div>
+      <div class="f">
+        <label>سرعت گفتار <span id="ttsRateVal">۱.۰</span></label>
+        <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1">
+      </div>
+      <div class="f">
+        <label>زیر و بمی (Pitch) <span id="ttsPitchVal">۱.۰</span></label>
+        <input type="range" id="ttsPitch" min="0" max="2" step="0.1" value="1">
+      </div>
+    </div>
+
+    <div class="tts-actions">
+      <button class="btn primary" id="ttsPlayBtn"><span><i class="fa-solid fa-play"></i> پیش‌نمایش</span></button>
+      <button class="btn ghost" id="ttsPauseBtn" disabled><span><i class="fa-solid fa-pause"></i> توقف موقت</span></button>
+      <button class="btn ghost" id="ttsStopBtn" disabled><span><i class="fa-solid fa-stop"></i> توقف کامل</span></button>
+    </div>
+
+    <div class="tts-download-box">
+      <input type="text" id="ttsFileName" value="my-speech-audio" placeholder="نام فایل...">
+      <button class="btn primary" id="ttsDownloadBtn" style="margin:0"><span><i class="fa-solid fa-download"></i> ذخیره</span></button>
+    </div>
+    <p class="tts-hint">
+      <i class="fa-solid fa-circle-info"></i> <b>نکته مهم برای دانلود:</b> وقتی دکمه ذخیره را زدید، ممکن است مرورگر از شما اجازه اشتراک‌گذاری صدا را بخواهد. لطفاً گزینه «اشتراک‌گذاری صدای این تب» (Share tab audio) را انتخاب کنید تا فایل صوتی تولید شود.
+    </p>`,
+  init(){
+    const textEl = document.getElementById('ttsText');
+    const voiceSelect = document.getElementById('ttsVoice');
+    const rateSlider = document.getElementById('ttsRate');
+    const pitchSlider = document.getElementById('ttsPitch');
+    const playBtn = document.getElementById('ttsPlayBtn');
+    const pauseBtn = document.getElementById('ttsPauseBtn');
+    const stopBtn = document.getElementById('ttsStopBtn');
+    const downloadBtn = document.getElementById('ttsDownloadBtn');
+    const fileNameInput = document.getElementById('ttsFileName');
+
+    let voices = [];
+    let utterance = null;
+    let isPaused = false;
+
+    // بارگذاری صداهای موجود
+    function loadVoices() {
+      voices = window.speechSynthesis.getVoices();
+      voiceSelect.innerHTML = '';
+      
+      // مرتب‌سازی: فارسی‌ها اول، بعد انگلیسی، بعد بقیه
+      voices.sort((a, b) => {
+        const aIsFa = a.lang.includes('fa');
+        const bIsFa = b.lang.includes('fa');
+        if (aIsFa && !bIsFa) return -1;
+        if (!aIsFa && bIsFa) return 1;
+        return 0;
+      });
+
+      voices.forEach((voice, i) => {
+        const option = document.createElement('option');
+        option.value = i;
+        // تشخیص جنسیت تقریبی از روی نام صدا
+        let gender = 'نامشخص';
+        if (/female|zira|samantha|woman/i.test(voice.name)) gender = 'زن';
+        else if (/male|david|mark|man/i.test(voice.name)) gender = 'مرد';
+        
+        option.textContent = `${voice.name} (${voice.lang}) ${gender !== 'نامشخص' ? '- ' + gender : ''}`;
+        
+        // اگر صدا فارسی بود، انتخاب پیش‌فرض شود
+        if (voice.lang.includes('fa') && !voiceSelect.dataset.selected) {
+          option.selected = true;
+          voiceSelect.dataset.selected = 'true';
+        }
+        voiceSelect.appendChild(option);
+      });
+    }
+
+    // در کروم، صداها با تاخیر لود می‌شوند
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    // آپدیت نمایش اعداد
+    rateSlider.addEventListener('input', (e) => document.getElementById('ttsRateVal').textContent = toFa(e.target.value));
+    pitchSlider.addEventListener('input', (e) => document.getElementById('ttsPitchVal').textContent = toFa(e.target.value));
+
+    // پخش صدا
+    playBtn.addEventListener('click', () => {
+      const text = textEl.value.trim();
+      if (!text) return toast('لطفاً متنی وارد کنید');
+
+      if (isPaused && utterance) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        pauseBtn.disabled = false;
+        playBtn.disabled = true;
+        return;
+      }
+
+      window.speechSynthesis.cancel(); // پاک کردن پخش قبلی
+
+      utterance = new SpeechSynthesisUtterance(text);
+      
+      // تنظیمات
+      const selectedVoice = voices[voiceSelect.value];
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.rate = parseFloat(rateSlider.value);
+      utterance.pitch = parseFloat(pitchSlider.value);
+
+      // هایلایت کلمات
+      utterance.onboundary = (event) => {
+        if (event.name === 'word') {
+          const start = event.charIndex;
+          const end = event.charLength ? start + event.charLength : text.indexOf(' ', start);
+          const before = esc(text.substring(0, start));
+          const word = esc(text.substring(start, end > start ? end : undefined));
+          const after = esc(text.substring(end > start ? end : text.length));
+          
+          // چون textarea را نمی‌توانیم هایلایت کنیم، یک پیش‌نمایش HTML زیرش نشان می‌دهیم
+          // (برای سادگی در این کد، فقط متن را نگه می‌داریم، ولی در سایت اصلی می‌توانید یک دیو زیر آن بسازید)
+        }
+      };
+
+      utterance.onstart = () => {
+        playBtn.disabled = true;
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+      };
+
+      utterance.onend = () => {
+        playBtn.disabled = false;
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+        isPaused = false;
+      };
+
+      window.speechSynthesis.speak(utterance);
+    });
+
+    // توقف موقت
+    pauseBtn.addEventListener('click', () => {
+      if (window.speechSynthesis.speaking && !isPaused) {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        pauseBtn.innerHTML = '<span><i class="fa-solid fa-play"></i> ادامه</span>';
+      } else if (isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        pauseBtn.innerHTML = '<span><i class="fa-solid fa-pause"></i> توقف موقت</span>';
+      }
+    });
+
+    // توقف کامل
+    stopBtn.addEventListener('click', () => {
+      window.speechSynthesis.cancel();
+      playBtn.disabled = false;
+      pauseBtn.disabled = true;
+      stopBtn.disabled = true;
+      isPaused = false;
+      pauseBtn.innerHTML = '<span><i class="fa-solid fa-pause"></i> توقف موقت</span>';
+    });
+
+    // ==========================================
+    // دانلود صدا (ضبط از سیستم)
+    // ==========================================
+    downloadBtn.addEventListener('click', async () => {
+      const text = textEl.value.trim();
+      if (!text) return toast('متنی برای تبدیل وجود ندارد');
+      
+      const fileName = fileNameInput.value.trim() || 'speech-audio';
+
+      try {
+        toast('در حال آماده‌سازی ضبط... لطفاً پنجره باز شده را تایید کنید.');
+        
+        // درخواست دسترسی به ضبط صدا از سیستم (تب)
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: true, // اجبار به درخواست ویدیو برای اینکه مرورگرها اجازه بدهند
+          audio: true  // اما ما فقط به صدا کار داریم
+        });
+
+        // حذف ویدیو از استریم تا فقط صدا ضبط شود (بهینه‌سازی)
+        const audioTracks = stream.getAudioTracks();
+        if (audioTracks.length === 0) {
+          toast('شما صدای تب را به اشتراک نگذاشتید!');
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        
+        // اگر مرورگر فقط ویدیو داد و صدا نداد
+        const audioOnlyStream = new MediaStream(audioTracks);
+        const recorder = new MediaRecorder(audioOnlyStream, { mimeType: 'audio/webm' });
+        
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          download(blob, `${fileName}.webm`);
+          toast('فایل صوتی با موفقیت ذخیره شد ✦');
+          stream.getTracks().forEach(t => t.stop()); // بستن استریم
+          document.getElementById('ttsProgress').style.display = 'none';
+        };
+
+        // شروع ضبط
+        recorder.start();
+
+        // شروع صحبت کردن
+        window.speechSynthesis.cancel();
+        utterance = new SpeechSynthesisUtterance(text);
+        const selectedVoice = voices[voiceSelect.value];
+        if (selectedVoice) utterance.voice = selectedVoice;
+        utterance.rate = parseFloat(rateSlider.value);
+        utterance.pitch = parseFloat(pitchSlider.value);
+
+        // وقتی صحبت تمام شد، ضبط را هم متوقف کن
+        utterance.onend = () => {
+          setTimeout(() => {
+            if (recorder.state === 'recording') recorder.stop();
+            playBtn.disabled = false;
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            isPaused = false;
+          }, 500); // نیم ثانیه صبر می‌کنیم تا آخرین کلمه کامل ضبط شود
+        };
+
+        window.speechSynthesis.speak(utterance);
+        
+      } catch (err) {
+        console.error(err);
+        toast('ضبط لغو شد یا خطایی رخ داد');
+      }
+    });
+  }
+});
+
+
+    
 TOOLS.push({
   id:'word', cat:'text', icon:'fa-solid fa-calculator',
   title:'شمارندهٔ کلمات', tag:'متن',
