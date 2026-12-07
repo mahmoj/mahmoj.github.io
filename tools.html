@@ -2927,8 +2927,10 @@ TOOLS.push({
   title:'کارگاه ویدیو', tag:'عمومی',
   desc:'تبدیل، فشرده‌سازی، برش، گیف، استخراج صدا و واترمارک با موتور فوق سریع.',
   html:`<style>
-      .v-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
-      .v-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+
+      .v-tabs{display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+.v-tabs::-webkit-scrollbar{display:none}
+.v-tab{flex:0 0 auto;padding:.6rem .9rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
       .v-tab i{color:var(--gold);font-size:.8rem}
       .v-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
       .v-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
@@ -3607,8 +3609,9 @@ TOOLS.push({
   title:'استودیوی PDF', tag:'عمومی',
   desc:'عکس↔PDF، فشرده‌سازی، ادغام، جداسازی و تبدیل حرفه‌ای PDF به Word و برعکس.',
   html:`<style>
-      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
-      .pdf-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+.pdf-tabs::-webkit-scrollbar{display:none}
+.pdf-tab{flex:0 0 auto;padding:.6rem .9rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
       .pdf-tab i{color:var(--gold);font-size:.8rem}
       .pdf-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
       .pdf-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
@@ -4345,8 +4348,9 @@ TOOLS.push({
   title:'کارگاه صدا', tag:'عمومی',
   desc:'تبدیل فرمت، کاهش حجم، ویرایش تگ و برش حرفه‌ای موزیک.',
   html:`<style>
-      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
-      .pdf-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
+      .pdf-tabs{display:flex;gap:.4rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
+.pdf-tabs::-webkit-scrollbar{display:none}
+.pdf-tab{flex:0 0 auto;padding:.6rem .9rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
       .pdf-tab i{color:var(--gold);font-size:.8rem}
       .pdf-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
       .pdf-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
