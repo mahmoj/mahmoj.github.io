@@ -4367,57 +4367,83 @@ renderGrid('all');
 
 
 
+    
+</script>
 
-/* ══════ HASH ROUTER ══════ */
+
+
+  <script>
 (function(){
-  const PAGE_TITLE = document.title;
-  const mModal = document.getElementById('modal');
-  const mBody  = document.getElementById('mbody');
+  const ORIGINAL_TITLE = document.title;
+  let ignoreClick = false;
 
-  function openToolByHash(){
-    const id   = location.hash.replace(/^#\/?/, '').trim();
-    const tool = id ? TOOLS.find(t => t.id === id) : null;
+  function findCard(tool){
+    const cards = document.querySelectorAll('.card');
+    for (const card of cards){
+      const h3 = card.querySelector('h3');
+      if (h3 && h3.textContent.trim() === tool.title) return card;
+    }
+    return null;
+  }
+
+  function openFromHash(attempt){
+    attempt = attempt || 0;
+    const id = location.hash.replace(/^#\/?/, '').trim();
+    if (!id) return;
+    const tool = TOOLS.find(t => t.id === id);
     if (!tool) return;
 
-    mBody.innerHTML =
-      '<div class="mtitle">' +
-        '<div class="mticon"><i class="' + tool.icon + '"></i></div>' +
-        '<div><h2>' + tool.title + '</h2><p>' + tool.desc + '</p></div>' +
-      '</div>' + tool.html;
+    const card = findCard(tool);
+    if (!card){
+      if (attempt < 25) setTimeout(() => openFromHash(attempt + 1), 150);
+      return;
+    }
 
-    mModal.classList.add('open');
-    document.body.classList.add('lock');
-    document.title = tool.title + ' — ' + PAGE_TITLE;
-    window.scrollTo(0, 0);
-
-    try { tool.init && tool.init(); }
-    catch(e){ console.error('[tool init]', tool.id, e); }
+    ignoreClick = true;
+    card.click();
+    ignoreClick = false;
+    document.title = tool.title + ' — ' + ORIGINAL_TITLE;
   }
 
-  function closeToolModal(){
-    mModal.classList.remove('open');
-    document.body.classList.remove('lock');
-    document.title = PAGE_TITLE;
+  /* کلیک روی کارت → ثبت hash */
+  document.addEventListener('click', function(e){
+    if (ignoreClick) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const h3 = card.querySelector('h3');
+    if (!h3) return;
+    const tool = TOOLS.find(t => t.title === h3.textContent.trim());
+    if (tool) history.pushState(null, '', '#' + tool.id);
+  }, true);
+
+  /* Back / Forward مرورگر */
+  window.addEventListener('hashchange', function(){
+    if (location.hash){
+      openFromHash();
+    } else {
+      const modal = document.getElementById('modal');
+      const closeBtn = document.getElementById('mclose');
+      if (modal && modal.classList.contains('open') && closeBtn) closeBtn.click();
+    }
+  });
+
+  /* بستن مودال → پاک‌کردن hash */
+  const modal = document.getElementById('modal');
+  if (modal){
+    new MutationObserver(function(){
+      if (!modal.classList.contains('open') && location.hash){
+        history.replaceState(null, '', location.pathname + location.search);
+        document.title = ORIGINAL_TITLE;
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 
-  function closeAndClearHash(){
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    closeToolModal();
+  /* لینک مستقیم (tools.html#palette) */
+  if (location.hash){
+    if (document.readyState === 'complete') openFromHash();
+    else window.addEventListener('load', function(){ openFromHash(); });
   }
-
-  window.addEventListener('hashchange', openToolByHash);
-
-  const mc = document.getElementById('mclose');
-  const mb = document.getElementById('mback');
-  if (mc) mc.addEventListener('click', closeAndClearHash);
-  if (mb) mb.addEventListener('click', closeAndClearHash);
-
-  if (location.hash) openToolByHash();
 })();
-
-
-
-    
 </script>
 
 </body>
