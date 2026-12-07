@@ -185,17 +185,28 @@
 
 
 // ─── جادوی حذف .html از لینک‌ها ───
-document.addEventListener("DOMContentLoaded", function() {
-    document.querySelectorAll('a').forEach(function(link) {
+// ─── جادوی قدرتمند حذف .html (حتی برای پست‌های وبلاگ) ───
+document.addEventListener("click", function(e) {
+    // پیدا کردن نزدیک‌ترین لینک کلیک شده
+    let link = e.target.closest('a');
+    
+    if (link) {
         let href = link.getAttribute('href');
-        if (href && href.endsWith('.html')) {
-            // اگر لینک index.html بود، به روت تبدیل میشه
-            if (href === 'index.html') {
-                link.setAttribute('href', '/');
-            } else {
-                // بقیه .html ها حذف میشن
-                link.setAttribute('href', href.replace('.html', ''));
+        
+        // اگر لینک به .html ختم میشد
+        if (href && href.includes('.html')) {
+            e.preventDefault(); // جلوگیری از باز شدن حالت پیش‌فرض
+            
+            // حذف .html و حذف کلمه index
+            let cleanUrl = href.replace('.html', '').replace('index', '');
+            
+            // اگر آدرس خالی شد (مثل index.html)، فقط اسلش بذار
+            if (cleanUrl === '' || cleanUrl === '/') {
+                cleanUrl = '/';
             }
+            
+            // رفتن به آدرس تمیز (به همراه پارامترها و #)
+            window.location.href = cleanUrl + (link.search || '') + (link.hash || '');
         }
-    });
+    }
 });
