@@ -4363,6 +4363,61 @@ document.addEventListener('dragstart', e => e.preventDefault());
 (function(){ const el = document.getElementById('year'); if (el) el.textContent = toFa(new Date().getFullYear()); })();
 
 renderGrid('all');
+
+
+
+
+
+/* ══════ HASH ROUTER ══════ */
+(function(){
+  const PAGE_TITLE = document.title;
+  const mModal = document.getElementById('modal');
+  const mBody  = document.getElementById('mbody');
+
+  function openToolByHash(){
+    const id   = location.hash.replace(/^#\/?/, '').trim();
+    const tool = id ? TOOLS.find(t => t.id === id) : null;
+    if (!tool) return;
+
+    mBody.innerHTML =
+      '<div class="mtitle">' +
+        '<div class="mticon"><i class="' + tool.icon + '"></i></div>' +
+        '<div><h2>' + tool.title + '</h2><p>' + tool.desc + '</p></div>' +
+      '</div>' + tool.html;
+
+    mModal.classList.add('open');
+    document.body.classList.add('lock');
+    document.title = tool.title + ' — ' + PAGE_TITLE;
+    window.scrollTo(0, 0);
+
+    try { tool.init && tool.init(); }
+    catch(e){ console.error('[tool init]', tool.id, e); }
+  }
+
+  function closeToolModal(){
+    mModal.classList.remove('open');
+    document.body.classList.remove('lock');
+    document.title = PAGE_TITLE;
+  }
+
+  function closeAndClearHash(){
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    closeToolModal();
+  }
+
+  window.addEventListener('hashchange', openToolByHash);
+
+  const mc = document.getElementById('mclose');
+  const mb = document.getElementById('mback');
+  if (mc) mc.addEventListener('click', closeAndClearHash);
+  if (mb) mb.addEventListener('click', closeAndClearHash);
+
+  if (location.hash) openToolByHash();
+})();
+
+
+
+    
 </script>
 
 </body>
