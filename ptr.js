@@ -35,13 +35,15 @@
             transform: scale(0.1);
             transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
+
         #ptr-circle img {
-            width: 18px;
-            height: 18px;
-            object-fit: contain;
-            /* فیلتر برای زرد کردن آیکون (در صورت نیاز) */
-            filter: invert(83%) sepia(84%) saturate(1600%) hue-rotate(5deg) brightness(105%) contrast(95%);
-        }
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    /* اصلاح فیلتر برای تبدیل هر رنگی به طلایی */
+    filter: brightness(0) invert(82%) sepia(85%) saturate(1500%) hue-rotate(1deg) brightness(95%) contrast(105%);
+}
+
         #ptr-text {
             position: absolute;
             top: 70px;
