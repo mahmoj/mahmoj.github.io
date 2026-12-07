@@ -182,3 +182,20 @@
         currentY = 0;
     });
 })();
+
+
+// ─── جادوی حذف .html از لینک‌ها ───
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll('a').forEach(function(link) {
+        let href = link.getAttribute('href');
+        if (href && href.endsWith('.html')) {
+            // اگر لینک index.html بود، به روت تبدیل میشه
+            if (href === 'index.html') {
+                link.setAttribute('href', '/');
+            } else {
+                // بقیه .html ها حذف میشن
+                link.setAttribute('href', href.replace('.html', ''));
+            }
+        }
+    });
+});
