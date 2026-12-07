@@ -3150,6 +3150,9 @@ TOOLS.push({
     });
 
 
+
+
+
 const initFFmpeg = async () => {
   if (window.FFmpegCore) return window.ffmpegInstance;
   
@@ -3162,22 +3165,21 @@ const initFFmpeg = async () => {
   
   let progress = 0;
   const progressInterval = setInterval(() => {
-    progress += Math.random() * 5;
+    progress += Math.random() * 3; 
     if(progress > 95) progress = 95;
     progFill.style.width = progress + '%';
     progText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال دانلود موتور ویدیو... (${Math.round(progress)}٪)`;
   }, 500);
 
   try {
-    // تغییر سرور به unpkg برای پایداری بیشتر در ایران
+    // لود کردن کتابخانه اصلی
     await loadScript('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
-    
     const { createFFmpeg } = FFmpeg;
     
-    // مسیر دقیق فایل هسته (WASM) در سرور unpkg
+    // جادوی اصلی اینجاست: استفاده از core-st (نسخه تک‌هسته‌ای که نیازی به هدرهای گیت‌هاب ندارد)
     const ffmpeg = createFFmpeg({ 
       log: false, 
-      corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' 
+      corePath: 'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js' 
     });
     
     await ffmpeg.load();
@@ -3194,11 +3196,13 @@ const initFFmpeg = async () => {
   } catch(e) {
     clearInterval(progressInterval);
     stopTips();
-    console.error("FFmpeg Load Error Details:", e); // این خط برای دیدن جزئیات خطا در کنسول است
-    progText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> خطا در دانلود موتور. (شبکه خود را بررسی کنید)';
+    console.error("FFmpeg Load Error:", e);
+    progText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> خطا در لود موتور.';
     throw e;
   }
 };
+
+    
     
     
 
