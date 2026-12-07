@@ -2367,6 +2367,63 @@ document.querySelectorAll('.skill').forEach(card => {
   const el = document.getElementById('year');
   if (el) el.textContent = toFa(new Date().getFullYear());
 })();
+
+
+
+  
+// ============================================================
+// مدیریت نصب PWA
+// ============================================================
+let deferredPrompt;
+const banner = document.getElementById('pwa-install-banner');
+const installBtn = document.getElementById('pwa-install-btn');
+const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+// ۱. رباییدن رویداد نصب
+window.addEventListener('beforeinstallprompt', (e) => {
+  // جلوگیری از نمایش پیشنهاد پیش‌فرض مرورگر
+  e.preventDefault();
+  // ذخیره رویداد برای استفاده بعدی
+  deferredPrompt = e;
+  // نمایش بنر سفارشی ما (می‌توانید شرط بگذارید که فقط بعد از چند بازدید نمایش داده شود)
+  if (banner) banner.style.display = 'flex';
+});
+
+// ۲. کلیک روی دکمه نصب
+installBtn?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  // نمایش پیشنهاد نصب مرورگر
+  deferredPrompt.prompt();
+  // منتظر انتخاب کاربر می‌مانیم
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log(`User response to the install prompt: ${outcome}`);
+  
+  // پس از انتخاب کاربر، رویداد دیگر قابل استفاده نیست
+  deferredPrompt = null;
+  // بنر را پنهان می‌کنیم
+  if (banner) banner.style.display = 'none';
+});
+
+// ۳. بستن بنر توسط کاربر
+dismissBtn?.addEventListener('click', () => {
+  if (banner) banner.style.display = 'none';
+  // ذخیره در localStorage که دفعه بعد دوباره مزاحم نشویم
+  localStorage.setItem('pwa-banner-dismissed', 'true');
+});
+
+// ۴. پنهان کردن بنر در صورت نصب شدن (رویداد appinstalled)
+window.addEventListener('appinstalled', () => {
+  console.log('PWA was installed');
+  if (banner) banner.style.display = 'none';
+  deferredPrompt = null;
+});
+
+// ۵. اگر قبلاً بسته شده، نمایش نده
+if (localStorage.getItem('pwa-banner-dismissed') === 'true') {
+  if (banner) banner.style.display = 'none';
+}
+
+  
 </script>
 
 
@@ -2467,7 +2524,16 @@ document.querySelectorAll('.skill').forEach(card => {
   <script type="text/javascript">
   !function(){var i="YJmaTq",a=window,d=document;function g(){var g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}"complete"===d.readyState?g():a.attachEvent?a.attachEvent("onload",g):a.addEventListener("load",g,!1);}();
 </script>
-
+  
+<!-- بنر پیشنهاد نصب PWA -->
+<div id="pwa-install-banner" style="display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 500px; background: var(--panel2); border: 1px solid var(--gold); border-radius: 16px; padding: 12px 16px; z-index: 4000; backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); align-items: center; gap: 12px;">
+  <div style="flex: 1; min-width: 0;">
+    <b style="display: block; color: var(--gold); font-size: 0.9rem;">نصب برنامهک مهدی مجاهد</b>
+    <small style="color: var(--muted); font-size: 0.75rem;">برای دسترسی سریع‌تر و تجربه‌ای مانند یک اپلیکیشن واقعی</small>
+  </div>
+  <button id="pwa-install-btn" style="background: var(--gold); color: #001830; border: none; padding: 8px 16px; border-radius: 99px; font-weight: 800; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">نصب</button>
+  <button id="pwa-dismiss-btn" style="background: transparent; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 4px;">✕</button>
+</div>
   
 </body>
 </html>
