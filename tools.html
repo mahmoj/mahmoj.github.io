@@ -1192,7 +1192,378 @@ TOOLS.push({
 
 /* ▓▓▓ پیام ۳ ▓▓▓ */
 
+
+
+
+TOOLS.push({
+  id:'doc-scanner', cat:'image', icon:'fa-solid fa-camera-retro',
+  title:'اسکنر حرفه‌ای مدارک', tag:'تصویر',
+  desc:'تشخیص کجی کاغذ، اصلاح پرسپکتیو، حذف سایه و افزایش خوانایی متن (مثل CamScanner)',
+  html:`<style>
+      .ds-container{position:relative;width:100%;max-width:600px;margin:0 auto;display:none;background:#000;border-radius:12px;overflow:hidden;touch-action:none;border:1px solid var(--stroke)}
+      #dsCanvas{display:block;max-width:100%;height:auto}
+      
+      /* دستگیره‌های چهارگوشه */
+      .ds-handle{position:absolute;width:24px;height:24px;background:rgba(217,194,0,0.8);border:2px solid #fff;border-radius:50%;transform:translate(-50%, -50%);cursor:grab;box-shadow:0 0 10px rgba(0,0,0,0.8);touch-action:none;z-index:10}
+      .ds-handle:active{cursor:grabbing;background:#D9C200;transform:translate(-50%, -50%) scale(1.2)}
+      
+      /* SVG برای کشیدن خطوط بین دستگیره‌ها */
+      .ds-overlay-svg{position:absolute;inset:0;pointer-events:none;z-index:5}
+      .ds-overlay-svg polygon{fill:rgba(217,194,0,0.15);stroke:#D9C200;stroke-width:2;stroke-dasharray:5,5}
+
+      .ds-controls{display:none;margin-top:1rem;padding:1rem;background:var(--panel);border-radius:12px;border:1px solid var(--stroke)}
+      .ds-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:.5rem;margin-bottom:1rem}
+      .ds-filter{padding:.6rem;border-radius:8px;background:var(--panel2);border:1px solid var(--stroke);text-align:center;cursor:pointer;font-size:.7rem;font-weight:700;color:var(--muted);transition:.3s}
+      .ds-filter:hover{border-color:var(--gold);color:var(--gold)}
+      .ds-filter.active{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+
+      .ds-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+      .ds-actions .btn{flex:1 1 auto}
+
+      .ds-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-weight:700;font-size:.8rem}
+      .ds-progress.on{display:block}
+    </style>
+
+    <label class="pdf-drop" for="dsInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>آپلود عکس سند/کاغذ</b><small>عکس را طوری بگیرید که کاغذ داخل کادر باشد</small></span><input type="file" id="dsInput" accept="image/*"></label>
+    
+    <div class="ds-progress" id="dsProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش ریاضی تصویر...</div>
+
+    <div class="ds-container" id="dsContainer">
+        <canvas id="dsCanvas"></canvas>
+        <svg class="ds-overlay-svg" id="dsSvg">
+            <polygon id="dsPolygon" points="" />
+        </svg>
+        <div class="ds-handle" data-corner="tl" style="top:10%;left:10%"></div>
+        <div class="ds-handle" data-corner="tr" style="top:10%;right:90%"></div>
+        <div class="ds-handle" data-corner="br" style="top:90%;right:90%"></div>
+        <div class="ds-handle" data-corner="bl" style="top:90%;left:10%"></div>
+    </div>
+
+    <div class="ds-controls" id="dsControls">
+        <div class="f" style="text-align:center;margin-bottom:.5rem;font-size:.75rem;color:var(--gold)">۱. چهار گوشه کاغذ را با انگشت یا موس دقیقاً روی گوشه‌های کاغذ تنظیم کنید. سپس فیلتر را انتخاب کنید:</div>
+        <div class="ds-filter-grid">
+            <div class="ds-filter active" data-filter="original">رنگی (اصلی)</div>
+            <div class="ds-filter" data-filter="magic">جادویی (حذف سایه)</div>
+            <div class="ds-filter" data-filter="bw">سیاه و سفید (متن)</div>
+            <div class="ds-filter" data-filter="gray">خاکستری</div>
+        </div>
+        <div class="ds-actions">
+            <button class="btn ghost" id="dsResetBtn"><span>بازنشانی</span></button>
+            <button class="btn primary" id="dsDownloadBtn"><span>دانلود تصویر <i class="fa-solid fa-download"></i></span></button>
+        </div>
+    </div>`,
+  init(){
+    const fileInput = document.getElementById('dsInput');
+    const container = document.getElementById('dsContainer');
+    const canvas = document.getElementById('dsCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const controls = document.getElementById('dsControls');
+    const svg = document.getElementById('dsSvg');
+    const poly = document.getElementById('dsPolygon');
+    const handles = document.querySelectorAll('.ds-handle');
+    const progress = document.getElementById('dsProgress');
+
+    let originalImage = null;
+    let currentFilter = 'original';
+    
+    // ذخیره مختصات چهار گوشه (نسبت به عرض و ارتفاع کانواس)
+    let corners = {
+        tl: {x: 0.1, y: 0.1},
+        tr: {x: 0.9, y: 0.1},
+        br: {x: 0.9, y: 0.9},
+        bl: {x: 0.1, y: 0.9}
+    };
+
+    // 1. آپلود تصویر
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const img = new Image();
+        img.onload = () => {
+            originalImage = img;
+            // تنظیم سایز کانواس (حداکثر 800 پیکسل برای کارایی بهتر در موبایل)
+            const maxDim = 800;
+            let w = img.width, h = img.height;
+            if(w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim/w, maxDim/h);
+                w = w * ratio; h = h * ratio;
+            }
+            canvas.width = w; canvas.height = h;
+            
+            container.style.display = 'block';
+            controls.style.display = 'block';
+            updateHandlesFromCorners();
+            drawOriginal();
+        };
+        img.src = URL.createObjectURL(file);
+        e.target.value = '';
+    });
+
+    // رسم تصویر اصلی
+    function drawOriginal() {
+        ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+    }
+
+    // 2. آپدیت دستگیره‌ها و خطوط روی تصویر
+    function updateHandlesFromCorners() {
+        handles.forEach(h => {
+            const corner = h.dataset.corner;
+            h.style.left = (corners[corner].x * canvas.width) + 'px';
+            h.style.top = (corners[corner].y * canvas.height) + 'px';
+        });
+        poly.setAttribute('points', `
+            ${corners.tl.x * canvas.width},${corners.tl.y * canvas.height}
+            ${corners.tr.x * canvas.width},${corners.tr.y * canvas.height}
+            ${corners.br.x * canvas.width},${corners.br.y * canvas.height}
+            ${corners.bl.x * canvas.width},${corners.bl.y * canvas.height}
+        `);
+    }
+
+    // 3. جابجایی دستگیره‌ها با موس و لمس
+    let activeHandle = null;
+    handles.forEach(h => {
+        h.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            activeHandle = h;
+            h.setPointerCapture(e.pointerId);
+        });
+    });
+
+    container.addEventListener('pointermove', (e) => {
+        if(!activeHandle) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        
+        // محاسبه مختصات نسبت به سایز کانواس
+        let x = (e.clientX - rect.left) / rect.width;
+        let y = (e.clientY - rect.top) / rect.height;
+        
+        // محدود کردن به لبه‌های تصویر
+        x = Math.max(0, Math.min(1, x));
+        y = Math.max(0, Math.min(1, y));
+        
+        corners[activeHandle.dataset.corner] = {x, y};
+        updateHandlesFromCorners();
+    });
+
+    container.addEventListener('pointerup', () => { activeHandle = null; });
+    container.addEventListener('pointercancel', () => { activeHandle = null; });
+
+    // 4. انتخاب فیلتر
+    document.querySelectorAll('.ds-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.ds-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            processImage(); // روی تصویر اصلی اعمال می‌شود
+        });
+    });
+
+    // 5. الگوریتم اصلی: اصلاح پرسپکتیو + فیلترها
+    function processImage() {
+        if(!originalImage) return;
+        progress.classList.add('on');
+        
+        // برای اینکه مرورگر فریز نشه، با یک تاخیر کوچک پردازش می‌کنیم
+        setTimeout(() => {
+            // الف) محاسبه سایز خروجی بر اساس فاصله گوشه‌ها (تقریب مستطیل)
+            const topDist = Math.hypot(corners.tr.x - corners.tl.x, corners.tr.y - corners.tl.y);
+            const bottomDist = Math.hypot(corners.br.x - corners.bl.x, corners.br.y - corners.bl.y);
+            const leftDist = Math.hypot(corners.bl.x - corners.tl.x, corners.bl.y - corners.tl.y);
+            const rightDist = Math.hypot(corners.br.x - corners.tr.x, corners.br.y - corners.tr.y);
+            
+            const outW = Math.round(Math.max(topDist, bottomDist) * canvas.width);
+            const outH = Math.round(Math.max(leftDist, rightDist) * canvas.height);
+            
+            // ب) ساخت کانواس موقت با سایز خروجی
+            const tmpCanvas = document.createElement('canvas');
+            tmpCanvas.width = outW;
+            tmpCanvas.height = outH;
+            const tmpCtx = tmpCanvas.getContext('2d');
+            
+            // ج) رسم پرسپکتیو (Perspective Transform) با استفاده از ریاضیات خالص
+            // ما با استفاده از تقسیم تصویر به دو مثلث، پرسپکتیو را شبیه‌سازی می‌کنیم
+            // (روش استاندارد و سریع برای جاوااسکریپت)
+            
+            const srcTL = [corners.tl.x * canvas.width, corners.tl.y * canvas.height];
+            const srcTR = [corners.tr.x * canvas.width, corners.tr.y * canvas.height];
+            const srcBR = [corners.br.x * canvas.width, corners.br.y * canvas.height];
+            const srcBL = [corners.bl.x * canvas.width, corners.bl.y * canvas.height];
+            
+            const dstTL = [0, 0];
+            const dstTR = [outW, 0];
+            const dstBR = [outW, outH];
+            const dstBL = [0, outH];
+
+            // رسم مثلث اول
+            drawTriangle(tmpCtx, originalImage, srcTL, srcTR, srcBR, dstTL, dstTR, dstBR);
+            // رسم مثلث دوم
+            drawTriangle(tmpCtx, originalImage, srcTL, srcBR, srcBL, dstTL, dstBR, dstBL);
+
+            // د) اعمال فیلترها روی کانواس موقت
+            applyFilters(tmpCtx, outW, outH);
+            
+            // ه) کشیدن نتیجه نهایی روی کانواس اصلی
+            canvas.width = outW;
+            canvas.height = outH;
+            ctx.drawImage(tmpCanvas, 0, 0);
+            
+            // پنهان کردن خطوط و دستگیره‌ها در حالت نهایی
+            svg.style.display = 'none';
+            handles.forEach(h => h.style.display = 'none');
+            controls.querySelector('.f').innerHTML = 'تصویر نهایی شده است. (برای ویرایش مجدد صفحه را رفرش کنید یا تصویر جدیدی آپلود کنید)';
+            
+            progress.classList.remove('on');
+            toast('پردازش با موفقیت انجام شد ✦');
+        }, 50);
+    }
+
+    // تابع جادویی رسم مثلث با کشیدگی متناسب (Affine Transform)
+    function drawTriangle(ctx, img, s0, s1, s2, d0, d1, d2) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(d0[0], d0[1]);
+        ctx.lineTo(d1[0], d1[1]);
+        ctx.lineTo(d2[0], d2[1]);
+        ctx.closePath();
+        ctx.clip();
+        
+        // محاسبه ماتریس تبدیل
+        const dx1 = d1[0] - d0[0], dy1 = d1[1] - d0[1];
+        const dx2 = d2[0] - d0[0], dy2 = d2[1] - d0[1];
+        const sx1 = s1[0] - s0[0], sy1 = s1[1] - s0[1];
+        const sx2 = s2[0] - s0[0], sy2 = s2[1] - s0[1];
+        
+        const det = sx1 * sy2 - sx2 * sy1;
+        if (det === 0) { ctx.restore(); return; }
+        
+        const a = (sy2 * dx1 - sy1 * dx2) / det;
+        const b = (sy2 * dy1 - sy1 * dy2) / det;
+        const c = (-sx2 * dx1 + sx1 * dx2) / det;
+        const d = (-sx2 * dy1 + sx1 * dy2) / det;
+        
+        ctx.transform(a, b, c, d, d0[0] - a * s0[0] - c * s0[1], d0[1] - b * s0[0] - d * s0[1]);
+        ctx.drawImage(img, 0, 0);
+        ctx.restore();
+    }
+
+    // تابع اعمال فیلترها (شامل الگوریتم حذف سایه)
+    function applyFilters(ctx, w, h) {
+        if(currentFilter === 'original') return;
+        
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        
+        if(currentFilter === 'gray') {
+            for (let i = 0; i < data.length; i += 4) {
+                const g = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+                data[i] = data[i+1] = data[i+2] = g;
+            }
+        } 
+        else if(currentFilter === 'bw') {
+            // فیلتر سیاه و سفید با آستانه‌گذاری تطبیقی (Adaptive Thresholding)
+            const gray = new Uint8Array(w * h);
+            for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                gray[j] = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+            }
+            
+            // محاسبه میانگین محلی (برای تشخیص سایه)
+            const integral = new Uint32Array(w * h);
+            for (let y = 0; y < h; y++) {
+                let sum = 0;
+                for (let x = 0; x < w; x++) {
+                    sum += gray[y * w + x];
+                    integral[y * w + x] = sum + (x > 0 ? integral[y * w + x - 1] : 0);
+                }
+            }
+
+            const radius = 15; // شعاع محاسبه میانگین
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const x1 = Math.max(0, x - radius);
+                    const x2 = Math.min(w - 1, x + radius);
+                    const y1 = Math.max(0, y - radius);
+                    const y2 = Math.min(h - 1, y + radius);
+                    
+                    const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+                    const sum = integral[y2 * w + x2] 
+                              - (x1 > 0 ? integral[y2 * w + x1 - 1] : 0)
+                              - (y1 > 0 ? integral[(y1 - 1) * w + x2] : 0)
+                              + (x1 > 0 && y1 > 0 ? integral[(y1 - 1) * w + x1 - 1] : 0);
+                    
+                    const localMean = sum / count;
+                    const val = gray[y * w + x];
+                    
+                    // اگر پیکسل به اندازه کافی از میانگین محلی تیره‌تر بود، سیاه، وگرنه سفید
+                    const res = (val < localMean - 10) ? 0 : 255;
+                    
+                    const i = (y * w + x) * 4;
+                    data[i] = data[i+1] = data[i+2] = res;
+                }
+            }
+        }
+        else if(currentFilter === 'magic') {
+            // حذف سایه با تقسیم بر پس‌زمینه تاریک (تبدیل به سفید)
+            const gray = new Uint8Array(w * h);
+            for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                gray[j] = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+            }
+            
+            // شعاع بزرگ برای تخمین نور پس‌زمینه
+            const radius = 40; 
+            const integral = new Uint32Array(w * h);
+            for (let y = 0; y < h; y++) {
+                let sum = 0;
+                for (let x = 0; x < w; x++) {
+                    sum += gray[y * w + x];
+                    integral[y * w + x] = sum + (x > 0 ? integral[y * w + x - 1] : 0);
+                }
+            }
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const x1 = Math.max(0, x - radius);
+                    const x2 = Math.min(w - 1, x + radius);
+                    const y1 = Math.max(0, y - radius);
+                    const y2 = Math.min(h - 1, y + radius);
+                    
+                    const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+                    const sum = integral[y2 * w + x2] - (x1 > 0 ? integral[y2 * w + x1 - 1] : 0) - (y1 > 0 ? integral[(y1 - 1) * w + x2] : 0) + (x1 > 0 && y1 > 0 ? integral[(y1 - 1) * w + x1 - 1] : 0);
+                    
+                    const bg = sum / count;
+                    let val = gray[y * w + x];
+                    
+                    // تقسیم پیکسل بر نور پس‌زمینه (حذف سایه)
+                    if (bg > 0) val = (val / bg) * 255;
+                    
+                    // افزایش کنتراست
+                    if (val > 255) val = 255;
+                    if (val < 0) val = 0;
+                    
+                    const i = (y * w + x) * 4;
+                    data[i] = data[i+1] = data[i+2] = val;
+                }
+            }
+        }
+        
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    // 6. دانلود
+    document.getElementById('dsDownloadBtn').addEventListener('click', () => {
+        if(!originalImage) return;
+        canvas.toBlob((blob) => {
+            download(blob, 'scanned-document.jpg');
+            toast('سند با موفقیت دانلود شد ✦');
+        }, 'image/jpeg', 0.95);
+    });
+  }
+});
+
+    
+
 /* ══════ METADATA ══════ */
+    
 TOOLS.push({
   id:'metadata', cat:'image', icon:'fa-solid fa-shield-halved',
   title:'بازرس و پاک‌ساز متادیتا', tag:'تصویر',
