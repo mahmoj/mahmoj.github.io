@@ -185,26 +185,25 @@ h1 em{font-style:normal;background:linear-gradient(105deg,var(--gold),#fff6b0,va
 @keyframes iconPulse{0%,100%{opacity:.18;transform:scale(1);}50%{opacity:.35;transform:scale(1.08);}}
 .gallery-item.error .skeleton::after{content:"\f071";color:rgba(229,115,115,.5);animation:none;}
 
+
+
+  
+/* کادر بزرگ نمی‌شه — فقط حاشیه و سایه */
 .gallery-item:hover,.gallery-item:focus-visible{
-  transform:translateY(-6px) scale(1.015);border-color:var(--gold);
-  box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 44px rgba(217,194,0,.3);
+  border-color:var(--gold);
+  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 30px rgba(217,194,0,.22);
   z-index:2;outline:none;
 }
+/* عکس داخل کادر زوم می‌شه */
 .gallery-item:hover img,.gallery-item:focus-visible img{
-  transform:scale(1.07);filter:brightness(.92) saturate(1.15) contrast(1.05);
+  transform:scale(1.15);
+  filter:brightness(.97) saturate(1.1) contrast(1.03);
 }
 
-.code-mini{
-  position:absolute;bottom:8px;left:8px;z-index:3;
-  font-family:"Space Grotesk",ui-monospace,monospace;
-  font-size:.62rem;font-weight:800;color:#001830;
-  background:linear-gradient(140deg,var(--gold),#fff2a0);
-  padding:.18rem .55rem;border-radius:99px;direction:ltr;
-  box-shadow:0 4px 12px rgba(0,0,0,.4);
-  transition:opacity .3s var(--ease),transform .3s var(--ease);
-  pointer-events:none;
-}
-.gallery-item:hover .code-mini{opacity:0;transform:translateY(6px);}
+  
+
+
+  
 
 .glass-overlay{
   position:absolute;inset:0;z-index:2;
@@ -420,7 +419,6 @@ footer a{color:var(--gold);font-weight:700;}
   section{padding:1.4rem 1rem;}
   h1{font-size:clamp(1.35rem,6vw,2rem);}
   .lead{font-size:.82rem;}
-  .code-mini{font-size:.56rem;padding:.14rem .45rem;bottom:6px;left:6px;}
   .code-badge{font-size:.82rem;padding:.32rem .8rem;}
   .skeleton::after{font-size:1.2rem;}
   .refresh-btn span{display:none;}
