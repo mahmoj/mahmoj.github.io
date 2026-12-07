@@ -970,7 +970,7 @@ function renderCard(post){
   const handle = post.handle || AUTHOR.handle;
   const avatar = post.avatar || AUTHOR.avatar;
   const saved = isSaved(post.id);
-  const url = 'blog.html?id=' + encodeURIComponent(post.id);
+  const url = 'blog?id=' + encodeURIComponent(post.id);
   const isImgAvatar = typeof avatar === 'string' && avatar.indexOf('img/') === 0;
   const text = previewText(post);
 
