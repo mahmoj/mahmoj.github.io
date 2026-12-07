@@ -3149,48 +3149,58 @@ TOOLS.push({
       const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
     });
 
-    const initFFmpeg = async () => {
-      if (window.FFmpegCore) return window.ffmpegInstance;
-      
-      const prog = document.getElementById('vProgress');
-      const progText = document.getElementById('vProgText');
-      const progFill = document.getElementById('vProgFill');
-      
-      prog.classList.add('on');
-      startTips();
-      
-      // شبیه‌سازی نوار پیشرفت (چون FFmpeg دانلود داخلی دارد)
-      let progress = 0;
-      const progressInterval = setInterval(() => {
-        progress += Math.random() * 5;
-        if(progress > 95) progress = 95;
-        progFill.style.width = progress + '%';
-        progText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال دانلود موتور ویدیو... (${Math.round(progress)}٪)`;
-      }, 500);
 
-      try {
-        await loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
-        const { createFFmpeg } = FFmpeg;
-        const ffmpeg = createFFmpeg({ log: false, corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' });
-        
-        await ffmpeg.load();
-        
-        clearInterval(progressInterval);
-        progFill.style.width = '100%';
-        progText.innerHTML = '<i class="fa-solid fa-check"></i> موتور ویدیو آماده است!';
-        stopTips();
-        
-        setTimeout(() => { prog.classList.remove('on'); progFill.style.width = '0%'; }, 1500);
-        
-        window.ffmpegInstance = ffmpeg;
-        return ffmpeg;
-      } catch(e) {
-        clearInterval(progressInterval);
-        stopTips();
-        progText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> خطا در دانلود موتور.';
-        throw e;
-      }
-    };
+const initFFmpeg = async () => {
+  if (window.FFmpegCore) return window.ffmpegInstance;
+  
+  const prog = document.getElementById('vProgress');
+  const progText = document.getElementById('vProgText');
+  const progFill = document.getElementById('vProgFill');
+  
+  prog.classList.add('on');
+  startTips();
+  
+  let progress = 0;
+  const progressInterval = setInterval(() => {
+    progress += Math.random() * 5;
+    if(progress > 95) progress = 95;
+    progFill.style.width = progress + '%';
+    progText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال دانلود موتور ویدیو... (${Math.round(progress)}٪)`;
+  }, 500);
+
+  try {
+    // تغییر سرور به unpkg برای پایداری بیشتر در ایران
+    await loadScript('https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
+    
+    const { createFFmpeg } = FFmpeg;
+    
+    // مسیر دقیق فایل هسته (WASM) در سرور unpkg
+    const ffmpeg = createFFmpeg({ 
+      log: false, 
+      corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' 
+    });
+    
+    await ffmpeg.load();
+    
+    clearInterval(progressInterval);
+    progFill.style.width = '100%';
+    progText.innerHTML = '<i class="fa-solid fa-check"></i> موتور ویدیو آماده است!';
+    stopTips();
+    
+    setTimeout(() => { prog.classList.remove('on'); progFill.style.width = '0%'; }, 1500);
+    
+    window.ffmpegInstance = ffmpeg;
+    return ffmpeg;
+  } catch(e) {
+    clearInterval(progressInterval);
+    stopTips();
+    console.error("FFmpeg Load Error Details:", e); // این خط برای دیدن جزئیات خطا در کنسول است
+    progText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> خطا در دانلود موتور. (شبکه خود را بررسی کنید)';
+    throw e;
+  }
+};
+    
+    
 
     // شروع لود در پس‌زمینه به محض باز شدن ابزار
     setTimeout(() => { initFFmpeg().catch(() => {}); }, 500);
