@@ -3,56 +3,45 @@
     document.documentElement.style.overscrollBehaviorY = 'contain';
     document.body.style.overscrollBehaviorY = 'contain';
     
-    // آماده‌سازی صفحه برای حرکت (استفاده از margin-top به جای transform برای حفظ هدر و مودال‌ها)
+    // فقط margin-top را تغییر می‌دهیم (بدون دست زدن به position یا z-index)
+    // تا هدر، مودال‌ها و پس‌زمینه‌ی سایت کاملاً سالم بمانند
     document.body.style.transition = 'margin-top 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
 
-    // تزریق استایل‌های اختصاصی
     const style = document.createElement('style');
     style.innerHTML = `
-        /* فضای پشت صفحه (لایه زیرین) */
-        #ptr-bg-layer {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #00050a; /* کمی تیره‌تر از پس‌زمینه اصلی */
-            z-index: -1; /* قرار گرفتن در پشتِ همه عناصر سایت */
-            display: flex;
-            justify-content: center;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        /* کانتینر لودر */
+        /* کانتینر شناور لودر - همیشه بالای همه چیز */
         #custom-ptr-wrap {
-            position: absolute;
-            top: 35px; /* فاصله از بالای صفحه */
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px) scale(0.7);
             display: flex;
             flex-direction: column;
             align-items: center;
             opacity: 0;
-            transform: translateY(-20px) scale(0.8);
             transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 2147483647; /* بالاترین z-index ممکن */
+            pointer-events: none;
         }
-
-        /* دایره لودر (کوچک و مینیمال) */
+        
+        /* دایره مینیمال */
         #ptr-circle {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             background: rgba(0, 24, 48, 0.9);
-            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
             display: grid;
             place-items: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: border-color 0.2s, background 0.2s;
         }
 
-        /* آیکون با روش ماسک (تضمینی برای رنگ طلایی) */
+        /* آیکون با تکنیک ماسک (رنگ زرد تضمینی) */
         #ptr-circle .icon-mask {
-            width: 20px;
-            height: 20px;
-            background-color: #D9C200; /* رنگ طلایی سایت */
+            width: 18px;
+            height: 18px;
+            background-color: #D9C200;
             -webkit-mask-image: url('img/20261011_025918.ico');
             mask-image: url('img/20261011_025918.ico');
             -webkit-mask-size: contain;
@@ -61,29 +50,32 @@
             mask-position: center;
             -webkit-mask-repeat: no-repeat;
             mask-repeat: no-repeat;
-            transition: transform 0.1s linear;
         }
 
-        /* متن راهنما */
+        /* متن راهنما با سایه برای خوانایی روی پس‌زمینه متحرک */
         #ptr-text {
-            margin-top: 10px;
-            color: #8b9ba6;
+            margin-top: 8px;
+            color: #ffffff;
             font-family: "Vazirmatn", sans-serif;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 700;
             text-align: center;
-            transition: color 0.3s ease;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.7);
+            transition: color 0.3s;
+            white-space: nowrap;
         }
         
-        /* حالت‌های کشیدن */
-        #custom-ptr-wrap.pulling { opacity: 1; transform: translateY(0) scale(1); }
-        #custom-ptr-wrap.ready #ptr-circle { 
-            border-color: #D9C200; 
-            background: rgba(217, 194, 0, 0.15);
-        }
-        #custom-ptr-wrap.ready #ptr-text { color: #D9C200; }
+        /* حالت‌ها */
+        #custom-ptr-wrap.pulling { opacity: 1; }
         
-        /* انیمیشن چرخش موقع رفرش */
+        #custom-ptr-wrap.ready #ptr-circle {
+            border-color: #D9C200;
+            background: rgba(217, 194, 0, 0.2);
+        }
+        #custom-ptr-wrap.ready #ptr-text {
+            color: #D9C200;
+        }
+        
         #custom-ptr-wrap.refreshing .icon-mask {
             animation: ptr-spin 0.8s linear infinite;
         }
@@ -93,42 +85,31 @@
     `;
     document.head.appendChild(style);
 
-    // ساخت لایه پشت و المان‌های لودر
-    const bgLayer = document.createElement('div');
-    bgLayer.id = 'ptr-bg-layer';
-    
     const ptrWrap = document.createElement('div');
     ptrWrap.id = 'custom-ptr-wrap';
     ptrWrap.innerHTML = `
         <div id="ptr-circle"><div class="icon-mask"></div></div>
         <div id="ptr-text">برای بروزرسانی بکشید</div>
     `;
-    
-    bgLayer.appendChild(ptrWrap);
-    document.body.appendChild(bgLayer);
+    document.body.appendChild(ptrWrap);
 
-    let startY = 0;
-    let currentY = 0;
-    let isPulling = false;
-    let isReady = false;
-    const threshold = 90; // کشش لازم برای رفرش
-    const maxPull = 150; // حداکثر کشش مجاز
+    let startY = 0, currentY = 0, isPulling = false, isReady = false;
+    const threshold = 90;
+    const maxPull = 150;
 
     // شروع لمس
     window.addEventListener('touchstart', (e) => {
-        // فقط اگر در بالاترین نقطه صفحه باشیم و مودالی باز نباشد
         if (window.scrollY <= 0 && !document.body.classList.contains('lock')) {
             startY = e.touches[0].clientY;
             isPulling = true;
             isReady = false;
-            document.body.style.transition = 'none'; // حذف انیمیشن برای پاسخ فوری
+            document.body.style.transition = 'none';
         }
     }, { passive: true });
 
     // حرکت انگشت
     window.addEventListener('touchmove', (e) => {
         if (!isPulling) return;
-        
         currentY = e.touches[0].clientY;
         let distance = currentY - startY;
 
@@ -139,30 +120,29 @@
         }
 
         if (distance > 5) {
-            if (e.cancelable) e.preventDefault(); // جلوگیری از رفتار پیش‌فرض مرورگر
+            if (e.cancelable) e.preventDefault();
             
             ptrWrap.classList.add('pulling');
             
-            // فرمول ایجاد مقاومت (کشش سخت‌تر می‌شود)
-            let pullHeight = Math.pow(distance, 0.85); 
+            let pullHeight = Math.pow(distance, 0.85);
             if (pullHeight > maxPull) pullHeight = maxPull;
             
-            // ۱. کشیدن بدنه سایت به پایین
+            // فقط بدنه را پایین می‌کشیم - پس‌زمینه متحرک سایت از بالا نمایان می‌شود
             document.body.style.marginTop = `${pullHeight}px`;
 
-            // ۲. حرکت دادن لودر با سرعت کمتر (حس پارالاکس)
-            let loaderTranslate = pullHeight * 0.5;
-            ptrWrap.style.transform = `translateY(${loaderTranslate}px) scale(${Math.min(1, distance / 50)})`;
+            // دایره در فضای خالی بالای صفحه (بعد از هدر) قرار می‌گیرد
+            // هدر سایت ارتفاع ~70px دارد، پس لودر را کمی پایین‌تر می‌بریم
+            const headerOffset = 70;
+            let loaderY = Math.min(headerOffset + pullHeight * 0.3, pullHeight - 40);
+            let scale = Math.min(1, distance / 60);
+            
+            ptrWrap.style.transform = `translateX(-50%) translateY(${loaderY}px) scale(${scale})`;
 
-            // چرخش ملایم آیکون
-            ptrWrap.querySelector('.icon-mask').style.transform = `rotate(${distance * 2}deg)`;
-
-            // بررسی رسیدن به آستانه
             if (distance > threshold && !isReady) {
                 isReady = true;
                 ptrWrap.classList.add('ready');
                 ptrWrap.querySelector('#ptr-text').textContent = 'رها کنید تا بروزرسانی شود';
-                if (navigator.vibrate) navigator.vibrate(30); // لرزش ظریف
+                if (navigator.vibrate) navigator.vibrate(30);
             } else if (distance <= threshold && isReady) {
                 isReady = false;
                 ptrWrap.classList.remove('ready');
@@ -171,38 +151,33 @@
         }
     }, { passive: false });
 
-    // رها کردن انگشت
+    // رها کردن
     window.addEventListener('touchend', () => {
         if (!isPulling) return;
         isPulling = false;
-        
-        // بازگرداندن انیمیشن نرم
         document.body.style.transition = 'margin-top 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
         ptrWrap.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
 
         if (isReady) {
-            // حالت رفرش
             ptrWrap.classList.add('refreshing');
             ptrWrap.querySelector('#ptr-text').textContent = 'در حال بروزرسانی...';
-            
             document.body.style.marginTop = `${threshold}px`;
-            ptrWrap.style.transform = `translateY(${threshold * 0.5}px) scale(1)`;
+            
+            const headerOffset = 70;
+            const loaderY = Math.min(headerOffset + threshold * 0.3, threshold - 40);
+            ptrWrap.style.transform = `translateX(-50%) translateY(${loaderY}px) scale(1)`;
 
             setTimeout(() => {
                 window.location.reload();
             }, 700);
         } else {
-            // بازگشت به حالت اولیه
             document.body.style.marginTop = '0px';
-            ptrWrap.style.transform = `translateY(-20px) scale(0.8)`;
+            ptrWrap.style.transform = `translateX(-50%) translateY(-30px) scale(0.7)`;
             ptrWrap.style.opacity = '0';
-            
             setTimeout(() => {
                 ptrWrap.classList.remove('pulling', 'ready');
-                ptrWrap.querySelector('.icon-mask').style.transform = 'rotate(0deg)';
             }, 400);
         }
-        
         startY = 0;
         currentY = 0;
     });
