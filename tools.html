@@ -772,25 +772,27 @@ TOOLS.push({
 TOOLS.push({
   id:'tts-studio', cat:'text', icon:'fa-solid fa-microphone-lines',
   title:'متن به گفتار (TTS)', tag:'متن',
-  desc:'تبدیل متن به صدا با تنظیمات حرفه‌ای سرعت، جنسیت، زبان و امکان دانلود.',
+  desc:'تبدیل متن فارسی و انگلیسی به صدا با ۴ گوینده و امکان دانلود مستقیم MP3.',
   html:`<style>
-      .tts-textarea{width:100%;height:150px;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:"Vazirmatn",sans-serif;font-size:.9rem;line-height:1.8;resize:vertical;transition:.3s}
+      .tts-textarea{width:100%;height:140px;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:"Vazirmatn",sans-serif;font-size:.9rem;line-height:1.8;resize:vertical;transition:.3s}
       .tts-textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--soft)}
-      .tts-highlight{background:var(--gold);color:#001830;border-radius:4px;padding:0 2px;transition:.1s}
       
       .tts-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1rem 0;padding:1rem;background:rgba(0,24,48,.3);border:1px solid var(--stroke);border-radius:12px}
       .tts-controls .f{margin-bottom:0}
-      .tts-controls label{display:flex;justify-content:space-between;align-items:center}
+      .tts-controls label{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
       .tts-controls label span{color:var(--gold);font-weight:800;font-size:.7rem}
       
       .tts-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
-      .tts-actions .btn{flex:1 1 auto;min-width:100px}
+      .tts-actions .btn{flex:1 1 auto;min-width:120px}
       
       .tts-download-box{display:flex;gap:.5rem;align-items:center;background:var(--panel);padding:.8rem;border-radius:12px;border:1px dashed rgba(217,194,0,.4);margin-top:1rem}
       .tts-download-box input{flex:1;padding:.6rem .8rem;border-radius:8px;border:1px solid var(--stroke);background:var(--panel2);color:var(--text);font-size:.8rem;direction:ltr;text-align:left}
       .tts-download-box input:focus{outline:none;border-color:var(--gold)}
       
       .tts-hint{font-size:.68rem;color:var(--muted);margin-top:.5rem;line-height:1.7}
+      
+      .tts-status{display:none;text-align:center;padding:.7rem;color:var(--gold);font-size:.75rem;font-weight:700;background:rgba(217,194,0,.1);border-radius:10px;margin-bottom:.8rem}
+      .tts-status.on{display:block}
     </style>
     
     <div class="f" style="margin-bottom:.5rem">
@@ -800,238 +802,202 @@ TOOLS.push({
 
     <div class="tts-controls">
       <div class="f">
-        <label>زبان و صدا</label>
-        <select id="ttsVoice"></select>
+        <label>انتخاب گوینده</label>
+        <select id="ttsVoice">
+          <option value="fa-female">فارسی - زن</option>
+          <option value="fa-male">فارسی - مرد</option>
+          <option value="en-female">English - Female</option>
+          <option value="en-male">English - Male</option>
+        </select>
       </div>
       <div class="f">
         <label>سرعت گفتار <span id="ttsRateVal">۱.۰</span></label>
         <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1">
       </div>
-      <div class="f">
-        <label>زیر و بمی (Pitch) <span id="ttsPitchVal">۱.۰</span></label>
-        <input type="range" id="ttsPitch" min="0" max="2" step="0.1" value="1">
-      </div>
     </div>
+
+    <div class="tts-status" id="ttsStatus"><i class="fa-solid fa-spinner fa-spin"></i> در حال آماده‌سازی صدا...</div>
 
     <div class="tts-actions">
       <button class="btn primary" id="ttsPlayBtn"><span><i class="fa-solid fa-play"></i> پیش‌نمایش</span></button>
-      <button class="btn ghost" id="ttsPauseBtn" disabled><span><i class="fa-solid fa-pause"></i> توقف موقت</span></button>
-      <button class="btn ghost" id="ttsStopBtn" disabled><span><i class="fa-solid fa-stop"></i> توقف کامل</span></button>
+      <button class="btn ghost" id="ttsStopBtn" disabled><span><i class="fa-solid fa-stop"></i> توقف</span></button>
     </div>
 
     <div class="tts-download-box">
       <input type="text" id="ttsFileName" value="my-speech-audio" placeholder="نام فایل...">
-      <button class="btn primary" id="ttsDownloadBtn" style="margin:0"><span><i class="fa-solid fa-download"></i> ذخیره</span></button>
+      <button class="btn primary" id="ttsDownloadBtn" style="margin:0"><span><i class="fa-solid fa-download"></i> دانلود MP3</span></button>
     </div>
     <p class="tts-hint">
-      <i class="fa-solid fa-circle-info"></i> <b>نکته مهم برای دانلود:</b> وقتی دکمه ذخیره را زدید، ممکن است مرورگر از شما اجازه اشتراک‌گذاری صدا را بخواهد. لطفاً گزینه «اشتراک‌گذاری صدای این تب» (Share tab audio) را انتخاب کنید تا فایل صوتی تولید شود.
+      <i class="fa-solid fa-circle-info"></i> <b>نکته:</b> این ابزار برای کارکرد روی همه دستگاه‌ها، از سرویس ابری گوگل استفاده می‌کند. صدا مستقیماً پخش و برای دانلود ذخیره می‌شود.
     </p>`,
   init(){
     const textEl = document.getElementById('ttsText');
     const voiceSelect = document.getElementById('ttsVoice');
     const rateSlider = document.getElementById('ttsRate');
-    const pitchSlider = document.getElementById('ttsPitch');
     const playBtn = document.getElementById('ttsPlayBtn');
-    const pauseBtn = document.getElementById('ttsPauseBtn');
     const stopBtn = document.getElementById('ttsStopBtn');
     const downloadBtn = document.getElementById('ttsDownloadBtn');
     const fileNameInput = document.getElementById('ttsFileName');
+    const statusEl = document.getElementById('ttsStatus');
 
-    let voices = [];
-    let utterance = null;
-    let isPaused = false;
+    let currentAudioCtx = null;
+    let currentSource = null;
+    let isPlaying = false;
 
-    // بارگذاری صداهای موجود
-    function loadVoices() {
-      voices = window.speechSynthesis.getVoices();
-      voiceSelect.innerHTML = '';
+    rateSlider.addEventListener('input', (e) => document.getElementById('ttsRateVal').textContent = toFa(e.target.value));
+
+    // ─── تقسیم متن طولانی به تکه‌های کوچک (محدودیت گوگل: ۲۰۰ کاراکتر) ───
+    function splitText(text, maxLen = 190) {
+      const chunks = [];
+      let current = '';
+      const sentences = text.match(/[^.!?؟\n]+[.!?؟\n]*/g) || [text];
       
-      // مرتب‌سازی: فارسی‌ها اول، بعد انگلیسی، بعد بقیه
-      voices.sort((a, b) => {
-        const aIsFa = a.lang.includes('fa');
-        const bIsFa = b.lang.includes('fa');
-        if (aIsFa && !bIsFa) return -1;
-        if (!aIsFa && bIsFa) return 1;
-        return 0;
-      });
-
-      voices.forEach((voice, i) => {
-        const option = document.createElement('option');
-        option.value = i;
-        // تشخیص جنسیت تقریبی از روی نام صدا
-        let gender = 'نامشخص';
-        if (/female|zira|samantha|woman/i.test(voice.name)) gender = 'زن';
-        else if (/male|david|mark|man/i.test(voice.name)) gender = 'مرد';
-        
-        option.textContent = `${voice.name} (${voice.lang}) ${gender !== 'نامشخص' ? '- ' + gender : ''}`;
-        
-        // اگر صدا فارسی بود، انتخاب پیش‌فرض شود
-        if (voice.lang.includes('fa') && !voiceSelect.dataset.selected) {
-          option.selected = true;
-          voiceSelect.dataset.selected = 'true';
+      for (const sentence of sentences) {
+        if ((current + sentence).length <= maxLen) {
+          current += sentence;
+        } else {
+          if (current.trim()) chunks.push(current.trim());
+          if (sentence.length > maxLen) {
+            const words = sentence.split(/\s+/);
+            let sub = '';
+            for (const word of words) {
+              if ((sub + ' ' + word).trim().length <= maxLen) {
+                sub += (sub ? ' ' : '') + word;
+              } else {
+                if (sub.trim()) chunks.push(sub.trim());
+                sub = word;
+              }
+            }
+            if (sub.trim()) chunks.push(sub.trim());
+            current = '';
+          } else {
+            current = sentence;
+          }
         }
-        voiceSelect.appendChild(option);
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks.filter(c => c.length > 0);
+    }
+
+    // ─── دریافت صدا از گوگل TTS ───
+    async function fetchGoogleTTS(text, lang) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch TTS');
+      return await res.arrayBuffer();
+    }
+
+    // ─── پخش صدا با تغییر Pitch (برای صدای مرد) ───
+    async function playWithPitch(audioBuffer, pitchShift, rate, onEnd) {
+      if (!currentAudioCtx) currentAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (currentAudioCtx.state === 'suspended') await currentAudioCtx.resume();
+      
+      const source = currentAudioCtx.createBufferSource();
+      source.buffer = audioBuffer;
+      // اعمال تغییر pitch و سرعت با هم
+      source.playbackRate.value = pitchShift * rate;
+      source.connect(currentAudioCtx.destination);
+      source.start();
+      currentSource = source;
+      
+      return new Promise(resolve => {
+        source.onended = () => { resolve(); if(onEnd) onEnd(); };
       });
     }
 
-    // در کروم، صداها با تاخیر لود می‌شوند
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
+    // ─── توقف کامل ───
+    function stopAll() {
+      if (currentSource) {
+        try { currentSource.stop(); } catch(e){}
+        currentSource = null;
+      }
+      isPlaying = false;
+      playBtn.disabled = false;
+      stopBtn.disabled = true;
+      statusEl.classList.remove('on');
+    }
 
-    // آپدیت نمایش اعداد
-    rateSlider.addEventListener('input', (e) => document.getElementById('ttsRateVal').textContent = toFa(e.target.value));
-    pitchSlider.addEventListener('input', (e) => document.getElementById('ttsPitchVal').textContent = toFa(e.target.value));
-
-    // پخش صدا
-    playBtn.addEventListener('click', () => {
+    // ─── پخش اصلی ───
+    playBtn.addEventListener('click', async () => {
       const text = textEl.value.trim();
       if (!text) return toast('لطفاً متنی وارد کنید');
 
-      if (isPaused && utterance) {
-        window.speechSynthesis.resume();
-        isPaused = false;
-        pauseBtn.disabled = false;
-        playBtn.disabled = true;
-        return;
-      }
+      stopAll();
+      isPlaying = true;
+      playBtn.disabled = true;
+      stopBtn.disabled = false;
+      statusEl.classList.add('on');
+      statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال دریافت صدا...';
 
-      window.speechSynthesis.cancel(); // پاک کردن پخش قبلی
-
-      utterance = new SpeechSynthesisUtterance(text);
+      const selection = voiceSelect.value;
+      const [lang, gender] = selection.split('-');
+      const rate = parseFloat(rateSlider.value);
       
-      // تنظیمات
-      const selectedVoice = voices[voiceSelect.value];
-      if (selectedVoice) utterance.voice = selectedVoice;
-      utterance.rate = parseFloat(rateSlider.value);
-      utterance.pitch = parseFloat(pitchSlider.value);
+      // صدای مرد: pitch پایین‌تر | صدای زن: pitch عادی
+      const pitchShift = gender === 'male' ? 0.88 : 1;
 
-      // هایلایت کلمات
-      utterance.onboundary = (event) => {
-        if (event.name === 'word') {
-          const start = event.charIndex;
-          const end = event.charLength ? start + event.charLength : text.indexOf(' ', start);
-          const before = esc(text.substring(0, start));
-          const word = esc(text.substring(start, end > start ? end : undefined));
-          const after = esc(text.substring(end > start ? end : text.length));
+      try {
+        const chunks = splitText(text, 190);
+        
+        for (let i = 0; i < chunks.length; i++) {
+          if (!isPlaying) return;
+          statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال پخش (${toFa(i+1)} از ${toFa(chunks.length)})...`;
           
-          // چون textarea را نمی‌توانیم هایلایت کنیم، یک پیش‌نمایش HTML زیرش نشان می‌دهیم
-          // (برای سادگی در این کد، فقط متن را نگه می‌داریم، ولی در سایت اصلی می‌توانید یک دیو زیر آن بسازید)
+          const arrayBuffer = await fetchGoogleTTS(chunks[i], lang);
+          const audioBuffer = await currentAudioCtx.decodeAudioData(arrayBuffer);
+          
+          await playWithPitch(audioBuffer, pitchShift, rate);
         }
-      };
-
-      utterance.onstart = () => {
-        playBtn.disabled = true;
-        pauseBtn.disabled = false;
-        stopBtn.disabled = false;
-      };
-
-      utterance.onend = () => {
-        playBtn.disabled = false;
-        pauseBtn.disabled = true;
-        stopBtn.disabled = true;
-        isPaused = false;
-      };
-
-      window.speechSynthesis.speak(utterance);
-    });
-
-    // توقف موقت
-    pauseBtn.addEventListener('click', () => {
-      if (window.speechSynthesis.speaking && !isPaused) {
-        window.speechSynthesis.pause();
-        isPaused = true;
-        pauseBtn.innerHTML = '<span><i class="fa-solid fa-play"></i> ادامه</span>';
-      } else if (isPaused) {
-        window.speechSynthesis.resume();
-        isPaused = false;
-        pauseBtn.innerHTML = '<span><i class="fa-solid fa-pause"></i> توقف موقت</span>';
+        
+        statusEl.classList.remove('on');
+        stopAll();
+      } catch (err) {
+        console.error(err);
+        statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#ff9a9a"></i> خطا در دریافت صدا. اتصال اینترنت را بررسی کنید.';
+        setTimeout(() => { stopAll(); }, 3000);
       }
     });
 
-    // توقف کامل
-    stopBtn.addEventListener('click', () => {
-      window.speechSynthesis.cancel();
-      playBtn.disabled = false;
-      pauseBtn.disabled = true;
-      stopBtn.disabled = true;
-      isPaused = false;
-      pauseBtn.innerHTML = '<span><i class="fa-solid fa-pause"></i> توقف موقت</span>';
-    });
+    stopBtn.addEventListener('click', stopAll);
 
-    // ==========================================
-    // دانلود صدا (ضبط از سیستم)
-    // ==========================================
+    // ─── دانلود MP3 ───
     downloadBtn.addEventListener('click', async () => {
       const text = textEl.value.trim();
       if (!text) return toast('متنی برای تبدیل وجود ندارد');
       
-      const fileName = fileNameInput.value.trim() || 'speech-audio';
+      const fileName = fileNameInput.value.trim() || 'speech';
+      const selection = voiceSelect.value;
+      const [lang, gender] = selection.split('-');
+
+      downloadBtn.disabled = true;
+      const originalHTML = downloadBtn.innerHTML;
+      downloadBtn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> دانلود...</span>';
 
       try {
-        toast('در حال آماده‌سازی ضبط... لطفاً پنجره باز شده را تایید کنید.');
+        const chunks = splitText(text, 190);
+        const buffers = [];
         
-        // درخواست دسترسی به ضبط صدا از سیستم (تب)
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: true, // اجبار به درخواست ویدیو برای اینکه مرورگرها اجازه بدهند
-          audio: true  // اما ما فقط به صدا کار داریم
-        });
-
-        // حذف ویدیو از استریم تا فقط صدا ضبط شود (بهینه‌سازی)
-        const audioTracks = stream.getAudioTracks();
-        if (audioTracks.length === 0) {
-          toast('شما صدای تب را به اشتراک نگذاشتید!');
-          stream.getTracks().forEach(t => t.stop());
-          return;
+        for (let i = 0; i < chunks.length; i++) {
+          const arrayBuffer = await fetchGoogleTTS(chunks[i], lang);
+          buffers.push(arrayBuffer);
+          downloadBtn.innerHTML = `<span><i class="fa-solid fa-spinner fa-spin"></i> ${toFa(i+1)}/${toFa(chunks.length)}</span>`;
         }
         
-        // اگر مرورگر فقط ویدیو داد و صدا نداد
-        const audioOnlyStream = new MediaStream(audioTracks);
-        const recorder = new MediaRecorder(audioOnlyStream, { mimeType: 'audio/webm' });
-        
-        const chunks = [];
-        recorder.ondataavailable = (e) => {
-          if (e.data.size > 0) chunks.push(e.data);
-        };
-
-        recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: 'audio/webm' });
-          download(blob, `${fileName}.webm`);
-          toast('فایل صوتی با موفقیت ذخیره شد ✦');
-          stream.getTracks().forEach(t => t.stop()); // بستن استریم
-          document.getElementById('ttsProgress').style.display = 'none';
-        };
-
-        // شروع ضبط
-        recorder.start();
-
-        // شروع صحبت کردن
-        window.speechSynthesis.cancel();
-        utterance = new SpeechSynthesisUtterance(text);
-        const selectedVoice = voices[voiceSelect.value];
-        if (selectedVoice) utterance.voice = selectedVoice;
-        utterance.rate = parseFloat(rateSlider.value);
-        utterance.pitch = parseFloat(pitchSlider.value);
-
-        // وقتی صحبت تمام شد، ضبط را هم متوقف کن
-        utterance.onend = () => {
-          setTimeout(() => {
-            if (recorder.state === 'recording') recorder.stop();
-            playBtn.disabled = false;
-            pauseBtn.disabled = true;
-            stopBtn.disabled = true;
-            isPaused = false;
-          }, 500); // نیم ثانیه صبر می‌کنیم تا آخرین کلمه کامل ضبط شود
-        };
-
-        window.speechSynthesis.speak(utterance);
-        
+        // ادغام فایل‌های MP3 (فرمت MP3 قابلیت چسبیدن بایت به بایت را دارد)
+        const finalBlob = new Blob(buffers, { type: 'audio/mpeg' });
+        download(finalBlob, `${fileName}.mp3`);
+        toast('فایل صوتی دانلود شد ✦');
       } catch (err) {
         console.error(err);
-        toast('ضبط لغو شد یا خطایی رخ داد');
+        toast('خطا در دانلود. اتصال اینترنت را بررسی کنید.');
+      } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.innerHTML = originalHTML;
       }
     });
   }
 });
+    
 
 
     
