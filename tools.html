@@ -2913,10 +2913,11 @@ TOOLS.push({
 
 
 
+
 TOOLS.push({
   id:'video-studio', cat:'general', icon:'fa-solid fa-video',
   title:'کارگاه ویدیو', tag:'عمومی',
-  desc:'تبدیل فرمت، فشرده‌سازی، برش، گیف، استخراج صدا و واترمارک حرفه‌ای.',
+  desc:'تبدیل، فشرده‌سازی، برش، گیف، استخراج صدا و واترمارک با پیش‌نمایش زنده.',
   html:`<style>
       .v-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
       .v-tab{flex:1 1 auto;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
@@ -2926,41 +2927,69 @@ TOOLS.push({
       .v-pane{display:none;animation:fiFade .3s ease}
       .v-pane.active{display:block}
       @keyframes fiFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      
       .v-drop{padding:1.2rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%;margin-bottom:1rem}
       .v-drop:hover{border-color:var(--gold);background:var(--soft)}
       .v-drop i{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:.4rem}
       .v-drop b{font-size:.8rem;font-weight:800;display:block;margin-bottom:.2rem}
       .v-drop small{font-size:.64rem;color:var(--muted);display:block}
       .v-drop input{display:none}
-      .v-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700;background:rgba(217,194,0,.1);border-radius:12px;margin-bottom:1rem}
-      .v-progress.on{display:block}
-      .v-preview{width:100%;max-height:250px;background:#000;border-radius:12px;margin-bottom:1rem;border:1px solid var(--stroke);object-fit:contain}
       
+      .v-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700;background:rgba(217,194,0,.1);border-radius:12px;margin-bottom:1rem;border:1px dashed rgba(217,194,0,.3)}
+      .v-progress.on{display:block}
+      .v-progress-bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:.8rem;overflow:hidden}
+      .v-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#fff6b0);border-radius:99px;transition:width .3s ease}
+      .v-tip{font-size:.65rem;color:var(--muted);margin-top:.6rem;font-weight:400;animation:pulse 2s infinite}
+      @keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+      
+      .v-preview-box{display:none;margin-bottom:1rem}
+      .v-player-wrap{position:relative;width:100%;max-height:250px;background:#000;border-radius:12px;margin-bottom:.5rem;border:1px solid var(--stroke);overflow:hidden;display:flex;justify-content:center;align-items:center}
+      .v-player-wrap video{width:100%;max-height:250px;display:block}
+      .v-file-info{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:.5rem 1rem;border-radius:10px;border:1px solid var(--stroke)}
+      .v-file-name{font-size:.75rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left;flex:1;margin-left:1rem}
+      
+      #vWmOverlay{position:absolute;pointer-events:none;font-family:"Vazirmatn", sans-serif;white-space:nowrap;transition:all .1s linear;text-shadow: 1px 1px 3px rgba(0,0,0,0.8)}
+      .wm-anim-fade { animation: wmFade 4s infinite }
+      @keyframes wmFade { 0%, 100% { opacity: 0 } 20%, 80% { opacity: 1 } }
+      .wm-anim-slide { animation: wmSlide 4s infinite }
+      @keyframes wmSlide { 0% { transform: translateX(-150%) } 50%, 100% { transform: translateX(0) } }
+
       .v-input-group{display:flex;gap:.4rem;align-items:center}
       .v-input-group input{flex:1}
       .v-lock{background:var(--panel);border:1px solid var(--stroke);width:42px;height:46px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:.3s}
       .v-lock.locked{color:var(--gold);border-color:var(--gold);background:var(--soft)}
       .v-lock:hover{background:rgba(255,255,255,.08)}
       
-      .v-trim-bar{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}
-      .v-trim-bar input{flex:1;padding:.6rem;border-radius:8px;border:1px solid var(--stroke);background:var(--panel);color:var(--text);text-align:center;font-family:monospace}
+      .v-trim-bar{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+      .v-trim-bar input{flex:1;min-width:80px;padding:.6rem;border-radius:8px;border:1px solid var(--stroke);background:var(--panel);color:var(--text);text-align:center;font-family:monospace}
     </style>
     
     <div class="v-tabs" id="videoTabs">
       <button class="v-tab active" data-pane="v-compress"><i class="fa-solid fa-compress"></i> فشرده‌ساز</button>
       <button class="v-tab" data-pane="v-convert"><i class="fa-solid fa-right-left"></i> تغییر فرمت</button>
-      <button class="v-tab" data-pane="v-trim"><i class="fa-solid fa-scissors"></i> برش ویدیو</button>
-      <button class="v-tab" data-pane="v-gif"><i class="fa-solid fa-image"></i> ویدیو به گیف</button>
+      <button class="v-tab" data-pane="v-trim"><i class="fa-solid fa-scissors"></i> برش</button>
+      <button class="v-tab" data-pane="v-gif"><i class="fa-solid fa-image"></i> گیف</button>
       <button class="v-tab" data-pane="v-audio"><i class="fa-solid fa-music"></i> استخراج صدا</button>
       <button class="v-tab" data-pane="v-watermark"><i class="fa-solid fa-stamp"></i> واترمارک</button>
     </div>
 
-    <div class="v-progress" id="vProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال لود موتور ویدیو (بار اول ممکن است کمی طول بکشد)...</div>
+    <div class="v-progress" id="vProgress">
+      <div id="vProgText"><i class="fa-solid fa-spinner fa-spin"></i> در حال آماده‌سازی موتور ویدیو...</div>
+      <div class="v-progress-bar"><div class="v-progress-fill" id="vProgFill"></div></div>
+      <div class="v-tip" id="vTipText"></div>
+    </div>
 
     <!-- 1. COMPRESS -->
     <div class="v-pane active" id="v-compress">
-      <label class="v-drop" for="vCompInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب ویدیو</b><small>MP4, MKV, MOV, WebM (حداکثر ۳۰۰ مگابایت)</small></span><input type="file" id="vCompInput" accept="video/*"></label>
-      <div id="vCompInfo" style="font-size:.75rem;color:var(--gold);margin-bottom:.8rem"></div>
+      <label class="v-drop" for="vCompInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب ویدیو</b><small>حداکثر ۳۰۰ مگابایت</small></span><input type="file" id="vCompInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vCompPreview">
+        <div class="v-player-wrap"><video id="vCompVid" controls></video></div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vCompNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vCompInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
+        </div>
+      </div>
+      <div id="vCompInfo" style="font-size:.75rem;color:var(--gold);margin-bottom:.8rem;text-align:center"></div>
       
       <div class="frow">
         <div class="f">
@@ -2980,60 +3009,95 @@ TOOLS.push({
       
       <div class="frow">
         <div class="f"><label>حجم هدف (MB - اختیاری)</label><input type="number" id="vCompTarget" placeholder="مثلاً 10"></div>
-        <div class="f"><label>نام فایل خروجی</label><input type="text" id="vCompName" placeholder="مثلاً my-video" style="direction:ltr;text-align:right"></div>
+        <div class="f"><label>نام خروجی</label><input type="text" id="vCompNameOut" placeholder="my-video" style="direction:ltr;text-align:right"></div>
       </div>
-      
       <button class="btn primary" id="vCompBtn" style="width:100%"><span>شروع فشرده‌سازی <i class="fa-solid fa-bolt"></i></span></button>
     </div>
 
     <!-- 2. CONVERT -->
     <div class="v-pane" id="v-convert">
-      <label class="v-drop" for="vConvInput"><span><i class="fa-solid fa-right-left"></i><b>انتخاب ویدیو</b><small>تبدیل فرمت با حفظ کیفیت</small></span><input type="file" id="vConvInput" accept="video/*"></label>
+      <label class="v-drop" for="vConvInput"><span><i class="fa-solid fa-right-left"></i><b>انتخاب ویدیو</b><small>تبدیل فرمت</small></span><input type="file" id="vConvInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vConvPreview">
+        <div class="v-player-wrap"><video id="vConvVid" controls></video></div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vConvNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vConvInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
+        </div>
+      </div>
       <div class="frow">
-        <div class="f"><label>فرمت خروجی</label><select id="vConvFormat"><option value="mp4">MP4 (پیشنهادی)</option><option value="webm">WebM (حجم کم)</option><option value="mkv">MKV</option></select></div>
-        <div class="f"><label>نام فایل خروجی</label><input type="text" id="vConvName" placeholder="video" style="direction:ltr;text-align:right"></div>
+        <div class="f"><label>فرمت خروجی</label><select id="vConvFormat"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="mkv">MKV</option></select></div>
+        <div class="f"><label>نام خروجی</label><input type="text" id="vConvNameOut" placeholder="video" style="direction:ltr;text-align:right"></div>
       </div>
       <button class="btn primary" id="vConvBtn" style="width:100%"><span>تبدیل فرمت <i class="fa-solid fa-bolt"></i></span></button>
     </div>
 
     <!-- 3. TRIM -->
     <div class="v-pane" id="v-trim">
-      <label class="v-drop" for="vTrimInput"><span><i class="fa-solid fa-scissors"></i><b>انتخاب ویدیو</b><small>برش دقیق با پیش‌نمایش</small></span><input type="file" id="vTrimInput" accept="video/*"></label>
-      <div id="vTrimWorkspace" style="display:none">
-        <video id="vTrimPreview" class="v-preview" controls></video>
-        <div class="v-trim-bar">
-          <input type="number" id="vTrimStart" value="0" step="0.1" min="0" title="شروع (ثانیه)">
-          <span style="color:var(--gold)">تا</span>
-          <input type="number" id="vTrimEnd" value="0" step="0.1" min="0" title="پایان (ثانیه)">
-          <button class="btn sm ghost" id="vTrimPreviewBtn"><span><i class="fa-solid fa-play"></i> پیش‌نمایش برش</span></button>
+      <label class="v-drop" for="vTrimInput"><span><i class="fa-solid fa-scissors"></i><b>انتخاب ویدیو</b><small>برش دقیق</small></span><input type="file" id="vTrimInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vTrimPreview">
+        <div class="v-player-wrap"><video id="vTrimVid" controls></video></div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vTrimNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vTrimInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
         </div>
-        <button class="btn primary" id="vTrimBtn" style="width:100%"><span>برش و دانلود <i class="fa-solid fa-download"></i></span></button>
       </div>
+      <div class="v-trim-bar">
+        <input type="number" id="vTrimStart" value="0" step="0.1" min="0" title="شروع (ثانیه)">
+        <span style="color:var(--gold);font-size:.8rem">تا</span>
+        <input type="number" id="vTrimEnd" value="0" step="0.1" min="0" title="پایان (ثانیه)">
+        <button class="btn sm ghost" id="vTrimPreviewBtn" style="flex:none"><span><i class="fa-solid fa-play"></i> پخش برش</span></button>
+      </div>
+      <button class="btn primary" id="vTrimBtn" style="width:100%"><span>برش و دانلود <i class="fa-solid fa-download"></i></span></button>
     </div>
 
     <!-- 4. GIF -->
     <div class="v-pane" id="v-gif">
-      <label class="v-drop" for="vGifInput"><span><i class="fa-solid fa-image"></i><b>انتخاب ویدیو</b><small>تبدیل به گیف متحرک</small></span><input type="file" id="vGifInput" accept="video/*"></label>
+      <label class="v-drop" for="vGifInput"><span><i class="fa-solid fa-image"></i><b>انتخاب ویدیو</b><small>تبدیل به گیف</small></span><input type="file" id="vGifInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vGifPreview">
+        <div class="v-player-wrap"><video id="vGifVid" controls></video></div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vGifNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vGifInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
+        </div>
+      </div>
       <div class="frow">
         <div class="f"><label>شروع (ثانیه)</label><input type="number" id="vGifStart" value="0" step="0.1"></div>
         <div class="f"><label>مدت زمان (ثانیه)</label><input type="number" id="vGifDuration" value="3" step="1"></div>
       </div>
       <div class="frow">
         <div class="f"><label>عرض (پیکسل)</label><select id="vGifWidth"><option value="480">480</option><option value="320">320</option><option value="640">640</option></select></div>
-        <div class="f"><label>فریم‌ریت (FPS)</label><select id="vGifFps"><option value="10">10 (کم‌حجم)</option><option value="15" selected>15 (استاندارد)</option><option value="24">24 (روان)</option></select></div>
+        <div class="f"><label>فریم‌ریت (FPS)</label><select id="vGifFps"><option value="10">10</option><option value="15" selected>15</option><option value="24">24</option></select></div>
       </div>
       <button class="btn primary" id="vGifBtn" style="width:100%"><span>ساخت گیف <i class="fa-solid fa-bolt"></i></span></button>
     </div>
 
     <!-- 5. EXTRACT AUDIO -->
     <div class="v-pane" id="v-audio">
-      <label class="v-drop" for="vExtInput"><span><i class="fa-solid fa-music"></i><b>انتخاب ویدیو</b><small>استخراج صدا به صورت MP3</small></span><input type="file" id="vExtInput" accept="video/*"></label>
+      <label class="v-drop" for="vExtInput"><span><i class="fa-solid fa-music"></i><b>انتخاب ویدیو</b><small>استخراج صدا</small></span><input type="file" id="vExtInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vExtPreview">
+        <div class="v-player-wrap"><video id="vExtVid" controls></video></div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vExtNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vExtInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
+        </div>
+      </div>
       <button class="btn primary" id="vExtBtn" style="width:100%"><span>استخراج صدا <i class="fa-solid fa-download"></i></span></button>
     </div>
 
     <!-- 6. WATERMARK -->
     <div class="v-pane" id="v-watermark">
-      <label class="v-drop" for="vWmInput"><span><i class="fa-solid fa-stamp"></i><b>انتخاب ویدیو</b><small>افزودن متن روی ویدیو</small></span><input type="file" id="vWmInput" accept="video/*"></label>
+      <label class="v-drop" for="vWmInput"><span><i class="fa-solid fa-stamp"></i><b>انتخاب ویدیو</b><small>واترمارک با پیش‌نمایش</small></span><input type="file" id="vWmInput" accept="video/*"></label>
+      <div class="v-preview-box" id="vWmPreview">
+        <div class="v-player-wrap">
+          <video id="vWmVid" controls></video>
+          <div id="vWmOverlay">متن نمونه</div>
+        </div>
+        <div class="v-file-info">
+          <span class="v-file-name" id="vWmNameFile"></span>
+          <button class="btn sm ghost" onclick="window.vRemoveFile('vWmInput')"><span><i class="fa-solid fa-trash"></i> حذف</span></button>
+        </div>
+      </div>
+      
       <div class="frow">
         <div class="f"><label>متن واترمارک</label><input type="text" id="vWmText" value="negareno.com" style="direction:ltr;text-align:right"></div>
         <div class="f"><label>سایز فونت</label><input type="number" id="vWmSize" value="36"></div>
@@ -3044,36 +3108,101 @@ TOOLS.push({
       </div>
       <div class="frow">
         <div class="f"><label>موقعیت</label><select id="vWmPos"><option value="bottom-right">پایین راست</option><option value="bottom-left">پایین چپ</option><option value="top-right">بالا راست</option><option value="top-left">بالا چپ</option><option value="center">وسط</option></select></div>
-        <div class="f"><label>انیمیشن</label><select id="vWmAnim"><option value="none">بدون انیمیشن (ثابت)</option><option value="fade">محو شدن (Fade)</option><option value="slide">حرکت از راست به چپ</option></select></div>
+        <div class="f"><label>انیمیشن</label><select id="vWmAnim"><option value="none">بدون انیمیشن</option><option value="fade">محو شدن (Fade)</option><option value="slide">حرکت (Slide)</option></select></div>
       </div>
       <button class="btn primary" id="vWmBtn" style="width:100%"><span>اعمال واترمارک <i class="fa-solid fa-bolt"></i></span></button>
     </div>`,
   init(){
-    // --- Helpers ---
-    const loadScript = (url, globalVar) => {
-      return new Promise((resolve, reject) => {
-        if (window[globalVar]) return resolve();
-        const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
-      });
-    };
+    // --- سیستم لودینگ و سرگرمی ---
+    const tips = [
+      "آیا می‌دانستید پردازش ویدیو در مرورگر از حریم خصوصی شما محافظت می‌کند؟",
+      "موتور FFmpeg حدود ۳۰ مگابایت است و فقط بار اول دانلود می‌شود.",
+      "فشرده‌سازی با تنظیم CRF روی ۲۳ بهترین تعادل بین حجم و کیفیت را می‌دهد.",
+      "برای ساخت گیف باکیفیت، عرض ۴۸۰ پیکسل و ۱۵ فریم انتخاب مناسبی است.",
+      "در حین دانلود موتور، می‌توانید تنظیمات دلخواه خود را انجام دهید.",
+      "ما به هیچ سروری متصل نمی‌شویم. تمام پردازش‌ها روی گوشی/کامپیوتر شماست."
+    ];
+    let tipInterval = null;
+    let tipIndex = 0;
+
+    function startTips() {
+      const tipEl = document.getElementById('vTipText');
+      if(!tipEl) return;
+      tipEl.textContent = tips[0];
+      tipInterval = setInterval(() => {
+        tipIndex = (tipIndex + 1) % tips.length;
+        tipEl.style.opacity = 0;
+        setTimeout(() => {
+          tipEl.textContent = tips[tipIndex];
+          tipEl.style.opacity = 1;
+        }, 300);
+      }, 4000);
+    }
+
+    function stopTips() {
+      if(tipInterval) clearInterval(tipInterval);
+    }
+
+    // --- سیستم دانلود با پیشرفت ---
+    const loadScript = (url, globalVar) => new Promise((resolve, reject) => {
+      if (window[globalVar]) return resolve();
+      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+    });
 
     const initFFmpeg = async () => {
       if (window.FFmpegCore) return window.ffmpegInstance;
+      
       const prog = document.getElementById('vProgress');
+      const progText = document.getElementById('vProgText');
+      const progFill = document.getElementById('vProgFill');
+      
       prog.classList.add('on');
-      await loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
-      const { createFFmpeg } = FFmpeg;
-      const ffmpeg = createFFmpeg({ log: false, corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' });
-      await ffmpeg.load();
-      prog.classList.remove('on');
-      window.ffmpegInstance = ffmpeg;
-      return ffmpeg;
+      startTips();
+      
+      // شبیه‌سازی نوار پیشرفت (چون FFmpeg دانلود داخلی دارد)
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += Math.random() * 5;
+        if(progress > 95) progress = 95;
+        progFill.style.width = progress + '%';
+        progText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال دانلود موتور ویدیو... (${Math.round(progress)}٪)`;
+      }, 500);
+
+      try {
+        await loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', 'FFmpeg');
+        const { createFFmpeg } = FFmpeg;
+        const ffmpeg = createFFmpeg({ log: false, corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' });
+        
+        await ffmpeg.load();
+        
+        clearInterval(progressInterval);
+        progFill.style.width = '100%';
+        progText.innerHTML = '<i class="fa-solid fa-check"></i> موتور ویدیو آماده است!';
+        stopTips();
+        
+        setTimeout(() => { prog.classList.remove('on'); progFill.style.width = '0%'; }, 1500);
+        
+        window.ffmpegInstance = ffmpeg;
+        return ffmpeg;
+      } catch(e) {
+        clearInterval(progressInterval);
+        stopTips();
+        progText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> خطا در دانلود موتور.';
+        throw e;
+      }
     };
 
+    // شروع لود در پس‌زمینه به محض باز شدن ابزار
+    setTimeout(() => { initFFmpeg().catch(() => {}); }, 500);
+
+    // --- تابع پردازش FFmpeg ---
     const runFFmpeg = async (inputFile, args, outputName, mimeType) => {
       const ffmpeg = await initFFmpeg();
-      document.getElementById('vProgress').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش ویدیو... (لطفاً صبر کنید)';
-      document.getElementById('vProgress').classList.add('on');
+      const prog = document.getElementById('vProgress');
+      const progText = document.getElementById('vProgText');
+      
+      prog.classList.add('on');
+      progText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش ویدیو... (لطفاً صبر کنید)';
       
       const inputName = 'input' + inputFile.name.substring(inputFile.name.lastIndexOf('.'));
       ffmpeg.FS('writeFile', inputName, await FFmpeg.fetchFile(inputFile));
@@ -3082,11 +3211,13 @@ TOOLS.push({
       
       const data = ffmpeg.FS('readFile', outputName);
       const blob = new Blob([data.buffer], { type: mimeType });
+      
       ffmpeg.FS('unlink', inputName); ffmpeg.FS('unlink', outputName);
-      document.getElementById('vProgress').classList.remove('on');
+      prog.classList.remove('on');
       return blob;
     };
 
+    // --- مدیریت رویدادها و تب‌ها ---
     document.querySelectorAll('#videoTabs .v-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('#videoTabs .v-tab').forEach(t => t.classList.remove('active'));
@@ -3095,160 +3226,191 @@ TOOLS.push({
       });
     });
 
-    // Aspect ratio lock
+    // --- تابع راه‌اندازی پیش‌نمایش و حذف فایل (برای همه تب‌ها) ---
+    window.vSelectedFiles = {};
+    window.vRemoveFile = (inputId) => {
+      document.getElementById(inputId).value = '';
+      document.getElementById(inputId + 'Preview').style.display = 'none';
+      document.getElementById(inputId + 'Input').parentElement.style.display = 'block'; // نمایش مجدد دکمه آپلود
+      window.vSelectedFiles[inputId] = null;
+    };
+
+    const setupPreview = (inputId, vidId, nameId) => {
+      const input = document.getElementById(inputId);
+      input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        if(file.size > 300 * 1024 * 1024) toast('هشدار: حجم فایل بالاست (بالای ۳۰۰ مگابایت).');
+        
+        window.vSelectedFiles[inputId] = file;
+        
+        const vid = document.getElementById(vidId);
+        if(vid.src) URL.revokeObjectURL(vid.src);
+        vid.src = URL.createObjectURL(file);
+        
+        document.getElementById(inputId + 'Preview').style.display = 'block';
+        document.getElementById(nameId).textContent = `${file.name} (${fmtBytes(file.size)})`;
+        // پنهان کردن دکمه آپلود
+        const dropLabel = input.closest('.v-drop');
+        if(dropLabel) dropLabel.style.display = 'none';
+      });
+    };
+
+    // راه‌اندازی پیش‌نمایش برای همه تب‌ها
+    setupPreview('vCompInput', 'vCompVid', 'vCompNameFile');
+    setupPreview('vConvInput', 'vConvVid', 'vConvNameFile');
+    setupPreview('vTrimInput', 'vTrimVid', 'vTrimNameFile');
+    setupPreview('vGifInput', 'vGifVid', 'vGifNameFile');
+    setupPreview('vExtInput', 'vExtVid', 'vExtNameFile');
+    setupPreview('vWmInput', 'vWmVid', 'vWmNameFile');
+
+    // --- منطق قفل نسبت تصویر ---
     let arLocked = true, arRatio = 16/9;
     const wInput = document.getElementById('vCompW'), hInput = document.getElementById('vCompH'), lockBtn = document.getElementById('vCompLock');
-    
     lockBtn.addEventListener('click', () => {
-      arLocked = !arLocked;
-      lockBtn.className = arLocked ? 'v-lock locked' : 'v-lock';
+      arLocked = !arLocked; lockBtn.className = arLocked ? 'v-lock locked' : 'v-lock';
       lockBtn.innerHTML = arLocked ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open"></i>';
     });
     wInput.addEventListener('input', () => { if(arLocked && wInput.value) hInput.value = Math.round(wInput.value / arRatio); });
     hInput.addEventListener('input', () => { if(arLocked && hInput.value) wInput.value = Math.round(hInput.value * arRatio); });
 
-    // ==========================================
-    // 1. COMPRESS
-    // ==========================================
     document.getElementById('vCompInput').addEventListener('change', (e) => {
       const f = e.target.files[0]; if(!f) return;
-      if(f.size > 300 * 1024 * 1024) toast('هشدار: حجم فایل بالاست و ممکن است مرورگر کرش کند.');
-      document.getElementById('vCompInfo').textContent = `حجم اصلی: ${fmtBytes(f.size)}`;
-      
       const vid = document.createElement('video'); vid.src = URL.createObjectURL(f);
-      vid.onloadedmetadata = () => {
-        arRatio = vid.videoWidth / vid.videoHeight;
-        wInput.value = vid.videoWidth; hInput.value = vid.videoHeight;
-        URL.revokeObjectURL(vid.src);
+      vid.onloadedmetadata = () => { 
+        arRatio = vid.videoWidth / vid.videoHeight; 
+        wInput.value = vid.videoWidth; hInput.value = vid.videoHeight; 
+        URL.revokeObjectURL(vid.src); 
+        document.getElementById('vCompInfo').textContent = `ابعاد اصلی: ${vid.videoWidth}×${vid.videoHeight}`;
       };
     });
 
+    // --- 1. فشرده‌ساز ---
     document.getElementById('vCompBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vCompInput').files[0];
+      const file = window.vSelectedFiles['vCompInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
       
       const targetSize = parseInt(document.getElementById('vCompTarget').value);
       let bitrateArg = '';
       if(targetSize > 0) {
-        // محاسبه بیت ریت هدف (تخمینی)
         const vid = document.createElement('video'); vid.src = URL.createObjectURL(file);
         await new Promise(r => vid.onloadedmetadata = r);
-        const duration = vid.duration;
-        const targetBits = targetSize * 8 * 1024 * 1024;
-        const calculatedBitrate = Math.floor(targetBits / duration);
+        const calculatedBitrate = Math.floor((targetSize * 8 * 1024 * 1024) / vid.duration);
         bitrateArg = `-b:v ${calculatedBitrate}`;
       }
-
-      const crf = document.getElementById('vCompCrf').value;
-      const fps = document.getElementById('vCompFps').value;
-      const w = wInput.value, h = hInput.value;
-      const outName = document.getElementById('vCompName').value.trim() || 'compressed';
       
-      let vf = [];
-      if(w && h) vf.push(`scale=${w}:${h}`);
-      if(fps) vf.push(`fps=${fps}`);
+      const crf = document.getElementById('vCompCrf').value, fps = document.getElementById('vCompFps').value;
+      const w = wInput.value, h = hInput.value, outName = document.getElementById('vCompNameOut').value.trim() || 'compressed';
+      let vf = []; if(w && h) vf.push(`scale=${w}:${h}`); if(fps) vf.push(`fps=${fps}`);
       let vfArg = vf.length ? ['-vf', vf.join(',')] : [];
-      
-      // اگر حجم هدف داده شده از -b:v استفاده میکنیم، وگرنه CRF
       let codecArgs = targetSize > 0 ? bitrateArg.split(' ') : ['-crf', crf];
 
       try {
         const blob = await runFFmpeg(file, ['-i', 'input', '-c:v', 'libx264', ...codecArgs, ...vfArg, '-c:a', 'aac', '-b:a', '128k', '-y'], 'output.mp4', 'video/mp4');
         download(blob, `${outName}.mp4`);
-        document.getElementById('vCompInfo').innerHTML += ` | حجم جدید: <span style="color:#7ddba0">${fmtBytes(blob.size)}</span>`;
+        document.getElementById('vCompInfo').innerHTML = `حجم اصلی: ${fmtBytes(file.size)} | حجم جدید: <span style="color:#7ddba0">${fmtBytes(blob.size)}</span>`;
         toast('فشرده‌سازی انجام شد ✦');
-      } catch(e) { console.error(e); toast('خطا در پردازش ویدیو'); }
+      } catch(e) { toast('خطا در پردازش'); }
     });
 
-    // ==========================================
-    // 2. CONVERT
-    // ==========================================
+    // --- 2. تغییر فرمت ---
     document.getElementById('vConvBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vConvInput').files[0];
+      const file = window.vSelectedFiles['vConvInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
       const format = document.getElementById('vConvFormat').value;
-      const outName = document.getElementById('vConvName').value.trim() || 'converted';
-      
+      const outName = document.getElementById('vConvNameOut').value.trim() || 'converted';
       try {
         const blob = await runFFmpeg(file, ['-i', 'input', '-y'], `output.${format}`, `video/${format}`);
-        download(blob, `${outName}.${format}`);
-        toast('تبدیل انجام شد ✦');
+        download(blob, `${outName}.${format}`); toast('تبدیل انجام شد ✦');
       } catch(e) { toast('خطا در تبدیل'); }
     });
 
-    // ==========================================
-    // 3. TRIM (using preview)
-    // ==========================================
-    let trimVid = document.getElementById('vTrimPreview');
-    document.getElementById('vTrimInput').addEventListener('change', (e) => {
-      const f = e.target.files[0]; if(!f) return;
-      trimVid.src = URL.createObjectURL(f);
-      document.getElementById('vTrimWorkspace').style.display = 'block';
-      trimVid.onloadedmetadata = () => { document.getElementById('vTrimEnd').value = trimVid.duration.toFixed(1); };
+    // --- 3. برش ---
+    const trimVid = document.getElementById('vTrimVid');
+    trimVid.addEventListener('loadedmetadata', () => {
+      document.getElementById('vTrimEnd').value = trimVid.duration.toFixed(1);
     });
 
     document.getElementById('vTrimPreviewBtn').addEventListener('click', () => {
       const start = parseFloat(document.getElementById('vTrimStart').value);
       const end = parseFloat(document.getElementById('vTrimEnd').value);
-      trimVid.currentTime = start;
-      trimVid.play();
-      const checkEnd = setInterval(() => {
-        if(trimVid.currentTime >= end) { trimVid.pause(); clearInterval(checkEnd); }
+      trimVid.currentTime = start; trimVid.play();
+      const checkEnd = setInterval(() => { 
+        if(trimVid.currentTime >= end || trimVid.paused) { 
+          trimVid.pause(); clearInterval(checkEnd); 
+        } 
       }, 100);
     });
 
     document.getElementById('vTrimBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vTrimInput').files[0];
+      const file = window.vSelectedFiles['vTrimInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
-      const start = document.getElementById('vTrimStart').value;
-      const end = document.getElementById('vTrimEnd').value;
-      
+      const start = document.getElementById('vTrimStart').value, end = document.getElementById('vTrimEnd').value;
       try {
         const blob = await runFFmpeg(file, ['-ss', start, '-to', end, '-i', 'input', '-c', 'copy', '-y'], 'trimmed.mp4', 'video/mp4');
-        download(blob, 'trimmed-video.mp4');
-        toast('برش انجام شد ✦');
+        download(blob, 'trimmed-video.mp4'); toast('برش انجام شد ✦');
       } catch(e) { toast('خطا در برش'); }
     });
 
-    // ==========================================
-    // 4. GIF
-    // ==========================================
+    // --- 4. گیف ---
     document.getElementById('vGifBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vGifInput').files[0];
+      const file = window.vSelectedFiles['vGifInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
-      const start = document.getElementById('vGifStart').value;
-      const duration = document.getElementById('vGifDuration').value;
-      const w = document.getElementById('vGifWidth').value;
-      const fps = document.getElementById('vGifFps').value;
-      
+      const start = document.getElementById('vGifStart').value, duration = document.getElementById('vGifDuration').value;
+      const w = document.getElementById('vGifWidth').value, fps = document.getElementById('vGifFps').value;
       const filter = `fps=${fps},scale=${w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`;
-      
       try {
         const blob = await runFFmpeg(file, ['-ss', start, '-t', duration, '-i', 'input', '-vf', filter, '-y'], 'output.gif', 'image/gif');
-        download(blob, 'animation.gif');
-        toast('گیف ساخته شد ✦');
+        download(blob, 'animation.gif'); toast('گیف ساخته شد ✦');
       } catch(e) { toast('خطا در ساخت گیف'); }
     });
 
-    // ==========================================
-    // 5. EXTRACT AUDIO
-    // ==========================================
+    // --- 5. استخراج صدا ---
     document.getElementById('vExtBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vExtInput').files[0];
+      const file = window.vSelectedFiles['vExtInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
       try {
         const blob = await runFFmpeg(file, ['-i', 'input', '-q:a', '0', '-map', 'a', '-y'], 'audio.mp3', 'audio/mp3');
-        download(blob, 'extracted-audio.mp3');
-        toast('صدا استخراج شد ✦');
-      } catch(e) { toast('خطا در استخراج صدا'); }
+        download(blob, 'extracted-audio.mp3'); toast('صدا استخراج شد ✦');
+      } catch(e) { toast('خطا در استخراج'); }
     });
 
-    // ==========================================
-    // 6. WATERMARK
-    // ==========================================
+    // --- 6. واترمارک ---
+    const wmOverlay = document.getElementById('vWmOverlay');
+    function updateWmPreview() {
+      const txt = document.getElementById('vWmText').value || ' ';
+      const size = document.getElementById('vWmSize').value + 'px';
+      const color = document.getElementById('vWmColor').value;
+      const opacity = document.getElementById('vWmOpacity').value / 100;
+      const pos = document.getElementById('vWmPos').value;
+      const anim = document.getElementById('vWmAnim').value;
+
+      wmOverlay.textContent = txt;
+      wmOverlay.style.fontSize = size;
+      wmOverlay.style.color = color;
+      wmOverlay.style.opacity = opacity;
+      
+      wmOverlay.style.top = ''; wmOverlay.style.bottom = ''; wmOverlay.style.left = ''; wmOverlay.style.right = ''; wmOverlay.style.transform = '';
+      if(pos === 'bottom-right') { wmOverlay.style.bottom = '20px'; wmOverlay.style.right = '20px'; }
+      if(pos === 'bottom-left') { wmOverlay.style.bottom = '20px'; wmOverlay.style.left = '20px'; }
+      if(pos === 'top-right') { wmOverlay.style.top = '20px'; wmOverlay.style.right = '20px'; }
+      if(pos === 'top-left') { wmOverlay.style.top = '20px'; wmOverlay.style.left = '20px'; }
+      if(pos === 'center') { wmOverlay.style.top = '50%'; wmOverlay.style.left = '50%'; wmOverlay.style.transform = 'translate(-50%, -50%)'; }
+      
+      wmOverlay.className = ''; 
+      if(anim === 'fade') wmOverlay.classList.add('wm-anim-fade');
+      if(anim === 'slide') wmOverlay.classList.add('wm-anim-slide');
+    }
+
+    ['vWmText', 'vWmSize', 'vWmColor', 'vWmOpacity', 'vWmPos', 'vWmAnim'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateWmPreview);
+    });
+    updateWmPreview();
+
     document.getElementById('vWmBtn').addEventListener('click', async () => {
-      const file = document.getElementById('vWmInput').files[0];
+      const file = window.vSelectedFiles['vWmInput'];
       if(!file) return toast('ویدیویی انتخاب نشده');
+      
       const text = document.getElementById('vWmText').value.replace(/'/g, "\\'");
       const size = document.getElementById('vWmSize').value;
       const color = document.getElementById('vWmColor').value.replace('#', '0x') + '@' + (document.getElementById('vWmOpacity').value / 100);
@@ -3262,21 +3424,20 @@ TOOLS.push({
       if(pos === 'center') { x = '(w-tw)/2'; y = '(h-th)/2'; }
       
       let alpha = '1';
-      if(anim === 'fade') alpha = 'if(lt(t,1),t,if(lt(t,3),1,if(lt(t,4),4-t,0)))'; // محو شدن در ۱ ثانیه اول و آخر
-      if(anim === 'slide') x = `if(lt(t,5),w-(w+tw)*t/5, -tw)`; // حرکت از راست به چپ در ۵ ثانیه
+      if(anim === 'fade') alpha = 'if(lt(t,1),t,if(lt(t,3),1,if(lt(t,4),4-t,0)))';
+      if(anim === 'slide') x = `if(lt(t,5),w-(w+tw)*t/5, -tw)`;
 
       const filter = `drawtext=text='${text}':fontsize=${size}:fontcolor=${color}:x=${x}:y=${y}:alpha='${alpha}'`;
       
       try {
-        // نکته: فونت‌های فارسی ممکن است در FFmpeg.wasm بدون فایل فونت درست کار نکنند. 
-        // بهترین حالت استفاده از متن انگلیسی یا بارگذاری فونت است. اینجا از فونت پیش‌فرض استفاده میکنیم.
         const blob = await runFFmpeg(file, ['-i', 'input', '-vf', filter, '-c:a', 'copy', '-y'], 'watermarked.mp4', 'video/mp4');
-        download(blob, 'watermarked-video.mp4');
-        toast('واترمارک اعمال شد ✦');
+        download(blob, 'watermarked-video.mp4'); toast('واترمارک اعمال شد ✦');
       } catch(e) { console.error(e); toast('خطا در اعمال واترمارک'); }
     });
   }
 });
+
+    
 
     
 
