@@ -1051,7 +1051,7 @@ function bindCardEvents(container){
         return;
       }
       if (e.target.closest('a')) return;
-      window.location.href = 'blog.html?id=' + encodeURIComponent(card.dataset.id);
+      window.location.href = 'blog?id=' + encodeURIComponent(card.dataset.id);
     });
   });
 
@@ -1078,7 +1078,7 @@ async function sharePost(id){
   const post = POSTS.find(p => p.id === id);
   if (!post) return;
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-  const url = base + 'blog.html?id=' + encodeURIComponent(id);
+  const url = base + 'blog?id=' + encodeURIComponent(id);
   const data = { title: post.title, text: post.title + ' — وبلاگ مهدی مجاهد', url };
   if (navigator.share){
     try { await navigator.share(data); return; }
