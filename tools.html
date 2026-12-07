@@ -3210,168 +3210,198 @@ TOOLS.push({
     });
 
     // --- Core Processing Function ---
+
+
     async function processVideo(file, options = {}) {
-      const prog = document.getElementById('vProgress');
-      const progText = document.getElementById('vProgText');
-      const progFill = document.getElementById('vProgFill');
-      prog.classList.add('on');
-      progFill.style.width = '0%';
-      progText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...';
+  const prog = document.getElementById('vProgress');
+  const progText = document.getElementById('vProgText');
+  const progFill = document.getElementById('vProgFill');
+  prog.classList.add('on');
+  progFill.style.width = '0%';
+  progText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش... (۰٪)';
 
-      const video = document.createElement('video');
-      video.src = URL.createObjectURL(file);
-      video.muted = false; // Keep audio for extraction if needed
-      await new Promise(r => video.onloadedmetadata = r);
-      
-      const duration = video.duration;
-      let w = options.width || video.videoWidth;
-      let h = options.height || video.videoHeight;
-      let fps = options.fps || 30;
-      
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
+  const video = document.createElement('video');
+  video.src = URL.createObjectURL(file);
+  video.muted = false; 
+  
+  await new Promise(r => {
+    video.onloadedmetadata = r;
+    setTimeout(r, 3000);
+  });
+  
+  const duration = video.duration;
+  let w = options.width || video.videoWidth;
+  let h = options.height || video.videoHeight;
+  let fps = options.fps || 30;
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
 
-      const format = options.format || 'mp4';
-      const isMp4 = format === 'mp4';
-      
-      let muxer;
-      if(isMp4) {
-        muxer = new Mp4Muxer.Muxer({
-          target: new Mp4Muxer.ArrayBufferTarget(),
-          video: { codec: 'avc', width: w, height: h },
-          audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 44100 },
-          fastStart: 'in-memory'
-        });
-      } else {
-        muxer = new WebMMuxer.Muxer({
-          target: new WebMMuxer.ArrayBufferTarget(),
-          video: { codec: 'V_VP9', width: w, height: h },
-          audio: { codec: 'A_OPUS', numberOfChannels: 2, sampleRate: 44100 }
-        });
-      }
+  const format = options.format || 'mp4';
+  const isMp4 = format === 'mp4';
+  
+  let muxer;
+  if(isMp4) {
+    muxer = new Mp4Muxer.Muxer({
+      target: new Mp4Muxer.ArrayBufferTarget(),
+      video: { codec: 'avc', width: w, height: h },
+      audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 44100 },
+      fastStart: 'in-memory'
+    });
+  } else {
+    muxer = new WebMMuxer.Muxer({
+      target: new WebMMuxer.ArrayBufferTarget(),
+      video: { codec: 'V_VP9', width: w, height: h },
+      audio: { codec: 'A_OPUS', numberOfChannels: 2, sampleRate: 44100 }
+    });
+  }
 
-      // Audio setup
-      let audioEncoder = null;
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const audioBuffer = await audioCtx.decodeAudioData(await file.arrayBuffer());
-        
-        audioEncoder = new AudioEncoder({
-          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-          error: e => console.error(e)
-        });
-        
-        audioEncoder.configure({
-          codec: isMp4 ? 'mp4a.40.2' : 'opus',
-          numberOfChannels: audioBuffer.numberOfChannels,
-          sampleRate: audioBuffer.sampleRate,
-          bitrate: options.audioBitrate || 128000
-        });
-        
-        // Encode entire audio buffer (simplified for this implementation)
-        const audioData = new AudioData({
-          format: 'f32-planar',
-          sampleRate: audioBuffer.sampleRate,
-          numberOfFrames: audioBuffer.length,
-          numberOfChannels: audioBuffer.numberOfChannels,
-          timestamp: 0,
-          data: audioBuffer.getChannelData(0) // Note: simplified, normally needs channel interleaving
-        });
-        audioEncoder.encode(audioData);
-        audioData.close();
-      } catch(e) { console.warn('Audio processing skipped', e); }
+  let audioEncoder = null;
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const arrayBuffer = await file.arrayBuffer();
+    const audioBuffer = await new Promise((resolve, reject) => {
+      audioCtx.decodeAudioData(arrayBuffer, resolve, reject);
+    });
+    
+    audioEncoder = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: e => console.warn('Audio encode error', e)
+    });
+    
+    audioEncoder.configure({
+      codec: isMp4 ? 'mp4a.40.2' : 'opus',
+      numberOfChannels: audioBuffer.numberOfChannels,
+      sampleRate: audioBuffer.sampleRate,
+      bitrate: options.audioBitrate || 128000
+    });
+    
+    const numChannels = audioBuffer.numberOfChannels;
+    const length = audioBuffer.length;
+    const interleavedData = new Float32Array(length * numChannels);
+    
+    for (let ch = 0; ch < numChannels; ch++) {
+      interleavedData.set(audioBuffer.getChannelData(ch), ch * length);
+    }
 
-      // Video setup
-      const videoEncoder = new VideoEncoder({
-        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-        error: e => console.error(e)
-      });
+    const audioData = new AudioData({
+      format: 'f32-planar',
+      sampleRate: audioBuffer.sampleRate,
+      numberOfFrames: length,
+      numberOfChannels: numChannels,
+      timestamp: 0,
+      data: interleavedData
+    });
+    
+    audioEncoder.encode(audioData);
+    audioData.close();
+  } catch(e) { 
+    console.warn('پردازش صدا انجام نشد:', e); 
+  }
 
-      const codec = isMp4 ? 'avc1.42001f' : 'vp09.00.10.08';
-      
-      // Calculate bitrate based on quality slider (10-100)
-      let calculatedBitrate = options.bitrate;
-      if(options.quality) {
-        // 10% = 200kbps, 100% = 8Mbps
-        calculatedBitrate = 200000 + (options.quality / 100) * 7800000;
-      }
-      // If target size is set, override bitrate
-      if(options.targetSize) {
-        calculatedBitrate = (options.targetSize * 8 * 1024 * 1024) / duration;
-      }
+  const videoEncoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: e => console.error('Video encode error', e)
+  });
 
-      videoEncoder.configure({
-        codec: codec,
-        width: w,
-        height: h,
-        bitrate: calculatedBitrate || 2500000,
-        framerate: fps,
-        latencyMode: "quality",
-        hardwareAcceleration: "prefer-hardware"
-      });
+  const codec = isMp4 ? 'avc1.42001f' : 'vp09.00.10.08';
+  
+  let calculatedBitrate = options.bitrate;
+  if(options.quality) {
+    calculatedBitrate = 200000 + (options.quality / 100) * 7800000;
+  }
+  if(options.targetSize) {
+    calculatedBitrate = (options.targetSize * 8 * 1024 * 1024) / duration;
+  }
 
-      const totalFrames = Math.floor(duration * fps);
-      let frameCount = 0;
-      const step = 1 / fps;
+  videoEncoder.configure({
+    codec: codec,
+    width: w,
+    height: h,
+    bitrate: calculatedBitrate || 2500000,
+    framerate: fps,
+    latencyMode: "quality",
+    hardwareAcceleration: "prefer-hardware"
+  });
 
-      for (let time = 0; time < duration; time += step) {
-        if(options.startTime && time < options.startTime) continue;
-        if(options.endTime && time > options.endTime) break;
-        
-        video.currentTime = time;
-        await new Promise(r => video.onseeked = r);
-        
-        ctx.drawImage(video, 0, 0, w, h);
-        
-        // Watermark logic
-        if(options.watermark) {
-          const wm = options.watermark;
-          if (time >= wm.start && time <= wm.end) {
-            let alpha = wm.opacity;
-            let x = wm.x * w;
-            let y = wm.y * h;
-            const localTime = time - wm.start;
+  const totalFrames = Math.floor(duration * fps);
+  let frameCount = 0;
+  const step = 1 / fps;
 
-            if(wm.anim === 'fade') {
-              if(localTime < 1) alpha *= localTime;
-              if(wm.end - time < 1) alpha *= (wm.end - time);
-            } else if(wm.anim === 'slide') {
-              const speed = 200;
-              x = w - (localTime * speed) + wm.x * w;
-              if(x < wm.x * w) x = wm.x * w;
-            } else if(wm.anim === 'scroll') {
-              const speed = 100;
-              x = w - ((localTime * speed) % (w + 300));
-            }
+  for (let time = 0; time < duration; time += step) {
+    if(options.startTime && time < options.startTime) continue;
+    if(options.endTime && time > options.endTime) break;
+    
+    video.currentTime = time;
+    
+    await new Promise(r => {
+      let timeout = setTimeout(r, 800);
+      video.onseeked = () => { clearTimeout(timeout); r(); };
+    });
+    
+    ctx.drawImage(video, 0, 0, w, h);
+    
+    if(options.watermark) {
+      const wm = options.watermark;
+      if (time >= wm.start && time <= wm.end) {
+        let alpha = wm.opacity;
+        let x = wm.x * w;
+        let y = wm.y * h;
+        const localTime = time - wm.start;
 
-            ctx.font = `${wm.size}px Vazirmatn, sans-serif`;
-            ctx.fillStyle = wm.color;
-            ctx.globalAlpha = alpha;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(wm.text, x, y);
-            ctx.globalAlpha = 1.0;
-          }
+        if(wm.anim === 'fade') {
+          if(localTime < 1) alpha *= localTime;
+          if(wm.end - time < 1) alpha *= (wm.end - time);
+        } else if(wm.anim === 'slide') {
+          const speed = 200;
+          x = w - (localTime * speed) + wm.x * w;
+          if(x < wm.x * w) x = wm.x * w;
+        } else if(wm.anim === 'scroll') {
+          const speed = 100;
+          x = w - ((localTime * speed) % (w + 300));
         }
 
-        const frame = new VideoFrame(canvas, { timestamp: time * 1e6, duration: step * 1e6 });
-        videoEncoder.encode(frame, { keyFrame: frameCount % 60 === 0 });
-        frame.close();
-        
-        frameCount++;
-        if(frameCount % 10 === 0) progFill.style.width = `${(frameCount / totalFrames * 100).toFixed(1)}%`;
+        ctx.font = `${wm.size}px Vazirmatn, sans-serif`;
+        ctx.fillStyle = wm.color;
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(wm.text, x, y);
+        ctx.globalAlpha = 1.0;
       }
-
-      await videoEncoder.flush();
-      if(audioEncoder) await audioEncoder.flush();
-      muxer.finalize();
-      
-      const blob = new Blob([muxer.target.buffer], { type: isMp4 ? 'video/mp4' : 'video/webm' });
-      
-      prog.classList.remove('on');
-      return blob;
     }
+
+    const frame = new VideoFrame(canvas, { timestamp: time * 1e6, duration: step * 1e6 });
+    videoEncoder.encode(frame, { keyFrame: frameCount % 60 === 0 });
+    frame.close();
+    
+    frameCount++;
+    
+    // *** بخش آپدیت نوار پیشرفت و عدد درصد ***
+    if(frameCount % 5 === 0) {
+      await new Promise(r => setTimeout(r, 10)); // استراحت به مرورگر
+      
+      let percent = Math.min(100, Math.round((frameCount / totalFrames) * 100));
+      progFill.style.width = percent + '%';
+      progText.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش... (${toFa(percent)}٪)`;
+    }
+  }
+
+  progText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال نهایی‌سازی فایل... (۱۰۰٪)';
+  progFill.style.width = '100%';
+  
+  await videoEncoder.flush();
+  if(audioEncoder) await audioEncoder.flush();
+  
+  muxer.finalize();
+  
+  const blob = new Blob([muxer.target.buffer], { type: isMp4 ? 'video/mp4' : 'video/webm' });
+  
+  prog.classList.remove('on');
+  return blob;
+}
+    
 
     // --- 1. COMPRESS ---
     document.getElementById('vCompBtn').addEventListener('click', async () => {
