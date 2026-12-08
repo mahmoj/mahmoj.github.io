@@ -6917,6 +6917,21 @@ TOOLS.push({
 
 
 
+/* FIX: Prevent global .tag styles from affecting Prism HTML tags */
+#cp-html .token.tag {
+    display: inline !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+}
+
 /* =========================================
    UNIFIED CODE EDITOR — HTML / CSS / JS
    ========================================= */
