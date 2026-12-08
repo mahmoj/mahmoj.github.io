@@ -6895,6 +6895,15 @@ TOOLS.push({
 // ابزارهای واسط (زیرمجموعه‌های کارگاه‌ها به عنوان کارت مستقل)
 // ═══════════════════════════════════════════════════════════
 const PROXY_TOOLS = [
+  // ─── زیرمجموعه‌های کارگاه تصویر ───
+{ id:'img-compress', master:'image-studio', tab:'img-compress', icon:'fa-solid fa-compress', title:'فشرده‌ساز تصویر', desc:'فشرده‌سازی گروهی، تغییر فرمت و ابعاد.', tag:'تصویر' },
+{ id:'img-editor', master:'image-studio', tab:'img-editor', icon:'fa-solid fa-sliders', title:'ویرایشگر پیشرفته تصویر', desc:'روشنایی، کنتراست، اشباع و فیلتر.', tag:'تصویر' },
+{ id:'img-resize', master:'image-studio', tab:'img-resize', icon:'fa-solid fa-expand', title:'تغییر اندازه و فرمت', desc:'ابعاد و فرمت تصویر را تغییر دهید.', tag:'تصویر' },
+{ id:'img-watermark', master:'image-studio', tab:'img-watermark', icon:'fa-solid fa-stamp', title:'واترمارک تصویر', desc:'متن با شفافیت و موقعیت دلخواه.', tag:'تصویر' },
+{ id:'img-bg', master:'image-studio', tab:'img-bg', icon:'fa-solid fa-wand-magic-sparkles', title:'حذف پس‌زمینه', desc:'حذف با کلید رنگ یا هوش مصنوعی.', tag:'تصویر' },
+{ id:'img-pick', master:'image-studio', tab:'img-pick', icon:'fa-solid fa-eye-dropper', title:'انتخاب رنگ از تصویر', desc:'رنگ دقیق یا پالت غالب.', tag:'تصویر' },
+{ id:'img-metadata', master:'image-studio', tab:'img-metadata', icon:'fa-solid fa-shield-halved', title:'بازرس و پاک‌ساز متادیتا', desc:'اطلاعات مخفی عکس (دوربین، GPS).', tag:'تصویر' },
+{ id:'img-fileinfo', master:'image-studio', tab:'img-fileinfo', icon:'fa-solid fa-circle-info', title:'اطلاعات کامل تصویر', desc:'ابعاد، رنگ، دوربین و ساختار فایل.', tag:'تصویر' },
   // ─── زیرمجموعه‌های کارگاه ویدیو ───
   { id:'v-compress', master:'video-studio', tab:'v-compress', icon:'fa-solid fa-compress', title:'فشرده‌ساز ویدیو', desc:'کاهش حجم ویدیو با حفظ کیفیت و تنظیمات حرفه‌ای.', tag:'ویدیو' },
   { id:'v-convert',  master:'video-studio', tab:'v-convert',  icon:'fa-solid fa-right-left', title:'تغییر فرمت ویدیو', desc:'تبدیل MP4, WebM, MKV به یکدیگر.', tag:'ویدیو' },
