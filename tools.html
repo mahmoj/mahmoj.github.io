@@ -6887,24 +6887,30 @@ TOOLS.push({
 
 
 
-TOOLS.push({
+
+          TOOLS.push({
   id:'code-playground', cat:'dev', icon:'fa-solid fa-code',
   title:'استودیوی کدنویسی', tag:'توسعه‌دهنده',
-  desc:'محیط کدنویسی زنده HTML, CSS, JS با پیش‌نمایش، کنسول، ذخیره خودکار و خروجی ZIP.',
-  html:`<style>
+  desc:'محیط کدنویسی زنده با رنگ‌آمیزی کد، شماره خطوط و پیش‌نمایش.',
+  html:`<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <style>
       .cp-tabs{display:flex;gap:.4rem;margin-bottom:.5rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px;overflow-x:auto;scrollbar-width:none}
       .cp-tabs::-webkit-scrollbar{display:none}
       .cp-tab{flex:1;padding:.6rem .8rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
       .cp-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold)}
       
-      .cp-editor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);margin-bottom:1rem;height:320px;background:#1e1e1e}
+      .cp-editor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);margin-bottom:1rem;height:350px;background:#1e1e1e;direction:ltr}
       .cp-pane{display:none;height:100%}
       .cp-pane.active{display:block}
       
-      /* استایل ادیتور اختصاصی با شماره خط */
-      .cp-code-container { display: flex; height: 100%; background: #1e1e1e; }
-      .cp-line-numbers { width: 40px; background: #181818; color: #858585; text-align: right; padding: 10px 5px; font-family: monospace; font-size: 13px; line-height: 1.6; overflow: hidden; user-select: none; border-right: 1px solid #333; }
-      .cp-textarea { flex: 1; background: transparent; color: #d4d4d4; border: none; padding: 10px; font-family: monospace; font-size: 13px; line-height: 1.6; direction: ltr; resize: none; outline: none; white-space: pre; overflow: auto; tab-size: 2; }
+      /* ساختار ادیتور حرفه‌ای */
+      .editor-container { display: flex; height: 100%; background: #1e1e1e; position: relative; direction: ltr; text-align: left; }
+      .line-numbers { width: 40px; background: #181818; color: #858585; text-align: right; padding: 10px 8px 10px 0; font-family: "Space Grotesk", monospace; font-size: 13px; line-height: 1.6; overflow: hidden; user-select: none; border-right: 1px solid #333; }
+      .code-area { position: relative; flex: 1; overflow: hidden; }
+      
+      .code-area pre { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; pointer-events: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; white-space: pre; tab-size: 2; background: transparent !important; }
+      .code-area textarea { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fff; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 2; }
+      .code-area textarea::selection { background: rgba(217,194,0,0.3); color: transparent; }
       
       #cpIframe{width:100%;height:100%;background:#fff;border:none}
       #cpConsole{width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;font-family:monospace;font-size:12px;padding:.8rem;overflow-y:auto;direction:ltr;text-align:left}
@@ -6928,25 +6934,39 @@ TOOLS.push({
     </div>
 
     <div class="cp-editor-wrap">
+      <!-- HTML -->
       <div class="cp-pane active" id="cp-html">
-        <div class="cp-code-container">
-          <div class="cp-line-numbers" id="cpHtmlLines">1</div>
-          <textarea class="cp-textarea" id="cpHtmlCode" spellcheck="false"></textarea>
+        <div class="editor-container">
+          <div class="line-numbers" id="cpHtmlLines">1</div>
+          <div class="code-area">
+            <pre aria-hidden="true"><code class="language-html" id="cpHtmlPre"></code></pre>
+            <textarea id="cpHtmlCode" spellcheck="false"></textarea>
+          </div>
         </div>
       </div>
+      <!-- CSS -->
       <div class="cp-pane" id="cp-css">
-        <div class="cp-code-container">
-          <div class="cp-line-numbers" id="cpCssLines">1</div>
-          <textarea class="cp-textarea" id="cpCssCode" spellcheck="false"></textarea>
+        <div class="editor-container">
+          <div class="line-numbers" id="cpCssLines">1</div>
+          <div class="code-area">
+            <pre aria-hidden="true"><code class="language-css" id="cpCssPre"></code></pre>
+            <textarea id="cpCssCode" spellcheck="false"></textarea>
+          </div>
         </div>
       </div>
+      <!-- JS -->
       <div class="cp-pane" id="cp-js">
-        <div class="cp-code-container">
-          <div class="cp-line-numbers" id="cpJsLines">1</div>
-          <textarea class="cp-textarea" id="cpJsCode" spellcheck="false"></textarea>
+        <div class="editor-container">
+          <div class="line-numbers" id="cpJsLines">1</div>
+          <div class="code-area">
+            <pre aria-hidden="true"><code class="language-javascript" id="cpJsPre"></code></pre>
+            <textarea id="cpJsCode" spellcheck="false"></textarea>
+          </div>
         </div>
       </div>
+      <!-- Preview -->
       <div class="cp-pane" id="cp-preview"><iframe id="cpIframe" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe></div>
+      <!-- Console -->
       <div class="cp-pane" id="cp-console"><div id="cpConsole"></div></div>
     </div>
 
@@ -6965,43 +6985,87 @@ TOOLS.push({
       <button class="btn ghost sm" id="cpDlJs"><span><i class="fa-brands fa-js"></i> JS</span></button>
     </div>`,
   init(){
+    const loadScript = (url) => new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${url}"]`)) return resolve();
+      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+    });
+
     const defaultHTML = `<div class="card">\n  <h1>سلام دنیا! 👋</h1>\n  <p>استودیوی کدنویسی حرفه‌ای</p>\n  <button onclick="test()">کلیک کنید</button>\n</div>`;
     const defaultCSS = `body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(45deg,#0f0c29,#302b63); font-family:'Vazirmatn',sans-serif; }\n.card { background:rgba(255,255,255,.05); padding:2rem 3rem; border-radius:20px; text-align:center; color:#fff; }\nh1 { color:#D9C200; }\nbutton { background:#D9C200; color:#000; border:none; padding:10px 24px; border-radius:99px; font-weight:bold; cursor:pointer; }`;
     const defaultJS = `function test() {\n  console.log("دکمه کلیک شد!");\n  alert("کد شما اجرا شد.");\n}`;
 
+    // المان‌ها
     const elHtml = document.getElementById('cpHtmlCode');
     const elCss = document.getElementById('cpCssCode');
     const elJs = document.getElementById('cpJsCode');
     const iframe = document.getElementById('cpIframe');
     const consoleEl = document.getElementById('cpConsole');
 
+    // لود اولیه مقادیر
     elHtml.value = localStorage.getItem('cp_html') || defaultHTML;
     elCss.value = localStorage.getItem('cp_css') || defaultCSS;
     elJs.value = localStorage.getItem('cp_js') || defaultJS;
 
-    // منطق شماره خطوط
-    function updateLines(textarea, lineDiv) {
+    // تابع آپدیت شماره خطوط و رنگ‌آمیزی
+    function syncEditor(textarea, preElement, lineDiv, langClass) {
+      // ۱. آپدیت شماره خطوط
       const lines = textarea.value.split('\n').length;
-      let html = '';
-      for(let i = 1; i <= lines; i++) html += i + '<br>';
-      lineDiv.innerHTML = html;
+      let lineHtml = '';
+      for(let i = 1; i <= lines; i++) lineHtml += i + '<br>';
+      lineDiv.innerHTML = lineHtml;
+
+      // ۲. آپدیت رنگ‌آمیزی
+      preElement.textContent = textarea.value + '\n'; // خط جدید برای جلوگیری از چسبیدن
+      if (window.Prism) {
+        Prism.highlightElement(preElement);
+      }
     }
 
-    // آپدیت شماره خطوط و ذخیره
-    const bindEditor = (textarea, lineDiv, key) => {
-      textarea.addEventListener('input', () => {
-        updateLines(textarea, lineDiv);
-        localStorage.setItem(key, textarea.value);
-      });
-      textarea.addEventListener('scroll', () => {
-        lineDiv.scrollTop = textarea.scrollTop;
-      });
-      updateLines(textarea, lineDiv);
-    };
+    // راه‌اندازی کتابخانه Prism.js
+    async function initEditors() {
+      try {
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js');
+      } catch(e) { console.warn('Prism load failed', e); }
 
-    bindEditor(elHtml, document.getElementById('cpHtmlLines'), 'cp_html');
-    bindEditor(elCss, document.getElementById('cpCssLines'), 'cp_css');
-    bindEditor(elJs, document.getElementById('cpJsLines'), 'cp_js');
+      // بایند کردن رویدادها برای هر ادیتور
+      const bind = (ta, pre, lines, lang, key) => {
+        // همگام‌سازی اسکرول
+        ta.addEventListener('scroll', () => {
+          pre.parentElement.scrollTop = ta.scrollTop;
+          pre.parentElement.scrollLeft = ta.scrollLeft;
+          lines.scrollTop = ta.scrollTop;
+        });
+        
+        // همگام‌سازی ورودی و ذخیره
+        ta.addEventListener('input', () => {
+          syncEditor(ta, pre, lines, lang);
+          localStorage.setItem(key, ta.value);
+        });
+
+        // پشتیبانی از دکمه Tab برای تورفتگی
+        ta.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            ta.value = ta.value.substring(0, start) + "  " + ta.value.substring(end);
+            ta.selectionStart = ta.selectionEnd = start + 2;
+            syncEditor(ta, pre, lines, lang);
+          }
+        });
+
+        syncEditor(ta, pre, lines, lang);
+      };
+
+      bind(elHtml, document.getElementById('cpHtmlPre'), document.getElementById('cpHtmlLines'), 'html', 'cp_html');
+      bind(elCss, document.getElementById('cpCssPre'), document.getElementById('cpCssLines'), 'css', 'cp_css');
+      bind(elJs, document.getElementById('cpJsPre'), document.getElementById('cpJsLines'), 'javascript', 'cp_js');
+
+      runCode(); // اجرای اولیه
+    }
 
     // مدیریت تب‌ها
     document.querySelectorAll('#cpTabs .cp-tab').forEach(tab => {
@@ -7056,16 +7120,22 @@ TOOLS.push({
     document.getElementById('cpRunBtn').addEventListener('click', () => {
       document.querySelector('[data-pane="preview"]').click();
       runCode();
-      toast('کد اجرا و ذخیره شد ✦');
+      toast('کد اجرا شد ✦');
     });
 
     document.getElementById('cpClearBtn').addEventListener('click', () => {
-      if(confirm('تمام کدها به حالت اولیه بازمی‌گردند. مطمئنید؟')) {
+      if(confirm('آیا مطمئنید؟ تمام کدها به حالت اولیه بازمی‌گردند.')) {
         localStorage.removeItem('cp_html'); localStorage.removeItem('cp_css'); localStorage.removeItem('cp_js');
         elHtml.value = defaultHTML; elCss.value = defaultCSS; elJs.value = defaultJS;
-        bindEditor(elHtml, document.getElementById('cpHtmlLines'), 'cp_html');
-        bindEditor(elCss, document.getElementById('cpCssLines'), 'cp_css');
-        bindEditor(elJs, document.getElementById('cpJsLines'), 'cp_js');
+        // رفرش ادیتورها
+        document.getElementById('cpHtmlPre').textContent = defaultHTML;
+        document.getElementById('cpCssPre').textContent = defaultCSS;
+        document.getElementById('cpJsPre').textContent = defaultJS;
+        if(window.Prism) {
+           Prism.highlightElement(document.getElementById('cpHtmlPre'));
+           Prism.highlightElement(document.getElementById('cpCssPre'));
+           Prism.highlightElement(document.getElementById('cpJsPre'));
+        }
         runCode(); toast('حافظه پاک شد');
       }
     });
@@ -7081,7 +7151,7 @@ TOOLS.push({
       let pName = document.getElementById('cpProjectName').value.trim() || 'project';
       if(!window.JSZip) {
         await new Promise((resolve) => {
-          const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; s.onload = resolve; document.head.appendChild(s);
+          const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = resolve; document.head.appendChild(s);
         });
       }
       const zip = new JSZip();
@@ -7093,9 +7163,13 @@ TOOLS.push({
       toast('فایل ZIP دانلود شد ✦');
     });
 
-    runCode(); // اجرای اولیه
+    initEditors();
   }
 });
+
+    
+
+    
     
     
 
