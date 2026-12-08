@@ -794,12 +794,12 @@ TOOLS.push({
     <div class="tts-controls">
       <div class="f"><label>گوینده</label>
         <select id="ttsVoice">
-          <option value="fa">فارسی (گوینده گوگل)</option>
-          <option value="en">English (Google Voice)</option>
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
         </select>
       </div>
     </div>
-    <div class="tts-status" id="ttsStatus"><i class="fa-solid fa-spinner fa-spin"></i> در حال دریافت صدا...</div>
+    <div class="tts-status" id="ttsStatus"><i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...</div>
     <div class="tts-actions">
       <button class="btn primary" id="ttsPlayBtn"><span><i class="fa-solid fa-play"></i> پخش صدا</span></button>
       <button class="btn ghost" id="ttsStopBtn" disabled><span><i class="fa-solid fa-stop"></i> توقف</span></button>
@@ -817,47 +817,97 @@ TOOLS.push({
     const statusEl = document.getElementById('ttsStatus');
     const fileNameInput = document.getElementById('ttsFileName');
     
-    let audioObj = null;
+    let currentSource = null;
+    let audioCtx = null;
 
-    // پخش صدا با استفاده از تگ Audio (دور زدن محدودیت CORS)
-    playBtn.addEventListener('click', () => {
+    // توقف صدا
+    function stopAudio() {
+      if (currentSource) {
+        try { currentSource.stop(); } catch(e) {}
+        currentSource = null;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      playBtn.disabled = false;
+      stopBtn.disabled = true;
+      statusEl.classList.remove('on');
+    }
+
+    stopBtn.addEventListener('click', stopAudio);
+
+    // پخش صدا
+    playBtn.addEventListener('click', async () => {
       const text = textEl.value.trim();
       if (!text) return toast('لطفاً متنی وارد کنید');
-      
-      if(audioObj) { audioObj.pause(); audioObj = null; }
-      
-      const lang = voiceSelect.value;
-      // محدودیت گوگل برای هر درخواست ۲۰۰ کاراکتر است
-      const chunk = text.substring(0, 200); 
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=${lang}&client=tw-ob`;
-      
-      statusEl.classList.add('on');
-      audioObj = new Audio(url);
-      
-      audioObj.oncanplaythrough = () => { statusEl.classList.remove('on'); };
-      audioObj.onerror = () => { 
-        statusEl.classList.remove('on'); 
-        toast('خطا در دریافت صدا از گوگل. (ممکن است سرویس مسدود باشد)'); 
-      };
-      
-      audioObj.onended = () => { playBtn.disabled = false; stopBtn.disabled = true; };
-      
+
+      stopAudio();
       playBtn.disabled = true;
       stopBtn.disabled = false;
-      
-      audioObj.play().catch(e => {
-        statusEl.classList.remove('on');
-        toast('پخش خودکار توسط مرورگر مسدود شد. یک بار دیگر کلیک کنید.');
-      });
-    });
+      statusEl.classList.add('on');
+      statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال آماده‌سازی صدا...';
 
-    stopBtn.addEventListener('click', () => {
-      if(audioObj) { audioObj.pause(); audioObj = null; }
-      playBtn.disabled = false; stopBtn.disabled = true;
+      const lang = voiceSelect.value;
+
+      // ابتدا بررسی می‌کنیم آیا مرورگر کاربر صدای فارسی دارد یا نه
+      let hasLocalVoice = false;
+      if (window.speechSynthesis) {
+        const voices = window.speechSynthesis.getVoices();
+        hasLocalVoice = voices.some(v => v.lang.startsWith(lang));
+      }
+
+      if (hasLocalVoice) {
+        // روش اول: استفاده از موتور داخلی مرورگر (سریع‌ترین و بدون نیاز به اینترنت)
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang === 'fa' ? 'fa-IR' : 'en-US';
+        
+        // پیدا کردن یک صدای مناسب
+        const voices = window.speechSynthesis.getVoices();
+        const voice = voices.find(v => v.lang.startsWith(lang));
+        if (voice) utterance.voice = voice;
+
+        utterance.onstart = () => { statusEl.classList.remove('on'); };
+        utterance.onend = () => { playBtn.disabled = false; stopBtn.disabled = true; };
+        utterance.onerror = () => { playBtn.disabled = false; stopBtn.disabled = true; statusEl.classList.remove('on'); };
+        
+        window.speechSynthesis.speak(utterance);
+      } else {
+        // روش دوم: استفاده از گوگل (اگر مرورگر صدای فارسی نداشت)
+        try {
+          // فقط ۲۰۰ کاراکتر اول را می‌خوانیم (محدودیت گوگل)
+          const chunk = text.substring(0, 200);
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=${lang}&client=tw-ob`;
+          
+          // دانلود فایل صوتی با دور زدن CORS
+          const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+          const response = await fetch(proxyUrl);
+          if (!response.ok) throw new Error('Network response was not ok');
+          
+          const arrayBuffer = await response.arrayBuffer();
+          
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          
+          const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+          const source = audioCtx.createBufferSource();
+          source.buffer = audioBuffer;
+          source.connect(audioCtx.destination);
+          
+          source.onended = () => { playBtn.disabled = false; stopBtn.disabled = true; };
+          
+          currentSource = source;
+          source.start();
+          statusEl.classList.remove('on');
+        } catch (err) {
+          console.error(err);
+          statusEl.classList.remove('on');
+          playBtn.disabled = false;
+          stopBtn.disabled = true;
+          toast('خطا در دریافت صدا از گوگل.');
+        }
+      }
     });
 
     // دانلود صدا
-    downloadBtn.addEventListener('click', () => {
+    downloadBtn.addEventListener('click', async () => {
       const text = textEl.value.trim();
       if (!text) return toast('متنی وارد نشده');
       if (text.length > 200) return toast('برای دانلود، متن باید کمتر از ۲۰۰ کاراکتر باشد.');
@@ -868,32 +918,28 @@ TOOLS.push({
       downloadBtn.disabled = true;
       downloadBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> دریافت...';
       
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
-      
-      // چون فایل MP3 است، دانلود مستقیم از طریق لینک انجام می‌شود
-      fetch(url)
-        .then(res => res.blob())
-        .then(blob => {
-          download(blob, `${fileName}.mp3`);
-          toast('فایل MP3 دانلود شد ✦');
-        })
-        .catch(err => {
-          console.error(err);
-          // اگر fetch به دلیل CORS مسدود شد، از روش لینک دانلود مستقیم استفاده می‌کنیم
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${fileName}.mp3`;
-          a.target = "_blank";
-          a.click();
-          toast('دانلود شروع شد (ممکن است در تب جدید باز شود).');
-        })
-        .finally(() => {
-          downloadBtn.disabled = false;
-          downloadBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-download"></i> دانلود';
-        });
+      try {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+        
+        const response = await fetch(proxyUrl);
+        const blob = await response.blob();
+        
+        download(blob, `${fileName}.mp3`);
+        toast('فایل MP3 دانلود شد ✦');
+      } catch (err) {
+        toast('خطا در دانلود. اتصال اینترنت را بررسی کنید.');
+      } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-download"></i> دانلود';
+      }
     });
   }
 });
+
+
+
+    
 
     
     
