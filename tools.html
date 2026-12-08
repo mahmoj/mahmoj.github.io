@@ -645,6 +645,33 @@ footer a{color:var(--gold);font-weight:700}
 
 
   
+
+
+
+
+
+
+/* ══════ نشان مرجع اصلی ══════ */
+.card.workshop-card {
+  border-color: rgba(217,194,0,.4) !important;
+  background: linear-gradient(140deg, rgba(217,194,0,.08), rgba(255,255,255,.03)) !important;
+}
+.card.workshop-card::after {
+  content: "🔥 کارگاه مرجع";
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  font-size: .55rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: rgba(217,194,0,.15);
+  padding: .15rem .5rem;
+  border-radius: 99px;
+  border: 1px solid rgba(217,194,0,.3);
+  z-index: 10;
+}
+
+
   
 </style>
 </head>
@@ -6940,6 +6967,27 @@ PROXY_TOOLS.forEach(p => {
     _master: p.master,
     _tab: p.tab
   });
+
+
+  
+  // ═══ اضافه کردن نشان «مرجع اصلی» به کارگاه‌ها ═══
+function styleWorkshopCards() {
+  const workshops = ['image-studio', 'video-studio', 'audio-studio', 'pdf-studio'];
+  document.querySelectorAll('#toolsGrid .card').forEach(card => {
+    const toolId = card.dataset.id;
+    if (toolId && workshops.includes(toolId)) {
+      card.classList.add('workshop-card');
+    }
+  });
+}
+setTimeout(styleWorkshopCards, 100);
+const gridObserver = new MutationObserver(() => setTimeout(styleWorkshopCards, 50));
+setTimeout(() => {
+  const grid = document.getElementById('toolsGrid');
+  if (grid) gridObserver.observe(grid, { childList: true, subtree: true });
+}, 500);
+
+                      
 });
 
 
