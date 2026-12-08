@@ -6832,25 +6832,29 @@ TOOLS.push({
 
 
           
-    TOOLS.push({
+    
+    
+
+TOOLS.push({
   id:'code-playground', cat:'dev', icon:'fa-solid fa-code',
   title:'استودیوی کدنویسی', tag:'توسعه‌دهنده',
-  desc:'محیط کدنویسی زنده HTML, CSS, JS با کنسول دیباگ، ذخیره خودکار و خروجی ZIP.',
-  html:`<style>
+  desc:'محیط کدنویسی زنده HTML, CSS, JS با پیش‌نمایش و خروجی ZIP.',
+  html:`<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <style>
       .cp-tabs{display:flex;gap:.4rem;margin-bottom:.5rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px;overflow-x:auto;scrollbar-width:none}
       .cp-tabs::-webkit-scrollbar{display:none}
       .cp-tab{flex:1;padding:.6rem .8rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
-      .cp-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
-      .cp-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
+      .cp-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold)}
       
-      .cp-editor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);margin-bottom:1rem;height:320px;background:#1e1e1e}
-      .CodeMirror{height:100%;font-family:"Space Grotesk",ui-monospace,monospace!important;font-size:13px;direction:ltr}
+      .cp-editor-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);margin-bottom:1rem;height:320px;background:#2d2d2d}
       .cp-pane{display:none;height:100%}
       .cp-pane.active{display:block}
-      .cp-pane textarea{width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;border:none;padding:1rem;font-family:monospace;font-size:13px;direction:ltr;resize:none;outline:none}
+      
+      /* استایل ادیتور ساده */
+      .cp-editor{width:100%;height:100%;background:#2d2d2d;color:#ccc;border:none;padding:1rem;font-family:"Space Grotesk",monospace;font-size:13px;direction:ltr;resize:none;outline:none;line-height:1.6}
       
       #cpIframe{width:100%;height:100%;background:#fff;border:none}
-      #cpConsole{width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;font-family:monospace;font-size:12px;padding:.8rem;overflow-y:auto;direction:ltr;text-align:left}
+      #cpConsole{width:100%;height:100%;background:#1e1e1e;color:#ccc;font-family:monospace;font-size:12px;padding:.8rem;overflow-y:auto;direction:ltr;text-align:left}
       .cp-console-line{padding:.2rem 0;border-bottom:1px solid #333}
       .cp-console-error{color:#ff6b6b}
       .cp-console-warn{color:#ffd93d}
@@ -6860,33 +6864,26 @@ TOOLS.push({
       .cp-downloads{display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:1rem}
       .cp-zip-row{display:flex;gap:.5rem;width:100%;margin-bottom:.5rem}
       .cp-zip-row input{flex:1;padding:.6rem;border-radius:10px;border:1px solid var(--stroke);background:var(--panel);color:var(--text);direction:ltr;font-size:.8rem}
-      .cp-zip-row input:focus{outline:none;border-color:var(--gold)}
     </style>
     
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem">
-      <div class="cp-tabs" style="margin-bottom:0; flex:1" id="cpTabs">
-        <button class="cp-tab active" data-pane="html"><i class="fa-brands fa-html5"></i> HTML</button>
-        <button class="cp-tab" data-pane="css"><i class="fa-brands fa-css3-alt"></i> CSS</button>
-        <button class="cp-tab" data-pane="js"><i class="fa-brands fa-js"></i> JS</button>
-        <button class="cp-tab" data-pane="preview"><i class="fa-solid fa-eye"></i> پیش‌نمایش</button>
-        <button class="cp-tab" data-pane="console-view"><i class="fa-solid fa-terminal"></i> کنسول</button>
-      </div>
-      <label style="display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--muted);cursor:pointer">
-        <input type="checkbox" id="cpLiveRun" style="accent-color:var(--gold);width:16px;height:16px"> اجرای خودکار
-      </label>
+    <div class="cp-tabs" id="cpTabs">
+      <button class="cp-tab active" data-pane="html"><i class="fa-brands fa-html5"></i> HTML</button>
+      <button class="cp-tab" data-pane="css"><i class="fa-brands fa-css3-alt"></i> CSS</button>
+      <button class="cp-tab" data-pane="js"><i class="fa-brands fa-js"></i> JS</button>
+      <button class="cp-tab" data-pane="preview"><i class="fa-solid fa-eye"></i> پیش‌نمایش</button>
+      <button class="cp-tab" data-pane="console"><i class="fa-solid fa-terminal"></i> کنسول</button>
     </div>
 
     <div class="cp-editor-wrap">
-      <div class="cp-pane active" id="cp-html"><textarea id="cpHtmlCode"></textarea></div>
-      <div class="cp-pane" id="cp-css"><textarea id="cpCssCode"></textarea></div>
-      <div class="cp-pane" id="cp-js"><textarea id="cpJsCode"></textarea></div>
+      <div class="cp-pane active" id="cp-html"><textarea class="cp-editor" id="cpHtmlCode" spellcheck="false"></textarea></div>
+      <div class="cp-pane" id="cp-css"><textarea class="cp-editor" id="cpCssCode" spellcheck="false"></textarea></div>
+      <div class="cp-pane" id="cp-js"><textarea class="cp-editor" id="cpJsCode" spellcheck="false"></textarea></div>
       <div class="cp-pane" id="cp-preview"><iframe id="cpIframe" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe></div>
-      <div class="cp-pane" id="cp-console-view"><div id="cpConsole"></div></div>
+      <div class="cp-pane" id="cp-console"><div id="cpConsole"></div></div>
     </div>
 
     <div class="cp-actions">
       <button class="btn primary" id="cpRunBtn"><span><i class="fa-solid fa-play"></i> اجرای کد</span></button>
-      <button class="btn ghost" id="cpClearBtn"><span><i class="fa-solid fa-trash"></i> بازنشانی</span></button>
     </div>
 
     <div class="cp-downloads">
@@ -6894,168 +6891,102 @@ TOOLS.push({
         <input type="text" id="cpProjectName" value="my-project" placeholder="نام پروژه...">
         <button class="btn primary" id="cpDlAll"><span><i class="fa-solid fa-file-zipper"></i> دانلود (ZIP)</span></button>
       </div>
-      <button class="btn ghost sm" id="cpDlHtml"><span><i class="fa-brands fa-html5"></i> HTML</span></button>
-      <button class="btn ghost sm" id="cpDlCss"><span><i class="fa-brands fa-css3-alt"></i> CSS</span></button>
-      <button class="btn ghost sm" id="cpDlJs"><span><i class="fa-brands fa-js"></i> JS</span></button>
     </div>`,
   init(){
-    const loadScript = (url, globalVar) => new Promise((resolve, reject) => {
-      if (window[globalVar]) return resolve();
-      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
-    });
-    const loadCSS = (url) => new Promise((resolve) => {
-      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = url; l.onload = resolve; l.onerror = resolve; document.head.appendChild(l);
-    });
+    const defaultHTML = `<div class="card">\n  <h1>سلام دنیا!</h1>\n  <p>استودیوی کدنویسی</p>\n  <button onclick="test()">کلیک کنید</button>\n</div>`;
+    const defaultCSS = `body { background: #111; color: #fff; font-family: sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; }\n.card { padding: 2rem; border: 1px solid #D9C200; border-radius: 12px; text-align: center; }\nbutton { background: #D9C200; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }`;
+    const defaultJS = `function test() {\n  console.log("دکمه کلیک شد!");\n  alert("کد شما اجرا شد.");\n}`;
 
-    const defaultHTML = `<div class="glass-card">\n  <h1>سلام دنیا! 👋</h1>\n  <p>کدها را تغییر دهید و پیش‌نمایش را ببینید.</p>\n  <button class="btn-glow" onclick="showAlert()">کلیک کنید</button>\n</div>`;
-    const defaultCSS = `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(45deg, #0f0c29, #302b63, #24243e); font-family: 'Vazirmatn', sans-serif; }\n.glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 2rem 3rem; border-radius: 20px; text-align: center; color: #fff; box-shadow: 0 25px 45px rgba(0,0,0,0.2); }\nh1 { margin-top: 0; color: #D9C200; text-shadow: 0 0 10px rgba(217,194,0,0.5); }\n.btn-glow { background: #D9C200; color: #000; border: none; padding: 10px 24px; border-radius: 99px; font-weight: bold; cursor: pointer; transition: 0.3s; }\n.btn-glow:hover { box-shadow: 0 0 25px rgba(217,194,0,0.8); transform: scale(1.05); }`;
-    const defaultJS = `function showAlert() {\n  console.log("دکمه کلیک شد!");\n  alert("عالی! کد شما اجرا شد.");\n}`;
-
-    const htmlArea = document.getElementById('cpHtmlCode');
-    const cssArea = document.getElementById('cpCssCode');
-    const jsArea = document.getElementById('cpJsCode');
+    const elHtml = document.getElementById('cpHtmlCode');
+    const elCss = document.getElementById('cpCssCode');
+    const elJs = document.getElementById('cpJsCode');
     const iframe = document.getElementById('cpIframe');
     const consoleEl = document.getElementById('cpConsole');
-    const liveRunCheckbox = document.getElementById('cpLiveRun');
 
-    let editorHTML = null, editorCSS = null, editorJS = null;
-    let autoRunTimer = null;
+    // بازیابی از حافظه
+    elHtml.value = localStorage.getItem('cp_html') || defaultHTML;
+    elCss.value = localStorage.getItem('cp_css') || defaultCSS;
+    elJs.value = localStorage.getItem('cp_js') || defaultJS;
 
-    // بارگذاری اولیه کدها
-    const savedHtml = localStorage.getItem('cp_html');
-    htmlArea.value = savedHtml !== null ? savedHtml : defaultHTML;
-    cssArea.value = savedHtml !== null ? (localStorage.getItem('cp_css') || '') : defaultCSS;
-    jsArea.value = savedHtml !== null ? (localStorage.getItem('cp_js') || '') : defaultJS;
+    // ذخیره خودکار
+    [elHtml, elCss, elJs].forEach(el => el.addEventListener('input', () => {
+      localStorage.setItem('cp_html', elHtml.value);
+      localStorage.setItem('cp_css', elCss.value);
+      localStorage.setItem('cp_js', elJs.value);
+    }));
 
-    function saveToStorage() {
-      localStorage.setItem('cp_html', editorHTML ? editorHTML.getValue() : htmlArea.value);
-      localStorage.setItem('cp_css', editorCSS ? editorCSS.getValue() : cssArea.value);
-      localStorage.setItem('cp_js', editorJS ? editorJS.getValue() : jsArea.value);
-    }
-
-    function getValues() {
-      return {
-        html: editorHTML ? editorHTML.getValue() : htmlArea.value,
-        css: editorCSS ? editorCSS.getValue() : cssArea.value,
-        js: editorJS ? editorJS.getValue() : jsArea.value
-      };
-    }
-
-    // راه‌اندازی اولیه ادیتورها
-    async function initEditors() {
-      try {
-        await loadCSS('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css');
-        await loadCSS('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js', 'CodeMirror');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js', 'CodeMirror');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js', 'CodeMirror');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js', 'CodeMirror');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js', 'CodeMirror');
-        
-        const cmOpts = { theme: 'material-darker', lineNumbers: true, lineWrapping: true, direction: "ltr" };
-        editorHTML = CodeMirror.fromTextArea(htmlArea, { ...cmOpts, mode: 'htmlmixed' });
-        editorCSS = CodeMirror.fromTextArea(cssArea, { ...cmOpts, mode: 'css' });
-        editorJS = CodeMirror.fromTextArea(jsArea, { ...cmOpts, mode: 'javascript' });
-
-        const onChange = () => { saveToStorage(); if (liveRunCheckbox.checked) { clearTimeout(autoRunTimer); autoRunTimer = setTimeout(runCode, 1000); } };
-        editorHTML.on('change', onChange); editorCSS.on('change', onChange); editorJS.on('change', onChange);
-      } catch (e) { console.warn('CodeMirror failed to load, using basic textareas.'); }
-      
-      // اجرای اولیه در هر صورت
-      runCode();
-    }
-
-    // مدیریت تب‌ها
+    // مدیریت تب‌ها (بدون هیچ کتابخانه‌ای، تضمینی کار می‌کند)
     document.querySelectorAll('#cpTabs .cp-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('#cpTabs .cp-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.cp-pane').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
-        const paneId = 'cp-' + tab.dataset.pane;
-        const paneEl = document.getElementById(paneId);
-        if(paneEl) paneEl.classList.add('active');
-        
-        if(tab.dataset.pane === 'html' && editorHTML) editorHTML.refresh();
-        if(tab.dataset.pane === 'css' && editorCSS) editorCSS.refresh();
-        if(tab.dataset.pane === 'js' && editorJS) editorJS.refresh();
+        document.getElementById('cp-' + tab.dataset.pane).classList.add('active');
       });
     });
 
-    // اجرای کد و رهگیری کنسول
-    function runCode() {
-      const { html, css, js } = getValues();
-      consoleEl.innerHTML = ''; 
+    // اجرای کد
+    document.getElementById('cpRunBtn').addEventListener('click', () => {
+      document.querySelector('[data-pane="preview"]').click();
+      consoleEl.innerHTML = '';
+      
       const doc = `
         <!DOCTYPE html>
         <html lang="fa" dir="rtl">
-        <head>
-          <meta charset="UTF-8">
-          <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
-          <style>${css}</style>
-        </head>
+        <head><style>${elCss.value}</style></head>
         <body>
-          ${html}
+          ${elHtml.value}
           <script>
-            const _log = console.log, _warn = console.warn, _error = console.error;
-            function sendToParent(type, args) { window.parent.postMessage({ type: 'cp-console', level: type, message: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*'); }
-            console.log = function(...args) { sendToParent('log', args); _log.apply(console, args); };
-            console.warn = function(...args) { sendToParent('warn', args); _warn.apply(console, args); };
-            console.error = function(...args) { sendToParent('error', args); _error.apply(console, args); };
-            window.onerror = function(msg, url, line) { sendToParent('error', [msg + ' (خط ' + line + ')']); return false; };
-            try { ${js} } catch(err) { sendToParent('error', [err.message]); }
+            const _log = console.log;
+            console.log = function(...args) { 
+              window.parent.postMessage({ type: 'cp-console', level: 'log', message: args.join(' ') }, '*'); 
+              _log.apply(console, args); 
+            };
+            window.onerror = function(msg, url, line) { 
+              window.parent.postMessage({ type: 'cp-console', level: 'error', message: msg + ' (خط ' + line + ')' }, '*'); 
+            };
+            try { ${elJs.value} } catch(e) { console.log('Error: ' + e.message); }
           <\/script>
         </body>
         </html>
       `;
       iframe.srcdoc = doc;
-    }
+      toast('کد اجرا شد ✦');
+    });
 
+    // دریافت لاگ‌های کنسول
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'cp-console') {
         const line = document.createElement('div');
-        line.className = 'cp-console-line cp-console-' + e.data.level;
+        line.className = 'cp-console-line ' + (e.data.level === 'error' ? 'cp-console-error' : '');
         line.textContent = '> ' + e.data.message;
         consoleEl.appendChild(line);
         consoleEl.scrollTop = consoleEl.scrollHeight;
       }
     });
 
-    document.getElementById('cpRunBtn').addEventListener('click', () => {
-      document.querySelector('[data-pane="preview"]').click();
-      runCode();
-      saveToStorage();
-      toast('کد اجرا و ذخیره شد ✦');
-    });
-
-    document.getElementById('cpClearBtn').addEventListener('click', () => {
-      if(confirm('تمام کدها به حالت اولیه بازمی‌گردند. مطمئنید؟')) {
-        localStorage.removeItem('cp_html'); localStorage.removeItem('cp_css'); localStorage.removeItem('cp_js');
-        if(editorHTML) { editorHTML.setValue(defaultHTML); editorCSS.setValue(defaultCSS); editorJS.setValue(defaultJS); } 
-        else { htmlArea.value = defaultHTML; cssArea.value = defaultCSS; jsArea.value = defaultJS; }
-        runCode(); toast('حافظه پاک شد');
-      }
-    });
-
-    function downloadText(text, filename, mime) { download(new Blob([text], { type: mime }), filename); }
-
-    document.getElementById('cpDlHtml').addEventListener('click', () => downloadText(getValues().html, 'index.html', 'text/html'));
-    document.getElementById('cpDlCss').addEventListener('click', () => downloadText(getValues().css, 'style.css', 'text/css'));
-    document.getElementById('cpDlJs').addEventListener('click', () => downloadText(getValues().js, 'script.js', 'text/javascript'));
-
+    // دانلود ZIP
     document.getElementById('cpDlAll').addEventListener('click', async () => {
       let pName = document.getElementById('cpProjectName').value.trim() || 'project';
-      const { html, css, js } = getValues();
-      if(!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'JSZip');
+      
+      if(!window.JSZip) {
+        await new Promise((resolve) => {
+          const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = resolve; document.head.appendChild(s);
+        });
+      }
+
       const zip = new JSZip();
-      zip.file("index.html", html); zip.file("style.css", css); zip.file("script.js", js);
-      download(await zip.generateAsync({type: "blob"}), `${pName}.zip`);
+      zip.file("index.html", elHtml.value);
+      zip.file("style.css", elCss.value);
+      zip.file("script.js", elJs.value);
+      
+      const content = await zip.generateAsync({type: "blob"});
+      download(content, `${pName}.zip`);
       toast('فایل ZIP دانلود شد ✦');
     });
-
-    initEditors();
   }
 });
-
+    
 
 
 
