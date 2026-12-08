@@ -513,98 +513,64 @@ footer a{color:var(--gold);font-weight:700}
 
 
 
-/* ══════ استایل نوار چسبان (Sticky Toolbar) ══════ */
+
+
+/* ══════ استایل نوار چسبان (کپسول شناور) ══════ */
 .toolbar-sticky {
   position: relative;
   z-index: 90;
-  transition: all 0.3s ease;
-  margin-bottom: 1rem;
+  transition: all 0.4s var(--ease);
+  margin-bottom: 1.5rem;
 }
 
+/* حالت عادی (قبل از اسکرول) */
 .toolbar-sticky .wrap {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1rem;
 }
 
-/* حالت چسبیده به هدر */
+/* حالت شناور (وقتی به هدر می‌چسبد) */
 .toolbar-sticky.is-stuck {
   position: fixed;
-  top: 65px; /* ارتفاع دقیق هدر */
-  left: 0;
-  right: 0;
+  top: 80px; /* فاصله از هدر */
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 2rem);
+  max-width: 900px;
   background: rgba(0, 13, 24, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  padding: 8px 0;
-  margin: 0;
-  border-bottom: 1px solid var(--stroke);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  border: 1px solid var(--stroke);
+  border-radius: 99px; /* ظاهر کپسولی */
+  padding: 6px 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
 }
 
 .toolbar-sticky.is-stuck .wrap {
   flex-direction: row;
+  gap: 12px;
   align-items: center;
-  gap: 1rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 clamp(1rem,3.5vw,3rem);
 }
 
-/* --- تنظیمات سرچ در حالت چسبیده --- */
+/* --- تنظیمات سرچ در حالت کپسول --- */
 .toolbar-sticky.is-stuck .search {
   margin: 0;
-  width: 40px; /* دایره کوچک */
-  height: 40px;
-  border-radius: 50%;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--panel);
-  border: 1px solid var(--stroke);
-  cursor: pointer;
+  width: 220px;
   flex-shrink: 0;
-  position: relative;
-  transition: all 0.3s ease;
 }
-
-.toolbar-sticky.is-stuck .search i {
-  position: absolute;
-  right: 50%;
-  transform: translateX(50%);
-  font-size: 0.9rem;
-  color: var(--gold);
-  pointer-events: none;
-}
-
 .toolbar-sticky.is-stuck .search input {
-  width: 100%;
-  height: 100%;
-  opacity: 0; /* فیلد مخفی است */
-  padding: 0;
-  cursor: pointer;
+  height: 38px;
+  font-size: 0.75rem;
+  padding-right: 2.2rem;
+}
+.toolbar-sticky.is-stuck .search i {
+  font-size: 0.75rem;
+  right: 12px;
 }
 
-/* حالت باز شدن سرچ */
-.toolbar-sticky.is-stuck .search.expanded {
-  width: 200px;
-  border-radius: 99px;
-  background: var(--bg);
-  border-color: var(--gold);
-}
-.toolbar-sticky.is-stuck .search.expanded i {
-  right: auto;
-  left: 10px;
-  transform: none;
-}
-.toolbar-sticky.is-stuck .search.expanded input {
-  opacity: 1;
-  padding: .5rem 2.2rem .5rem 1rem;
-  cursor: text;
-}
-
-/* --- تنظیمات تب‌ها در حالت چسبیده --- */
+/* --- تنظیمات تب‌ها در حالت کپسول --- */
 .toolbar-sticky.is-stuck .filters {
   flex: 1;
   display: flex;
@@ -614,16 +580,34 @@ footer a{color:var(--gold);font-weight:700}
   -ms-overflow-style: none;
   justify-content: flex-start;
   margin: 0;
-  padding-bottom: 4px;
+  padding: 0;
 }
 .toolbar-sticky.is-stuck .filters::-webkit-scrollbar { display: none; }
-.toolbar-sticky.is-stuck .filter { flex: 0 0 auto; padding: .4rem .8rem; font-size: .7rem; }
-
-/* اصلاح هدر برای موبایل */
-@media (max-width: 640px) {
-  .toolbar-sticky.is-stuck { top: 56px; } /* ارتفاع هدر در موبایل */
+.toolbar-sticky.is-stuck .filter { 
+  flex: 0 0 auto; 
+  padding: .45rem .8rem; 
+  font-size: .7rem; 
 }
 
+/* مخصوص موبایل */
+@media (max-width: 640px) {
+  .toolbar-sticky.is-stuck { 
+    top: 70px; 
+    flex-direction: column; 
+    border-radius: 18px; /* در موبایل گردی کمتر */
+    padding: 8px;
+  }
+  .toolbar-sticky.is-stuck .wrap {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toolbar-sticky.is-stuck .search { width: 100%; }
+  .toolbar-sticky.is-stuck .search input { height: 36px; }
+  .toolbar-sticky.is-stuck .filters { width: 100%; }
+}
+
+
+  
   
 
 /* ══════ استایل ستاره علاقه‌مندی ══════ */
@@ -718,19 +702,19 @@ if ('serviceWorker' in navigator){
     
     <!-- این کانتینر جدید سرچ و فیلترها را دربرمی‌گیرد -->
     <div class="toolbar-sticky" id="toolbarSticky">
-  <!-- سرچ جدید با قابلیت تبدیل به دکمه -->
-  <div class="search" id="searchContainer">
-    <i class="fa-solid fa-magnifying-glass" id="searchToggle"></i>
-    <input type="text" id="searchInput" placeholder="جستجو در ابزارها...">
-  </div>
-  
-  <div class="filters" id="filters">
-    <button class="filter active" data-filter="all"><i class="fa-solid fa-grip"></i> همه</button>
-    <button class="filter" data-filter="color"><i class="fa-solid fa-palette"></i> رنگ</button>
-    <button class="filter" data-filter="text"><i class="fa-solid fa-font"></i> متن</button>
-    <button class="filter" data-filter="image"><i class="fa-solid fa-image"></i> تصویر</button>
-    <button class="filter" data-filter="general"><i class="fa-solid fa-bolt"></i> عمومی</button>
-    <button class="filter" data-filter="dev"><i class="fa-solid fa-code"></i> توسعه‌دهنده</button>
+  <div class="wrap">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="جستجو در ابزارها...">
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter active" data-filter="all"><i class="fa-solid fa-grip"></i> همه</button>
+      <button class="filter" data-filter="color"><i class="fa-solid fa-palette"></i> رنگ</button>
+      <button class="filter" data-filter="text"><i class="fa-solid fa-font"></i> متن</button>
+      <button class="filter" data-filter="image"><i class="fa-solid fa-image"></i> تصویر</button>
+      <button class="filter" data-filter="general"><i class="fa-solid fa-bolt"></i> عمومی</button>
+      <button class="filter" data-filter="dev"><i class="fa-solid fa-code"></i> توسعه‌دهنده</button>
+    </div>
   </div>
 </div>
   </div>
@@ -7724,26 +7708,7 @@ renderGrid('all');
 
 
 
-  // ═══════════════════════════════════════════════════════════
-// ۴. منطق باز و بسته شدن سرچ در حالت چسبیده
-// ═══════════════════════════════════════════════════════════
-const searchContainer = document.getElementById('searchContainer');
-if (searchContainer) {
-  searchContainer.addEventListener('click', (e) => {
-    // فقط اگر در حالت استیکی هستیم و روی خود کادر کلیک شده
-    if (document.getElementById('toolbarSticky').classList.contains('is-stuck')) {
-      searchContainer.classList.add('expanded');
-      document.getElementById('searchInput').focus();
-    }
-  });
-
-  // بسته شدن وقتی کاربر جای دیگری کلیک می‌کند
-  document.addEventListener('click', (e) => {
-    if (!searchContainer.contains(e.target) && !e.target.closest('.filter')) {
-      searchContainer.classList.remove('expanded');
-    }
-  });
-}
+  
 
   
 })();
