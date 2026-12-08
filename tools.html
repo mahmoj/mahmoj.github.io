@@ -1194,745 +1194,8 @@ TOOLS.push({
 
 /* ══════ METADATA ══════ */
     
-TOOLS.push({
-  id:'metadata', cat:'media', icon:'fa-solid fa-shield-halved',
-  title:'بازرس و پاک‌ساز متادیتا', tag:'تصویر',
-  desc:'اطلاعات مخفی عکس (دوربین، تاریخ، GPS) را ببینید و پاک کنید.',
-  html:`<style>
-      .md-drop{padding:1.6rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
-      .md-drop:hover{border-color:var(--gold);background:var(--soft)}
-      .md-drop i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem}
-      .md-drop b{font-size:.85rem;font-weight:800;display:block;margin-bottom:.2rem}
-      .md-drop small{font-size:.66rem;color:var(--muted);display:block}
-      .md-drop input{display:none}
-      .md-loader{display:none;text-align:center;padding:1.5rem;color:var(--muted);font-size:.8rem}
-      .md-loader.on{display:block}
-      .md-loader i{color:var(--gold);font-size:1.4rem;display:block;margin-bottom:.5rem;animation:mdSpin 1.5s linear infinite}
-      @keyframes mdSpin{to{transform:rotate(360deg)}}
-      .md-preview{margin-top:1rem;max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--stroke);object-fit:contain;margin-inline:auto;display:none}
-      .md-info{margin-top:1rem;display:none}
-      .md-info.on{display:block}
-      .md-section{margin-bottom:1rem;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke)}
-      .md-section h4{font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
-      .md-section h4 i{font-size:.75rem}
-      .md-row{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:.6rem;padding:.45rem 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.78rem}
-      .md-row:last-child{border-bottom:0}
-      .md-row b{color:var(--muted);font-weight:700;overflow-wrap:anywhere}
-      .md-row span{color:var(--text);font-family:ui-monospace,monospace;font-size:.76rem;direction:ltr;text-align:left;overflow-wrap:anywhere;word-break:break-word}
-      .md-empty{text-align:center;padding:1.2rem;color:var(--muted);font-size:.78rem;background:var(--panel);border-radius:12px;border:1px dashed var(--stroke)}
-      .md-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
-      .md-actions .btn{flex:1 1 auto;min-width:130px}
-      .md-map{margin-top:.8rem;border-radius:10px;overflow:hidden;border:1px solid var(--stroke);background:#0a1526;padding:.8rem;font-family:ui-monospace,monospace;font-size:.75rem;color:var(--gold);text-align:center;direction:ltr}
-    </style>
-    <label class="md-drop" for="mdFile">
-      <span>
-        <i class="fa-solid fa-file-shield"></i>
-        <b>انتخاب فایل تصویری</b>
-        <small>JPEG، PNG، WebP — همه چیز در مرورگر پردازش می‌شود</small>
-      </span>
-      <input type="file" id="mdFile" accept="image/*">
-    </label>
-    <div class="md-loader" id="mdLoader">
-      <i class="fa-solid fa-circle-notch"></i>
-      در حال تحلیل فایل...
-    </div>
-    <img class="md-preview" id="mdPreview" alt="">
-    <div class="md-info" id="mdInfo"></div>
-    <div class="md-actions" id="mdActions" style="display:none">
-      <button class="btn primary" id="mdClean"><span>حذف متادیتا و دانلود <i class="fa-solid fa-eraser"></i></span></button>
-    </div>
-    <p class="hint">توجه: حذف متادیتا فقط از فایل‌های JPEG به‌صورت کامل پشتیبانی می‌شود.</p>`,
-  init(){
-    let piexifLoaded = null;
-    function loadPiexif(){
-      if (window.piexif) return Promise.resolve(window.piexif);
-      if (piexifLoaded) return piexifLoaded;
-      piexifLoaded = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
-        s.onload = () => resolve(window.piexif);
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-      return piexifLoaded;
-    }
 
-    const fileEl = document.getElementById('mdFile');
-    const loader = document.getElementById('mdLoader');
-    const preview = document.getElementById('mdPreview');
-    const info = document.getElementById('mdInfo');
-    const actions = document.getElementById('mdActions');
-
-    let currentFile = null;
-    let currentDataURL = null;
-
-    /* تبدیل درجه به فرمت DMS */
-    function degToDMS(deg){
-      if (!Array.isArray(deg) || deg.length < 2) return null;
-      const d = deg[0][0] / deg[0][1];
-      const m = deg[1][0] / deg[1][1];
-      const s = deg[2] ? deg[2][0] / deg[2][1] : 0;
-      return d + '° ' + m + "' " + s.toFixed(1) + '"';
-    }
-
-    /* ترجمه برچسب‌های رایج EXIF */
-    const LABELS = {
-      Make:'سازنده', Model:'مدل', Software:'نرم‌افزار', DateTime:'تاریخ و زمان',
-      DateTimeOriginal:'تاریخ ثبت', DateTimeDigitized:'تاریخ دیجیتالی شدن',
-      ExposureTime:'زمان نوردهی', FNumber:'عدد دیافراگم', ISO:'ISO', ISOSpeedRatings:'ISO',
-      FocalLength:'فاصله کانونی', Flash:'فلاش', Orientation:'جهت‌گیری',
-      ExifImageWidth:'عرض تصویر', ExifImageHeight:'ارتفاع تصویر',
-      LensModel:'مدل لنز', LensMake:'سازنده لنز', Artist:'هنرمند', Copyright:'کپی‌رایت',
-      ImageDescription:'توضیح تصویر', UserComment:'نظر کاربر',
-      GPSLatitude:'عرض جغرافیایی', GPSLongitude:'طول جغرافیایی', GPSAltitude:'ارتفاع',
-      GPSLatitudeRef:'نیم‌کره شمالی/جنوبی', GPSLongitudeRef:'نیم‌کره شرقی/غربی',
-      GPSDateStamp:'تاریخ GPS', GPSTimeStamp:'زمان GPS'
-    };
-
-    function labelFor(k){
-      return LABELS[k] || k;
-    }
-
-    function renderRow(key, value){
-      const label = labelFor(key);
-      let v = value;
-      if (Array.isArray(v) && key.indexOf('GPS') === 0 && v[0] && Array.isArray(v[0])){
-        v = degToDMS(v);
-      }
-      if (Array.isArray(v)){
-        v = v.map(x => Array.isArray(x) ? (x[0] + '/' + x[1]) : x).join(', ');
-      }
-      return '<div class="md-row"><b>' + esc(label) + '</b><span>' + esc(String(v)) + '</span></div>';
-    }
-
-    function analyze(dataURL){
-      info.classList.add('on');
-      info.innerHTML = '';
-
-      if (!/^data:image\/jpeg/.test(dataURL)){
-        info.innerHTML = '<div class="md-empty">این فرمت از تحلیل EXIF پشتیبانی نمی‌کند.<br>فایل‌های JPEG را انتخاب کنید.</div>';
-        return;
-      }
-
-      let exif = null;
-      try {
-        const exifObj = window.piexif ? window.piexif.load(dataURL) : null;
-        if (exifObj && exifObj['0th']) exif = exifObj;
-      } catch(e){
-        info.innerHTML = '<div class="md-empty">هیچ متادیتای قابل خواندنی در این فایل وجود ندارد.</div>';
-        return;
-      }
-
-      if (!exif){
-        info.innerHTML = '<div class="md-empty">این فایل هیچ متادیتای EXIF ندارد.</div>';
-        return;
-      }
-
-      let html = '';
-
-      /* بخش ۰th (اطلاعات اصلی) */
-      const zeroth = exif['0th'] || {};
-      const zerothKeys = Object.keys(zeroth).filter(k => !isNaN(parseInt(k)) && String(k).length <= 3);
-      const zerothMap = {
-        271:'Make', 272:'Model', 305:'Software', 306:'DateTime',
-        270:'ImageDescription', 274:'Orientation', 315:'Artist', 33432:'Copyright'
-      };
-      const mainItems = [];
-      for (const k in zerothMap){
-        if (zeroth[k] !== undefined){
-          let v = zeroth[k];
-          if (v instanceof Uint8Array || (v && v.byteLength)) v = '[داده دودویی]';
-          mainItems.push(renderRow(zerothMap[k], v));
-        }
-      }
-      if (mainItems.length) html += '<div class="md-section"><h4><i class="fa-solid fa-camera"></i> اطلاعات دوربین</h4>' + mainItems.join('') + '</div>';
-
-      /* بخش Exif (تنظیمات عکس) */
-      const exifIfd = exif['Exif'] || {};
-      const exifMap = {
-        33434:'ExposureTime', 33437:'FNumber', 34855:'ISO',
-        37386:'FocalLength', 36867:'DateTimeOriginal', 36868:'DateTimeDigitized',
-        37377:'ShutterSpeedValue', 37378:'ApertureValue', 37380:'ExposureBiasValue',
-        41986:'ExposureMode', 41987:'WhiteBalance', 42036:'LensModel',
-        42035:'LensMake', 36864:'ExifVersion', 37500:'UserComment'
-      };
-      const exifItems = [];
-      for (const k in exifMap){
-        if (exifIfd[k] !== undefined){
-          let v = exifIfd[k];
-          if (v instanceof Uint8Array) v = '[داده دودویی]';
-          if (k == 33434 && Array.isArray(v) && v.length === 2){
-            v = (v[0] / v[1]).toFixed(4) + ' s';
-          } else if (k == 33437 && Array.isArray(v) && v.length === 2){
-            v = 'f/' + (v[0] / v[1]).toFixed(2);
-          } else if (k == 37386 && Array.isArray(v) && v.length === 2){
-            v = (v[0] / v[1]).toFixed(2) + ' mm';
-          }
-          exifItems.push(renderRow(exifMap[k], v));
-        }
-      }
-      if (exifItems.length) html += '<div class="md-section"><h4><i class="fa-solid fa-sliders"></i> تنظیمات عکس</h4>' + exifItems.join('') + '</div>';
-
-      /* بخش GPS */
-      const gps = exif['GPS'] || {};
-      const gpsMap = {
-        1:'GPSLatitudeRef', 2:'GPSLatitude', 3:'GPSLongitudeRef', 4:'GPSLongitude',
-        5:'GPSAltitude', 6:'GPSAltitude', 7:'GPSTimeStamp', 29:'GPSDateStamp'
-      };
-      const gpsItems = [];
-      let lat = null, lon = null;
-      for (const k in gpsMap){
-        if (gps[k] !== undefined){
-          let v = gps[k];
-          if (k == 2){
-            lat = degToDMS(v);
-            const ref = gps[1] || '';
-            gpsItems.push('<div class="md-row"><b>عرض جغرافیایی</b><span>' + esc(ref + ' ' + lat) + '</span></div>');
-          } else if (k == 4){
-            lon = degToDMS(v);
-            const ref = gps[3] || '';
-            gpsItems.push('<div class="md-row"><b>طول جغرافیایی</b><span>' + esc(ref + ' ' + lon) + '</span></div>');
-          } else if (k != 1 && k != 3){
-            let val = v;
-            if (Array.isArray(val)){
-              val = val.map(x => Array.isArray(x) ? (x[0] + '/' + x[1]) : x).join(', ');
-            }
-            gpsItems.push(renderRow(gpsMap[k], val));
-          }
-        }
-      }
-      if (gpsItems.length){
-        html += '<div class="md-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی (GPS)</h4>' + gpsItems.join('');
-        if (lat && lon){
-          html += '<div class="md-map">' + lat + ' , ' + lon + '</div>';
-        }
-        html += '</div>';
-      }
-
-      /* IPTC و XMP */
-      const iptc = exif['1st'] || {};
-      const iptcItems = [];
-      for (const k in iptc){
-        if (iptc[k] !== undefined && iptc[k] !== ''){
-          iptcItems.push(renderRow('IPTC_' + k, iptc[k]));
-        }
-      }
-      if (iptcItems.length) html += '<div class="md-section"><h4><i class="fas fa-tags"></i> متادیتای IPTC</h4>' + iptcItems.join('') + '</div>';
-
-      /* خلاصه */
-      let total = 0;
-      ['0th','Exif','GPS','1st'].forEach(ifd => {
-        if (exif[ifd]) total += Object.keys(exif[ifd]).filter(k => !isNaN(parseInt(k))).length;
-      });
-
-      html = '<div class="rinfo"><div>تعداد فیلدهای متادیتا: <b>' + toFa(total) + '</b></div><div>حجم فایل: <b>' + fmtBytes(currentFile.size) + '</b></div></div>' + html;
-
-      if (total === 0){
-        html += '<div class="md-empty">هیچ متادیتای پرمعنایی یافت نشد.</div>';
-      }
-
-      info.innerHTML = html;
-    }
-
-    fileEl.addEventListener('change', async () => {
-      const f = fileEl.files[0];
-      if (!f) return;
-      currentFile = f;
-      preview.src = URL.createObjectURL(f);
-      preview.style.display = 'block';
-      info.classList.remove('on');
-      actions.style.display = 'none';
-      loader.classList.add('on');
-
-      try {
-        await loadPiexif();
-      } catch(e){
-        loader.classList.remove('on');
-        info.classList.add('on');
-        info.innerHTML = '<div class="md-empty">کتابخانه تحلیل بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentDataURL = reader.result;
-        try { analyze(currentDataURL); }
-        catch(e){ console.error(e); info.innerHTML = '<div class="md-empty">خطا در تحلیل فایل.</div>'; }
-        loader.classList.remove('on');
-        actions.style.display = 'flex';
-      };
-      reader.readAsDataURL(f);
-    });
-
-    document.getElementById('mdClean').addEventListener('click', () => {
-      if (!currentFile){ toast('ابتدا یک تصویر انتخاب کنید'); return; }
-      if (!/^data:image\/jpeg/.test(currentDataURL)){
-        toast('حذف متادیتا فقط برای JPEG پشتیبانی می‌شود');
-        return;
-      }
-      try {
-        const cleanDataURL = window.piexif.remove(currentDataURL);
-        const byteString = atob(cleanDataURL.split(',')[1]);
-        const ab = new ArrayBuffer(byteString.length);
-        const ia = new Uint8Array(ab);
-        for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
-        const blob = new Blob([ab], {type:'image/jpeg'});
-        const baseName = currentFile.name.replace(/\.[^.]+$/, '');
-        download(blob, baseName + '-clean.jpg');
-        toast('فایل پاک‌شده دانلود شد ✦');
-      } catch(e){
-        console.error(e);
-        toast('خطا در حذف متادیتا');
-      }
-    });
-  }
-});
-
-
-
-    /* ══════ FILE INFO ══════ */
-
-
-
-    /* ══════ FILE INFO + EXIF ══════ */
-TOOLS.push({
-  id:'fileinfo', cat:'media', icon:'fa-solid fa-circle-info',
-  title:'اطلاعات کامل تصویر', tag:'تصویر',
-  desc:'تمام جزئیات عکس — ابعاد، رنگ‌ها، دوربین، GPS، تاریخ و ساختار فایل.',
-  html:`<style>
-      .fi-drop{padding:1.6rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
-      .fi-drop:hover{border-color:var(--gold);background:var(--soft)}
-      .fi-drop i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem}
-      .fi-drop b{font-size:.85rem;font-weight:800;display:block;margin-bottom:.2rem}
-      .fi-drop small{font-size:.66rem;color:var(--muted);display:block}
-      .fi-drop input{display:none}
-      .fi-loader{display:none;text-align:center;padding:1.5rem;color:var(--muted);font-size:.8rem}
-      .fi-loader.on{display:block}
-      .fi-loader i{color:var(--gold);font-size:1.4rem;display:block;margin-bottom:.5rem;animation:fiSpin 1.5s linear infinite}
-      @keyframes fiSpin{to{transform:rotate(360deg)}}
-      .fi-preview{margin-top:1rem;max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--stroke);object-fit:contain;margin-inline:auto;display:none}
-      .fi-content{margin-top:1.2rem;display:none}
-      .fi-content.on{display:block;animation:fiFade .4s ease}
-      @keyframes fiFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-      .fi-section{margin-bottom:1rem;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke)}
-      .fi-section h4{font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
-      .fi-section h4 i{font-size:.75rem}
-      .fi-row{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:.6rem;padding:.5rem 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.78rem;align-items:center}
-      .fi-row:last-child{border-bottom:0}
-      .fi-row b{color:var(--muted);font-weight:700;overflow-wrap:anywhere}
-      .fi-row span{color:var(--text);font-family:ui-monospace,monospace;font-size:.76rem;direction:ltr;text-align:left;overflow-wrap:anywhere;word-break:break-word}
-      .fi-color-dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:.4rem;border:1px solid rgba(255,255,255,.25)}
-      .fi-empty{text-align:center;padding:1.2rem;color:var(--muted);font-size:.78rem;background:var(--panel);border-radius:12px;border:1px dashed var(--stroke)}
-      .fi-map{margin-top:.6rem;padding:.9rem;border-radius:10px;background:linear-gradient(140deg,rgba(217,194,0,.1),rgba(217,194,0,.02));border:1px solid rgba(217,194,0,.3);text-align:center;font-family:ui-monospace,monospace;font-size:.8rem;color:var(--gold);direction:ltr}
-      .fi-map a{color:var(--gold);text-decoration:underline;display:block;margin-top:.35rem;font-size:.72rem;font-family:Vazirmatn,sans-serif;direction:rtl}
-      .fi-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:99px;font-size:.65rem;font-weight:700;background:var(--soft);color:var(--gold);border:1px solid rgba(217,194,0,.3);margin-inline-start:.4rem}
-    </style>
-    <label class="fi-drop" for="fiFile">
-      <span>
-        <i class="fa-solid fa-file-image"></i>
-        <b>انتخاب فایل تصویری</b>
-        <small>JPEG، PNG، WebP، GIF — همه چیز در مرورگر پردازش می‌شود</small>
-      </span>
-      <input type="file" id="fiFile" accept="image/*">
-    </label>
-    <div class="fi-loader" id="fiLoader">
-      <i class="fa-solid fa-circle-notch"></i>
-      در حال تحلیل فایل...
-    </div>
-    <img class="fi-preview" id="fiPreview" alt="">
-    <div class="fi-content" id="fiContent"></div>`,
-  init(){
-    const fileEl = document.getElementById('fiFile');
-    const loader = document.getElementById('fiLoader');
-    const preview = document.getElementById('fiPreview');
-    const content = document.getElementById('fiContent');
-
-    let piexifLoaded = null;
-    function loadPiexif(){
-      if (window.piexif) return Promise.resolve(window.piexif);
-      if (piexifLoaded) return piexifLoaded;
-      piexifLoaded = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
-        s.onload = () => resolve(window.piexif);
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-      return piexifLoaded;
-    }
-
-    function esc2(s){
-      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-    function fmtBytes(b){
-      if (b < 1024) return b + ' B';
-      if (b < 1048576) return (b/1024).toFixed(2) + ' KB';
-      if (b < 1073741824) return (b/1048576).toFixed(2) + ' MB';
-      return (b/1073741824).toFixed(2) + ' GB';
-    }
-    function rgbToHex2(r,g,b){
-      return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
-    }
-    function degToDMS(deg){
-      if (!Array.isArray(deg) || deg.length < 2) return null;
-      const d = deg[0][0] / deg[0][1];
-      const m = deg[1][0] / deg[1][1];
-      const s = deg[2] ? deg[2][0] / deg[2][1] : 0;
-      return d + '° ' + m + "' " + s.toFixed(1) + '"';
-    }
-
-    /* ══════ بخش ۱: اطلاعات عمومی و ابعاد ══════ */
-    async function analyzeGeneral(file, imgEl){
-      const w = imgEl.naturalWidth;
-      const h = imgEl.naturalHeight;
-      const gcd = (a,b) => b ? gcd(b, a%b) : a;
-      const g = gcd(w, h);
-
-      const mimeMap = {
-        'image/jpeg':'JPEG', 'image/png':'PNG', 'image/webp':'WebP',
-        'image/gif':'GIF', 'image/bmp':'BMP', 'image/svg+xml':'SVG',
-        'image/avif':'AVIF', 'image/heic':'HEIC', 'image/heif':'HEIF',
-        'image/tiff':'TIFF', 'image/x-icon':'ICO'
-      };
-      let format = mimeMap[file.type] || '';
-      if (!format){
-        const n = file.name.toLowerCase();
-        const m = n.match(/\.([a-z0-9]+)$/);
-        format = m ? m[1].toUpperCase() : 'نامشخص';
-      }
-
-      let html = '<div class="fi-section"><h4><i class="fa-solid fa-circle-info"></i> اطلاعات عمومی</h4>';
-      html += '<div class="fi-row"><b>نام فایل</b><span>' + esc2(file.name) + '</span></div>';
-      html += '<div class="fi-row"><b>حجم فایل</b><span>' + fmtBytes(file.size) + ' (' + file.size.toLocaleString('en-US') + ' بایت)</span></div>';
-      html += '<div class="fi-row"><b>نوع MIME</b><span>' + esc2(file.type || 'نامشخص') + '</span></div>';
-      html += '<div class="fi-row"><b>فرمت</b><span>' + format + '</span></div>';
-      if (file.lastModified){
-        const d = new Date(file.lastModified);
-        const [jy, jm, jd] = gregToJalali(d.getFullYear(), d.getMonth()+1, d.getDate());
-        const time = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-        html += '<div class="fi-row"><b>آخرین تغییر</b><span>' + toFa(jd) + '/' + toFa(jm) + '/' + toFa(jy) + ' — ' + toFa(time) + '</span></div>';
-      }
-      html += '</div>';
-
-      html += '<div class="fi-section"><h4><i class="fa-solid fa-ruler-combined"></i> ابعاد و اندازه</h4>';
-      html += '<div class="fi-row"><b>عرض</b><span>' + toFa(w) + ' پیکسل</span></div>';
-      html += '<div class="fi-row"><b>ارتفاع</b><span>' + toFa(h) + ' پیکسل</span></div>';
-      html += '<div class="fi-row"><b>ابعاد کامل</b><span>' + toFa(w) + ' × ' + toFa(h) + '</span></div>';
-      html += '<div class="fi-row"><b>تعداد کل پیکسل</b><span>' + (w * h).toLocaleString('en-US') + '</span></div>';
-      html += '<div class="fi-row"><b>نسبت ابعاد</b><span>' + (w/g) + ':' + (h/g) + '</span></div>';
-      if (w && h){
-        html += '<div class="fi-row"><b>مگاپیکسل</b><span>' + (w * h / 1000000).toFixed(2) + ' MP</span></div>';
-      }
-      html += '</div>';
-
-      /* تحلیل رنگ */
-      try {
-        const sw = Math.min(250, w);
-        const sh = Math.min(250, h);
-        const c = document.createElement('canvas');
-        c.width = sw; c.height = sh;
-        const cx = c.getContext('2d');
-        cx.drawImage(imgEl, 0, 0, sw, sh);
-        const data = cx.getImageData(0, 0, sw, sh).data;
-        const colorSet = new Set();
-        let rS = 0, gS = 0, bS = 0, cnt = 0, hasAlpha = false, minL = 255, maxL = 0;
-
-        for (let i = 0; i < data.length; i += 4){
-          if (data[i+3] < 250) hasAlpha = true;
-          if (data[i+3] < 128) continue;
-          colorSet.add((data[i]>>3) + ',' + (data[i+1]>>3) + ',' + (data[i+2]>>3));
-          rS += data[i]; gS += data[i+1]; bS += data[i+2];
-          const lum = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
-          if (lum < minL) minL = lum;
-          if (lum > maxL) maxL = lum;
-          cnt++;
-        }
-
-        html += '<div class="fi-section"><h4><i class="fa-solid fa-palette"></i> تحلیل رنگ</h4>';
-        if (cnt > 0){
-          const avg = rgbToHex2(rS/cnt, gS/cnt, bS/cnt);
-          html += '<div class="fi-row"><b>تعداد رنگ‌های یکتا</b><span>~' + colorSet.size.toLocaleString('en-US') + '</span></div>';
-          html += '<div class="fi-row"><b>رنگ میانگین</b><span>' + avg + '<span class="fi-color-dot" style="background:' + avg + '"></span></span></div>';
-          html += '<div class="fi-row"><b>محدوده روشنایی</b><span>' + Math.round(minL) + ' تا ' + Math.round(maxL) + '</span></div>';
-          const range = maxL - minL;
-          const contrast = range > 180 ? 'کنتراست بالا' : range > 100 ? 'کنتراست متوسط' : 'کنتراست پایین';
-          html += '<div class="fi-row"><b>کنتراست تصویر</b><span>' + contrast + '</span></div>';
-        }
-        html += '<div class="fi-row"><b>شفافیت</b><span>' + (hasAlpha ? 'دارد (کانال آلفا)' : 'ندارد') + '</span></div>';
-        html += '</div>';
-      } catch(e){ console.warn('color analysis failed', e); }
-
-      return html;
-    }
-
-    /* ══════ بخش ۲: متادیتای EXIF (دوربین، تاریخ، GPS) ══════ */
-    async function analyzeExif(dataURL, file){
-      const isJpeg = /^data:image\/jpeg/.test(dataURL);
-      if (!isJpeg){
-        return '';
-      }
-
-      let exifObj = null;
-      try {
-        exifObj = window.piexif ? window.piexif.load(dataURL) : null;
-      } catch(e){
-        return '';
-      }
-      if (!exifObj) return '';
-
-      const zeroth = exifObj['0th'] || {};
-      const exifIfd = exifObj['Exif'] || {};
-      const gps = exifObj['GPS'] || {};
-      const iptc = exifObj['1st'] || {};
-
-      let html = '';
-
-      /* دوربین و اطلاعات اصلی */
-      const cameraItems = [];
-      const cameraMap = {
-        271:'سازنده دوربین', 272:'مدل دوربین', 305:'نرم‌افزار', 306:'تاریخ و زمان',
-        270:'توضیح تصویر', 315:'عکاس', 33432:'کپی‌رایت', 274:'جهت‌گیری'
-      };
-      const orientationMap = {
-        1:'عادی', 2:'آینه افقی', 3:'چرخش ۱۸۰ درجه', 4:'آینه عمودی',
-        5:'چرخش ۹۰ درجه + آینه', 6:'چرخش ۹۰ درجه CW', 7:'چرخش ۲۷۰ درجه + آینه', 8:'چرخش ۲۷۰ درجه CW'
-      };
-      for (const k in cameraMap){
-        if (zeroth[k] !== undefined && zeroth[k] !== ''){
-          let v = zeroth[k];
-          if (k == 274 && orientationMap[v]) v = orientationMap[v];
-          if (v instanceof Uint8Array || (v && v.byteLength)) v = '[داده دودویی]';
-          cameraItems.push('<div class="fi-row"><b>' + cameraMap[k] + '</b><span>' + esc2(String(v)) + '</span></div>');
-        }
-      }
-
-      /* تنظیمات عکس */
-      const exifMap = {
-        33434:'زمان نوردهی', 33437:'دیافراگم', 34855:'ISO',
-        37386:'فاصله کانونی', 36867:'تاریخ ثبت اصلی', 36868:'تاریخ دیجیتالی',
-        41986:'حالت نوردهی', 41987:'تعادل رنگ سفید', 37377:'سرعت شاتر',
-        37378:'روزنه', 37380:'جبران نوردهی', 42036:'مدل لنز', 42035:'سازنده لنز',
-        36864:'نسخه EXIF', 37500:'نظر کاربر', 41985:'حالت نوردهی خودکار'
-      };
-      const exposureMap = {0:'خودکار', 1:'دستی', 2:'براکتینگ خودکار'};
-      const wbMap = {0:'خودکار', 1:'دستی'};
-      const exifItems = [];
-      for (const k in exifMap){
-        if (exifIfd[k] !== undefined && exifIfd[k] !== ''){
-          let v = exifIfd[k];
-          if (v instanceof Uint8Array) v = '[داده دودویی]';
-          if (k == 33434 && Array.isArray(v) && v.length === 2){
-            const sec = v[0] / v[1];
-            v = sec < 1 ? '1/' + Math.round(1/sec) + ' ثانیه' : sec.toFixed(2) + ' ثانیه';
-          } else if (k == 33437 && Array.isArray(v) && v.length === 2){
-            v = 'f/' + (v[0] / v[1]).toFixed(2);
-          } else if (k == 37386 && Array.isArray(v) && v.length === 2){
-            v = (v[0] / v[1]).toFixed(2) + ' میلی‌متر';
-          } else if (k == 41986 && exposureMap[v]) v = exposureMap[v];
-          else if (k == 41987 && wbMap[v]) v = wbMap[v];
-          else if (k == 37500 && v instanceof Uint8Array){
-            try { v = new TextDecoder('utf-8').decode(v).replace(/\0/g, '').trim(); } catch(e){ v = '[نظر کاربر]'; }
-          }
-          exifItems.push('<div class="fi-row"><b>' + exifMap[k] + '</b><span>' + esc2(String(v)) + '</span></div>');
-        }
-      }
-
-      if (cameraItems.length || exifItems.length){
-        html += '<div class="fi-section"><h4><i class="fa-solid fa-camera"></i> دوربین و تنظیمات عکس</h4>';
-        html += cameraItems.join('');
-        html += exifItems.join('');
-        html += '</div>';
-      }
-
-      /* GPS */
-      const gpsItems = [];
-      let lat = null, lon = null, latRef = '', lonRef = '';
-      if (gps[1]) latRef = gps[1];
-      if (gps[3]) lonRef = gps[3];
-      if (gps[2]) lat = degToDMS(gps[2]);
-      if (gps[4]) lon = degToDMS(gps[4]);
-
-      if (lat) gpsItems.push('<div class="fi-row"><b>عرض جغرافیایی</b><span>' + esc2(latRef + ' ' + lat) + '</span></div>');
-      if (lon) gpsItems.push('<div class="fi-row"><b>طول جغرافیایی</b><span>' + esc2(lonRef + ' ' + lon) + '</span></div>');
-      if (gps[5] !== undefined){
-        const alt = gps[5];
-        const a = Array.isArray(alt) && alt.length === 2 ? (alt[0] / alt[1]).toFixed(1) : alt;
-        gpsItems.push('<div class="fi-row"><b>ارتفاع</b><span>' + a + ' متر</span></div>');
-      }
-      if (gps[29]) gpsItems.push('<div class="fi-row"><b>تاریخ GPS</b><span>' + esc2(gps[29]) + '</span></div>');
-      if (gps[7] && Array.isArray(gps[7])){
-        const h = gps[7][0][0] / gps[7][0][1];
-        const m = gps[7][1][0] / gps[7][1][1];
-        const s = gps[7][2][0] / gps[7][2][1];
-        const time = String(Math.floor(h)).padStart(2,'0') + ':' + String(Math.floor(m)).padStart(2,'0') + ':' + String(Math.floor(s)).padStart(2,'0');
-        gpsItems.push('<div class="fi-row"><b>زمان GPS</b><span>' + time + ' UTC</span></div>');
-      }
-      if (gps[6] && gps[5]) gpsItems.push('<div class="fi-row"><b>وضعیت ارتفاع</b><span>' + esc2(gps[6] === 0 ? 'بالای سطح دریا' : 'زیر سطح دریا') + '</span></div>');
-
-      if (gpsItems.length){
-        html += '<div class="fi-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی (GPS)</h4>';
-        html += gpsItems.join('');
-
-        /* نقشه و لینک به گوگل مپ */
-        if (lat && lon){
-          let latNum = parseFloat(lat.replace(/[^\d.]/g, ''));
-          let lonNum = parseFloat(lon.replace(/[^\d.]/g, ''));
-          /* تبدیل به اعشار */
-          const dms2dec = (deg, ref) => {
-            if (!deg) return 0;
-            const parts = deg.split(/[^\d.]+/).filter(Boolean).map(parseFloat);
-            const dec = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600;
-            return ref && (ref === 'S' || ref === 'W') ? -dec : dec;
-          };
-          const latDec = dms2dec(lat, latRef);
-          const lonDec = dms2dec(lon, lonRef);
-
-          html += '<div class="fi-map">';
-          html += latDec.toFixed(6) + ', ' + lonDec.toFixed(6);
-          html += '<a href="https://www.google.com/maps?q=' + latDec + ',' + lonDec + '" target="_blank" rel="noopener">مشاهده روی نقشه گوگل ↗</a>';
-          html += '</div>';
-        }
-        html += '</div>';
-      } else {
-        html += '<div class="fi-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی</h4>';
-        html += '<div class="fi-empty">این تصویر هیچ اطلاعات GPS ندارد.</div>';
-        html += '</div>';
-      }
-
-      /* IPTC */
-      const iptcItems = [];
-      const iptcMap = {
-        90:'شهر', 92:'زیرعنوان', 95:'استان', 100:'کشور',
-        101:'کد کشور', 105:'عنوان', 110:'اعتبار', 115:'منبع',
-        116:'کپی‌رایت', 120:'عنوان', 122:'نویسنده', 40:'دستورالعمل'
-      };
-      for (const k in iptcMap){
-        if (iptc[k] !== undefined && iptc[k] !== ''){
-          iptcItems.push('<div class="fi-row"><b>' + iptcMap[k] + '</b><span>' + esc2(String(iptc[k])) + '</span></div>');
-        }
-      }
-      if (iptcItems.length){
-        html += '<div class="fi-section"><h4><i class="fa-solid fa-tags"></i> متادیتای IPTC</h4>' + iptcItems.join('') + '</div>';
-      }
-
-      return html;
-    }
-
-    /* ══════ بخش ۳: ساختار PNG ══════ */
-    async function analyzePngChunks(file){
-      if (!/\.png$/i.test(file.name) && file.type !== 'image/png') return '';
-      try {
-        const buffer = await file.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        const view = new DataView(buffer);
-        const sig = [137,80,78,71,13,10,26,10];
-        for (let i = 0; i < 8; i++) if (bytes[i] !== sig[i]) return '';
-
-        let offset = 8;
-        let bitDepth = 0, colorType = 0, interlace = 0;
-        let dpi = null;
-        const texts = [];
-        const chunkTypes = [];
-        const colorTypes = {0:'Grayscale', 2:'RGB', 3:'Indexed', 4:'Grayscale + Alpha', 6:'RGBA'};
-
-        while (offset < bytes.length - 12){
-          const len = view.getUint32(offset, false);
-          const type = String.fromCharCode(bytes[offset+4], bytes[offset+5], bytes[offset+6], bytes[offset+7]);
-          chunkTypes.push(type);
-
-          if (type === 'IHDR'){
-            bitDepth = bytes[offset+8];
-            colorType = bytes[offset+9];
-            interlace = bytes[offset+12];
-          } else if (type === 'pHYs'){
-            const ppuX = view.getUint32(offset+8, false);
-            const unit = bytes[offset+16];
-            if (unit === 1) dpi = Math.round(ppuX * 0.0254);
-          } else if (type === 'tEXt' || type === 'iTXt'){
-            let text = '';
-            const start = offset + 8;
-            for (let i = start; i < offset + 8 + len && i < bytes.length; i++){
-              const b = bytes[i];
-              if (b === 0) break;
-              text += (b >= 32 && b < 127) ? String.fromCharCode(b) : ' ';
-            }
-            if (text.trim()) texts.push(text.trim());
-          }
-
-          offset += 12 + len;
-          if (type === 'IEND') break;
-        }
-
-        let html = '<div class="fi-section"><h4><i class="fa-solid fa-image"></i> ساختار PNG</h4>';
-        html += '<div class="fi-row"><b>عمق رنگ</b><span>' + bitDepth + ' بیت</span></div>';
-        html += '<div class="fi-row"><b>حالت رنگ</b><span>' + (colorTypes[colorType] || ('نوع ' + colorType)) + '</span></div>';
-        html += '<div class="fi-row"><b>درهم‌بافی</b><span>' + (interlace === 1 ? 'Adam7' : 'بدون') + '</span></div>';
-        if (dpi) html += '<div class="fi-row"><b>رزولوشن</b><span>' + dpi + ' DPI</span></div>';
-        if (texts.length){
-          html += '<div class="fi-row"><b>متادیتای متنی</b><span>' + esc2(texts.join(' | ').substring(0, 200)) + '</span></div>';
-        }
-        html += '<div class="fi-row"><b>تعداد Chunks</b><span>' + chunkTypes.length + '</span></div>';
-        html += '</div>';
-        return html;
-      } catch(e){
-        return '';
-      }
-    }
-
-    /* ══════ راه‌اندازی ══════ */
-    fileEl.addEventListener('change', async () => {
-      const f = fileEl.files[0];
-      if (!f) return;
-      content.classList.remove('on');
-      loader.classList.add('on');
-      preview.style.display = 'none';
-
-      const url = URL.createObjectURL(f);
-      preview.src = url;
-      preview.style.display = 'block';
-
-      /* بارگذاری piexif فقط اگر JPEG باشد */
-      if (/^image\/jpeg/.test(f.type)){
-        try { await loadPiexif(); } catch(e){}
-      }
-
-      const imgEl = new Image();
-      imgEl.onload = async () => {
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const general = await analyzeGeneral(f, imgEl);
-            const exif = await analyzeExif(reader.result, f);
-            const png = await analyzePngChunks(f);
-
-            /* اگر عکس دوربین دارد، یک نشانگر بالای صفحه */
-            let header = '';
-            if (exif){
-              const isCamera = /^image\/jpeg/.test(f.type);
-              header = '<div class="rinfo" style="margin-bottom:1rem"><div><i class="fa-solid fa-camera"></i> متادیتای دوربین شناسایی شد</div></div>';
-            }
-
-            content.innerHTML = header + exif + general + png;
-            content.classList.add('on');
-          } catch(e){
-            console.error(e);
-            content.innerHTML = '<div class="fi-empty">خطا در تحلیل فایل.</div>';
-            content.classList.add('on');
-          }
-          loader.classList.remove('on');
-        };
-        reader.readAsDataURL(f);
-      };
-      imgEl.onerror = () => {
-        loader.classList.remove('on');
-        content.innerHTML = '<div class="fi-empty">فایل تصویری معتبر نیست یا فرمت آن پشتیبانی نمی‌شود.</div>';
-        content.classList.add('on');
-      };
-      imgEl.src = url;
-    });
-  }
-});
-
+        
 
 
   /* ══════ ASCII ART ══════ */
@@ -2492,11 +1755,35 @@ TOOLS.push({
 
 
 
-    TOOLS.push({
-  id:'image-opti', cat:'media', icon:'fa-solid fa-compress',
-  title:'فشرده‌ساز تصویر', tag:'تصویر',
-  desc:'فشرده‌سازی گروهی، تغییر ابعاد، برش هوشمند و تغییر نام.',
+    
+    
+
+
+
+
+
+
+
+    
+
+
+
+TOOLS.push({
+  id:'image-studio', cat:'media', icon:'fa-solid fa-images',
+  title:'کارگاه تصویر', tag:'تصویر',
+  desc:'مجموعه‌ای کامل از ۸ ابزار حرفه‌ای برای ویرایش، تحلیل و بهینه‌سازی تصویر.',
   html:`<style>
+      .img-tabs{display:flex;gap:.4rem;margin-bottom:1.2rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+      .img-tabs::-webkit-scrollbar{display:none}
+      .img-tab{flex:0 0 auto;padding:.6rem .9rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease);white-space:nowrap}
+      .img-tab i{color:var(--gold);font-size:.8rem}
+      .img-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+      .img-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
+      .img-pane{display:none;animation:imgFade .3s ease}
+      .img-pane.active{display:block}
+      @keyframes imgFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+      
+      /* فشرده‌ساز */
       .io-drop{padding:1.5rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
       .io-drop:hover{border-color:var(--gold);background:var(--soft)}
       .io-drop i{font-size:2rem;color:var(--gold);display:block;margin-bottom:.5rem}
@@ -2511,885 +1798,1091 @@ TOOLS.push({
       .io-info b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
       .io-info .io-sizes{font-size:.68rem;color:var(--muted);display:flex;gap:.5rem;margin-top:.2rem;flex-wrap:wrap}
       .io-info .io-green{color:#7ddba0;font-weight:700}
-    </style>
-    <label class="io-drop" for="ioInput">
-      <span>
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <b>انتخاب تصاویر (چندتایی)</b>
-        <small>JPG, PNG, WebP — کاملاً در مرورگر شما</small>
-      </span>
-      <input type="file" id="ioInput" accept="image/*" multiple>
-    </label>
-    
-    <div class="f" style="margin-top:1rem">
-      <label>کیفیت پایه: <span id="ioQVal">۸۰</span>٪</label>
-      <input type="range" id="ioQ" min="10" max="100" value="80">
-    </div>
-    
-    <div class="frow">
-      <div class="f">
-        <label>حجم هدف (اختیاری - KB)</label>
-        <input type="number" id="ioTarget" placeholder="مثلاً 400" style="direction:ltr;text-align:right">
-      </div>
-      <div class="f">
-        <label class="chk" style="margin-bottom:.4rem; padding:0">
-          <input type="checkbox" id="ioChangeFormat" checked> تغییر فرمت خروجی
-        </label>
-        <select id="ioFormat">
-          <option value="image/jpeg">JPG</option>
-          <option value="image/webp" selected>WebP</option>
-          <option value="image/png">PNG</option>
-        </select>
-      </div>
-    </div>
-    
-    <div class="frow">
-      <div class="f">
-        <label>حداکثر عرض (پیکسل)</label>
-        <input type="number" id="ioWidth" placeholder="بدون تغییر" style="direction:ltr;text-align:right">
-      </div>
-      <div class="f">
-        <label>حداکثر ارتفاع (پیکسل)</label>
-        <input type="number" id="ioHeight" placeholder="بدون تغییر" style="direction:ltr;text-align:right">
-      </div>
-    </div>
-
-    <div class="f">
-      <label>حالت تغییر ابعاد (اگر عرض/ارتفاع وارد شود)</label>
-      <select id="ioResizeMode">
-        <option value="contain">حفظ نسبت — جای‌گیری در کادر (Contain)</option>
-        <option value="cover">برش هوشمند — پر کردن کادر (Cover)</option>
-        <option value="stretch">کشیدگی — تغییر نسبت (Stretch)</option>
-      </select>
-    </div>
-
-    <label class="chk" style="margin-bottom:.5rem">
-      <input type="checkbox" id="ioStripExif" checked> حذف متادیتا (اطلاعات دوربین و GPS)
-    </label>
-
-    <label class="chk" style="margin-bottom:.5rem">
-      <input type="checkbox" id="ioBulkRename"> تغییر نام گروهی (Bulk Rename)
-    </label>
-    
-    <div id="ioRenameBox" style="display:none; padding:.8rem; background:rgba(0,24,48,.4); border-radius:12px; border:1px dashed var(--gold); margin-bottom:1rem">
-      <div class="frow">
-        <div class="f" style="margin-bottom:0"><label>پیشوند نام</label><input type="text" id="ioRenamePrefix" value="project" style="direction:ltr;text-align:right"></div>
-        <div class="f" style="margin-bottom:0"><label>شروع از شماره</label><input type="number" id="ioRenameStart" value="1" style="direction:ltr;text-align:right"></div>
-        <div class="f" style="margin-bottom:0"><label>تعداد صفر (مثلا 2 = 01)</label><input type="number" id="ioRenamePadding" value="2" min="0" max="5" style="direction:ltr;text-align:right"></div>
-      </div>
-    </div>
-
-    <div class="btnrow" style="margin-bottom:1rem">
-      <button class="btn primary" id="ioProcessBtn"><span>شروع پردازش <i class="fa-solid fa-bolt"></i></span></button>
-      <button class="btn ghost" id="ioZipBtn" style="display:none"><span>دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i></span></button>
-      <button class="btn ghost" id="ioClearBtn"><span>پاک کردن لیست</span></button>
-    </div>
-
-    <div id="ioList"></div>`,
-  init(){
-    const fileInput = document.getElementById('ioInput');
-    const listEl = document.getElementById('ioList');
-    const qSlider = document.getElementById('ioQ');
-    const qVal = document.getElementById('ioQVal');
-    const targetInput = document.getElementById('ioTarget');
-    const changeFormatCheck = document.getElementById('ioChangeFormat');
-    const formatSelect = document.getElementById('ioFormat');
-    const widthInput = document.getElementById('ioWidth');
-    const heightInput = document.getElementById('ioHeight');
-    const resizeModeSelect = document.getElementById('ioResizeMode');
-    const stripExifCheck = document.getElementById('ioStripExif');
-    const bulkRenameCheck = document.getElementById('ioBulkRename');
-    const renameBox = document.getElementById('ioRenameBox');
-    const processBtn = document.getElementById('ioProcessBtn');
-    const zipBtn = document.getElementById('ioZipBtn');
-    const clearBtn = document.getElementById('ioClearBtn');
-
-    let filesData = []; 
-
-    qSlider.addEventListener('input', () => { qVal.textContent = toFa(qSlider.value); });
-    
-    // فعال/غیرفعال کردن منوی فرمت
-    changeFormatCheck.addEventListener('change', () => {
-      formatSelect.disabled = !changeFormatCheck.checked;
-      renderList();
-    });
-
-    // فعال/غیرفعال کردن باکس تغییر نام
-    bulkRenameCheck.addEventListener('change', () => {
-      renameBox.style.display = bulkRenameCheck.checked ? 'block' : 'none';
-      renderList();
-    });
-
-    // آپلود فایل
-    fileInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      files.forEach(file => {
-        if (!file.type.startsWith('image/')) return;
-        const id = 'img_' + Math.random().toString(36).substr(2, 9);
-        filesData.push({ id, originalFile: file, newBlob: null, url: URL.createObjectURL(file) });
-      });
-      fileInput.value = ''; 
-      renderList();
-    });
-
-    // پاک کردن لیست
-    clearBtn.addEventListener('click', () => {
-      filesData.forEach(f => {
-        URL.revokeObjectURL(f.url);
-        if (f.blobUrl) URL.revokeObjectURL(f.blobUrl);
-      });
-      filesData = [];
-      renderList();
-    });
-
-    // استخراج پسوند مناسب
-    function getExtension(mimeType, originalName) {
-      if (mimeType === 'image/jpeg') return 'jpg';
-      if (mimeType === 'image/png') return 'png';
-      if (mimeType === 'image/webp') return 'webp';
-      const parts = originalName.split('.');
-      return parts.length > 1 ? parts.pop() : 'jpg';
-    }
-
-    // تولید نام فایل جدید
-    function getNewFileName(originalName, index, ext) {
-      if (bulkRenameCheck.checked) {
-        const prefix = document.getElementById('ioRenamePrefix').value.trim() || 'image';
-        const start = parseInt(document.getElementById('ioRenameStart').value) || 1;
-        const pad = parseInt(document.getElementById('ioRenamePadding').value) || 0;
-        const num = String(start + index).padStart(pad, '0');
-        return `${prefix}-${num}.${ext}`;
-      } else {
-        const baseName = originalName.replace(/\.[^.]+$/, '');
-        return `${baseName}-optimized.${ext}`;
-      }
-    }
-
-    // رندر لیست عکس‌ها با پیش‌نمایش قبل و بعد
-    function renderList(){
-      if (filesData.length === 0){
-        listEl.innerHTML = '';
-        zipBtn.style.display = 'none';
-        return;
-      }
       
-      let html = '';
-      const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
-
-      filesData.forEach((item, index) => {
-        const origSize = (item.originalFile.size / 1024).toFixed(1);
-        let statusHtml = '';
-        
-        // تشخیص پسوند فعلی برای نمایش نام
-        const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
-        const ext = getExtension(actualMime, item.originalFile.name);
-        let newName = getNewFileName(item.originalFile.name, index, ext);
-        
-        if (item.newBlob){
-          const newSize = (item.newBlob.size / 1024).toFixed(1);
-          const percent = Math.max(0, Math.round((1 - (item.newBlob.size / item.originalFile.size)) * 100));
-          statusHtml = `<div class="io-sizes">
-            <span>اصلی: ${toFa(origSize)} KB</span>
-            <span class="io-green">جدید: ${toFa(newSize)} KB (${toFa(percent)}٪ کاهش)</span>
-          </div>`;
-        } else {
-          statusHtml = `<div class="io-sizes"><span>اصلی: ${toFa(origSize)} KB</span></div>`;
-        }
-
-        html += `
-          <div class="io-item" id="item_${item.id}">
-            <div class="io-thumbs">
-              <img src="${item.url}" alt="اصلی" title="اصلی">
-              ${item.newBlob ? `<i class="fa-solid fa-angles-left"></i><img src="${item.blobUrl}" alt="فشرده" title="فشرده‌شده">` : ''}
-            </div>
-            <div class="io-info">
-              <b title="${item.originalFile.name}">${item.newBlob && bulkRenameCheck.checked ? newName : item.originalFile.name}</b>
-              ${statusHtml}
-            </div>
-            ${item.newBlob ? `<button class="btn sm primary" onclick="window.downloadIoFile('${item.id}')"><span><i class="fa-solid fa-download"></i></span></button>` : ''}
-            <button class="btn sm ghost" onclick="window.removeIoFile('${item.id}')"><span><i class="fa-solid fa-xmark"></i></span></button>
-          </div>
-        `;
-      });
-      listEl.innerHTML = html;
-      
-      if (filesData.some(f => f.newBlob)) zipBtn.style.display = 'inline-flex';
-      else zipBtn.style.display = 'none';
-    }
-
-    formatSelect.addEventListener('change', renderList);
-
-    window.removeIoFile = (id) => {
-      const idx = filesData.findIndex(f => f.id === id);
-      if (idx > -1){
-        URL.revokeObjectURL(filesData[idx].url);
-        if (filesData[idx].blobUrl) URL.revokeObjectURL(filesData[idx].blobUrl);
-        filesData.splice(idx, 1);
-        renderList();
-      }
-    };
-
-    window.downloadIoFile = (id) => {
-      const index = filesData.findIndex(f => f.id === id);
-      const item = filesData[index];
-      if (item && item.newBlob){
-        const a = document.createElement('a');
-        a.href = item.blobUrl;
-        const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
-        const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
-        const ext = getExtension(actualMime, item.originalFile.name);
-        
-        a.download = getNewFileName(item.originalFile.name, index, ext);
-        a.click();
-      }
-    };
-
-    function fileToDataURL(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.readAsDataURL(file);
-      });
-    }
-    function dataURLtoBlob(dataURL) {
-      const byteString = atob(dataURL.split(',')[1]);
-      const mimeString = dataURL.split(',')[0].split(':')[1].split(';')[0];
-      const ab = new ArrayBuffer(byteString.length);
-      const ia = new Uint8Array(ab);
-      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
-      return new Blob([ab], { type: mimeString });
-    }
-    function blobToDataURL(blob) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function compressImage(fileObj, settings, index){
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement('canvas');
-          let targetW = settings.maxW || img.width;
-          let targetH = settings.maxH || img.height;
-
-          if (!settings.maxW && !settings.maxH) {
-            canvas.width = img.width;
-            canvas.height = img.height;
-          } else {
-            canvas.width = targetW;
-            canvas.height = targetH;
-          }
-
-          const ctx = canvas.getContext('2d');
-          
-          // تعیین فرمت واقعی
-          const actualMime = settings.changeFormat ? settings.format : (fileObj.originalFile.type || 'image/jpeg');
-
-          if (actualMime === 'image/jpeg'){
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-
-          if (!settings.maxW && !settings.maxH) {
-            ctx.drawImage(img, 0, 0);
-          } else {
-            if (settings.resizeMode === 'stretch') {
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            } else if (settings.resizeMode === 'contain') {
-              const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
-              const drawW = img.width * scale;
-              const drawH = img.height * scale;
-              const offsetX = (canvas.width - drawW) / 2;
-              const offsetY = (canvas.height - drawH) / 2;
-              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-            } else if (settings.resizeMode === 'cover') {
-              const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-              const drawW = img.width * scale;
-              const drawH = img.height * scale;
-              const offsetX = (canvas.width - drawW) / 2;
-              const offsetY = (canvas.height - drawH) / 2;
-              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-            }
-          }
-
-          const toBlob = (quality) => new Promise(res => canvas.toBlob(res, actualMime, quality));
-
-          const processBlob = async () => {
-            let quality = settings.quality;
-            let blob = await toBlob(quality);
-            
-            if (settings.targetSize > 0 && blob.size > settings.targetSize){
-              let minQ = 0.1, maxQ = quality, attempts = 0;
-              while (attempts < 7) { 
-                quality = (minQ + maxQ) / 2;
-                blob = await toBlob(quality);
-                if (blob.size > settings.targetSize) maxQ = quality;
-                else minQ = quality;
-                attempts++;
-              }
-            }
-
-            if (!settings.stripExif && actualMime === 'image/jpeg' && window.piexif) {
-              try {
-                const origDataURL = await fileToDataURL(fileObj.originalFile);
-                const exifObj = window.piexif.load(origDataURL);
-                if (Object.keys(exifObj['0th']).length > 0 || Object.keys(exifObj['Exif']).length > 0 || Object.keys(exifObj['GPS']).length > 0) {
-                  const exifBytes = window.piexif.dump(exifObj);
-                  const newDataURL = await blobToDataURL(blob);
-                  const insertedDataURL = window.piexif.insert(exifBytes, newDataURL);
-                  blob = dataURLtoBlob(insertedDataURL);
-                }
-              } catch(e) {}
-            }
-
-            resolve(blob);
-          };
-          
-          processBlob();
-        };
-        img.src = URL.createObjectURL(fileObj.originalFile);
-      });
-    }
-
-    processBtn.addEventListener('click', async () => {
-      if (filesData.length === 0){ toast('ابتدا عکسی انتخاب کنید'); return; }
-      
-      const settings = {
-        quality: parseInt(qSlider.value) / 100,
-        targetSize: (parseInt(targetInput.value) || 0) * 1024,
-        changeFormat: changeFormatCheck.checked,
-        format: formatSelect.value,
-        maxW: parseInt(widthInput.value) || 0,
-        maxH: parseInt(heightInput.value) || 0,
-        resizeMode: resizeModeSelect.value,
-        stripExif: stripExifCheck.checked
-      };
-
-      if (!settings.stripExif && !window.piexif) {
-        toast('آماده‌سازی برای حفظ متادیتا...');
-        await new Promise((resolve) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
-          s.onload = resolve;
-          s.onerror = resolve;
-          document.head.appendChild(s);
-        });
-      }
-
-      processBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پردازش...';
-      processBtn.disabled = true;
-
-      for (let i = 0; i < filesData.length; i++){
-        const item = filesData[i];
-        const newBlob = await compressImage(item, settings, i);
-        if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
-        item.newBlob = newBlob;
-        item.blobUrl = URL.createObjectURL(newBlob);
-        renderList(); 
-      }
-
-      processBtn.querySelector('span').innerHTML = 'شروع پردازش <i class="fa-solid fa-bolt"></i>';
-      processBtn.disabled = false;
-      toast('پردازش تمام شد ✦');
-    });
-
-    zipBtn.addEventListener('click', async () => {
-      if (typeof JSZip === 'undefined'){
-        toast('بارگذاری کتابخانه ZIP...');
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-          s.onload = resolve; s.onerror = reject;
-          document.head.appendChild(s);
-        });
-      }
-
-      zipBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> بسته‌بندی...';
-      zipBtn.disabled = true;
-
-      const zip = new JSZip();
-      let count = 0;
-
-      filesData.forEach((item, index) => {
-        if (item.newBlob){
-          const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
-          const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
-          const ext = getExtension(actualMime, item.originalFile.name);
-          
-          const fileName = getNewFileName(item.originalFile.name, index, ext);
-          zip.file(fileName, item.newBlob);
-          count++;
-        }
-      });
-
-      if (count === 0){ toast('فایلی پردازش نشده'); zipBtn.disabled = false; return; }
-
-      const content = await zip.generateAsync({ type: "blob" });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(content);
-      a.download = `images-optimized-${Date.now()}.zip`;
-      a.click();
-
-      zipBtn.querySelector('span').innerHTML = 'دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i>';
-      zipBtn.disabled = false;
-      toast('فایل ZIP دانلود شد ✦');
-    });
-  }
-});
-
-
-
-
-
-
-
-
-    
-
-TOOLS.push({
-  id:'resize', cat:'media', icon:'fa-solid fa-expand',
-  title:'تغییر اندازه و فرمت تصویر', tag:'تصویر',
-  desc:'ابعاد و فرمت تصویر را تغییر دهید.',
-  html:`<label class="file" for="rf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="rf" accept="image/*"></label>
-    <div class="frow" style="margin-top:1rem"><div class="f"><label>عرض (px)</label><input type="number" id="rw" min="1"></div><div class="f"><label>ارتفاع (px)</label><input type="number" id="rh" min="1"></div></div>
-    <label class="chk"><input type="checkbox" id="rlock" checked> قفل نسبت تصویر</label>
-    <div class="f"><label>فرمت خروجی</label><select id="rfo"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
-    <div class="btnrow"><button class="btn" id="rr"><span>تغییر بده</span></button><button class="btn ghost" id="rd"><span>دانلود</span></button></div>
-    <img class="imgp" id="rp" style="display:none" alt="">`,
-  init(){
-    const F = $('#rf'), P = $('#rp'), L = $('#rlock');
-    let orig = null, blob = null, nW = 0, nH = 0, ratio = 1;
-    F.addEventListener('change', () => {
-      orig = F.files[0]; if (!orig) return;
-      const im = new Image();
-      im.onload = () => { nW = im.naturalWidth; nH = im.naturalHeight; ratio = nW/nH; $('#rw').value = nW; $('#rh').value = nH; P.src = URL.createObjectURL(orig); P.style.display = 'block'; };
-      im.src = URL.createObjectURL(orig);
-    });
-    $('#rw').addEventListener('input', () => { if (L.checked && nW) $('#rh').value = Math.round((+$('#rw').value) / ratio); });
-    $('#rh').addEventListener('input', () => { if (L.checked && nH) $('#rw').value = Math.round((+$('#rh').value) * ratio); });
-    $('#rr').addEventListener('click', () => {
-      if (!orig){ toast('ابتدا تصویری انتخاب کنید'); return; }
-      const w = Math.max(1, +$('#rw').value || nW), h = Math.max(1, +$('#rh').value || nH), fmt = $('#rfo').value;
-      const im = new Image();
-      im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); c.toBlob(b => { blob = b; P.src = URL.createObjectURL(b); toast('آماده شد ✦'); }, fmt, .92); };
-      im.src = URL.createObjectURL(orig);
-    });
-    $('#rd').addEventListener('click', () => { if (!blob){ toast('ابتدا تغییر بدهید'); return; } download(blob, 'resized.' + $('#rfo').value.split('/')[1]); });
-  }
-});
-
-TOOLS.push({
-  id:'pick', cat:'media', icon:'fa-solid fa-eye-dropper',
-  title:'انتخاب رنگ و پالت از تصویر', tag:'تصویر',
-  desc:'رنگ دقیق یا پالت غالب تصویر را استخراج کنید.',
-  html:`<label class="file" for="pkf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b><small>روی نقطه کلیک کنید یا پالت بگیرید</small></span><input type="file" id="pkf" accept="image/*"></label>
-    <canvas id="pkc" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke);cursor:crosshair"></canvas>
-    <div class="picked" id="pko" style="display:none"><div class="csw" id="pksw"></div><div class="info"><b id="pkhex">-</b><small id="pkrgb">-</small></div><button class="btn sm" id="pkc2"><span>کپی</span></button></div>
-    <div id="pkp_wrap" style="display:none;margin-top:1.2rem">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem"><h4 style="font-size:.85rem;font-weight:800;color:var(--gold)"><i class="fa-solid fa-swatchbook"></i> پالت غالب</h4><button class="btn sm ghost" id="pkp_copy"><span>کپی همه</span></button></div>
-      <div class="palette" id="pkp_out"></div>
-    </div>
-    <div class="btnrow" style="margin-top:1rem;display:none" id="pkp_btn_wrap"><button class="btn" id="pkp_run"><span>استخراج پالت غالب <i class="fa-solid fa-wand-magic-sparkles"></i></span></button></div>
-    <div id="pkp_count_wrap" style="display:none;margin-top:.6rem"><label class="chk"><span style="font-size:.75rem">تعداد رنگ‌ها: <span id="pkp_count_val" style="color:var(--gold);font-weight:800">۶</span></span><input type="range" id="pkp_count" min="3" max="10" value="6" style="width:100%"></label></div>`,
-  init(){
-    const F = $('#pkf'), C = $('#pkc'), O = $('#pko'), SW = $('#pksw'), HX = $('#pkhex'), RG = $('#pkrgb');
-    const PW = $('#pkp_wrap'), PO = $('#pkp_out'), PBtn = $('#pkp_btn_wrap'), PC = $('#pkp_count'), PCV = $('#pkp_count_val'), PCW = $('#pkp_count_wrap');
-    const ctx = C.getContext('2d'); let last = '', imgData = null;
-    F.addEventListener('change', () => {
-      const f = F.files[0]; if (!f) return;
-      const im = new Image();
-      im.onload = () => {
-        const sc = Math.min(1, 700 / im.naturalWidth);
-        C.width = Math.floor(im.naturalWidth * sc); C.height = Math.floor(im.naturalHeight * sc);
-        ctx.drawImage(im, 0, 0, C.width, C.height);
-        imgData = ctx.getImageData(0, 0, C.width, C.height);
-        C.style.display = 'block'; O.style.display = 'none'; PW.style.display = 'none'; PBtn.style.display = 'flex'; PCW.style.display = 'block';
-        last = '';
-      };
-      im.src = URL.createObjectURL(f);
-    });
-    C.addEventListener('click', e => {
-      const r = C.getBoundingClientRect();
-      const x = Math.floor((e.clientX - r.left) * C.width / r.width), y = Math.floor((e.clientY - r.top) * C.height / r.height);
-      const p = ctx.getImageData(x, y, 1, 1).data;
-      const hx = rgbToHex(p[0], p[1], p[2]);
-      last = hx; SW.style.background = hx; HX.textContent = hx.toUpperCase(); RG.textContent = 'rgb(' + p[0] + ',' + p[1] + ',' + p[2] + ')'; O.style.display = 'flex';
-    });
-    $('#pkc2').addEventListener('click', () => { if (last) copy(last.toUpperCase(), 'کپی شد ✦'); });
-    PC.addEventListener('input', () => PCV.textContent = toFa(PC.value));
-    $('#pkp_run').addEventListener('click', () => {
-      if (!imgData){ toast('ابتدا تصویری انتخاب کنید'); return; }
-      const n = +PC.value, data = imgData.data, w = imgData.width, h = imgData.height;
-      const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 10000)));
-      const buckets = {};
-      for (let y = 0; y < h; y += step){
-        for (let x = 0; x < w; x += step){
-          const i = (y * w + x) * 4;
-          if (data[i+3] < 128) continue;
-          const key = (Math.round(data[i]/32)*32) + ',' + (Math.round(data[i+1]/32)*32) + ',' + (Math.round(data[i+2]/32)*32);
-          if (!buckets[key]) buckets[key] = {r:0,g:0,b:0,c:0};
-          buckets[key].r += data[i]; buckets[key].g += data[i+1]; buckets[key].b += data[i+2]; buckets[key].c++;
-        }
-      }
-      const arr = Object.keys(buckets).map(k => { const b = buckets[k]; return {r:Math.round(b.r/b.c),g:Math.round(b.g/b.c),b:Math.round(b.b/b.c),c:b.c}; }).sort((a,b) => b.c - a.c);
-      const picked = [];
-      for (const c of arr){ if (picked.length >= n) break; let ok = true; for (const p of picked){ const d = Math.sqrt((c.r-p.r)**2 + (c.g-p.g)**2 + (c.b-p.b)**2); if (d < 60){ ok = false; break; } } if (ok) picked.push(c); }
-      PO.innerHTML = '';
-      picked.forEach(c => { const hex = rgbToHex(c.r, c.g, c.b).toUpperCase(); const d = document.createElement('div'); d.className = 'sw'; d.style.background = hex; d.innerHTML = '<span class="cd">' + hex + '</span>'; d.addEventListener('click', () => copy(hex, 'کپی: ' + hex)); PO.appendChild(d); });
-      PW.style.display = 'block'; toast('پالت ساخته شد ✦');
-    });
-    $('#pkp_copy').addEventListener('click', () => { const codes = $$('.sw .cd', PO).map(e => e.textContent).join(', '); if (codes) copy(codes, 'پالت کپی شد ✦'); });
-  }
-});
-
-TOOLS.push({
-  id:'editor', cat:'media', icon:'fa-solid fa-sliders',
-  title:'ویرایشگر پیشرفته تصویر', tag:'تصویر',
-  desc:'روشنایی، کنتراست، اشباع، وضوح و فیلتر.',
-  html:`<label class="file" for="ef"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="ef" accept="image/*"></label>
-    <div style="margin-top:1rem">
-      <div class="f"><label>روشنایی: <span id="ebv">۱۰۰</span>٪</label><input type="range" id="eb" min="0" max="200" value="100"></div>
-      <div class="f"><label>کنتراست: <span id="ecv">۱۰۰</span>٪</label><input type="range" id="ec" min="0" max="200" value="100"></div>
-      <div class="f"><label>اشباع: <span id="esv">۱۰۰</span>٪</label><input type="range" id="es" min="0" max="200" value="100"></div>
-      <div class="f"><label>چرخش رنگ: <span id="ehv">۰</span>°</label><input type="range" id="eh" min="0" max="360" value="0"></div>
-      <div class="f"><label>بلور: <span id="eblv">۰</span>px</label><input type="range" id="ebl" min="0" max="20" value="0"></div>
-      <div class="f"><label>وضوح: <span id="eshv">۰</span>٪</label><input type="range" id="esh" min="0" max="100" value="0"></div>
-    </div>
-    <div class="btnrow"><button class="btn ghost" id="egr"><span>سیاه‌وسفید</span></button><button class="btn ghost" id="esep"><span>سِپیا</span></button><button class="btn ghost" id="ehd"><span>کیفیت بالا</span></button><button class="btn ghost" id="erst"><span>بازنشانی</span></button></div>
-    <canvas id="ecv2" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke)"></canvas>
-    <div class="btnrow" style="margin-top:1rem"><button class="btn" id="edl" style="display:none"><span>دانلود</span></button></div>`,
-  init(){
-    const F = $('#ef'), C = $('#ecv2'), ctx = C.getContext('2d');
-    let im = null, v = {b:100,c:100,s:100,h:0,bl:0,sh:0};
-    F.addEventListener('change', () => {
-      const f = F.files[0]; if (!f) return;
-      const i = new Image();
-      i.onload = () => { im = i; const sc = Math.min(1, 800 / i.naturalWidth); C.width = Math.floor(i.naturalWidth * sc); C.height = Math.floor(i.naturalHeight * sc); C.style.display = 'block'; $('#edl').style.display = 'inline-flex'; draw(); };
-      i.src = URL.createObjectURL(f);
-    });
-    function draw(){
-      if (!im) return;
-      ctx.filter = 'brightness(' + v.b + '%) contrast(' + v.c + '%) saturate(' + v.s + '%) hue-rotate(' + v.h + 'deg) blur(' + v.bl + 'px)';
-      ctx.clearRect(0, 0, C.width, C.height); ctx.drawImage(im, 0, 0, C.width, C.height); ctx.filter = 'none';
-      if (v.sh > 0){ try { const d = ctx.getImageData(0,0,C.width,C.height); const dd = d.data; const o = new Uint8ClampedArray(dd); const w = C.width, h = C.height; const amt = v.sh/100*1.2; for (let y=1;y<h-1;y++) for (let x=1;x<w-1;x++){ const idx=(y*w+x)*4; for(let ch=0;ch<3;ch++){ const ctr=o[idx+ch]*5; const nb=o[idx-w*4+ch]+o[idx+w*4+ch]+o[idx-4+ch]+o[idx+4+ch]; dd[idx+ch]=Math.max(0,Math.min(255,o[idx+ch]+(ctr-nb)*amt/4)); } } ctx.putImageData(d,0,0); } catch(e){} }
-    }
-    function bind(id,k,vid){ $('#'+id).addEventListener('input', e => { v[k] = +e.target.value; $('#'+vid).textContent = toFa(e.target.value); draw(); }); }
-    bind('eb','b','ebv'); bind('ec','c','ecv'); bind('es','s','esv'); bind('eh','h','ehv'); bind('ebl','bl','eblv'); bind('esh','sh','eshv');
-    function sync(){ $('#eb').value=v.b;$('#ebv').textContent=toFa(v.b);$('#ec').value=v.c;$('#ecv').textContent=toFa(v.c);$('#es').value=v.s;$('#esv').textContent=toFa(v.s);$('#eh').value=v.h;$('#ehv').textContent=toFa(v.h);$('#ebl').value=v.bl;$('#eblv').textContent=toFa(v.bl);$('#esh').value=v.sh;$('#eshv').textContent=toFa(v.sh);draw(); }
-    $('#egr').addEventListener('click', () => { v={b:100,c:100,s:0,h:0,bl:0,sh:0}; sync(); });
-    $('#esep').addEventListener('click', () => { v={b:105,c:95,s:70,h:35,bl:0,sh:0}; sync(); });
-    $('#ehd').addEventListener('click', () => { v={b:108,c:115,s:115,h:0,bl:0,sh:60}; sync(); });
-    $('#erst').addEventListener('click', () => { v={b:100,c:100,s:100,h:0,bl:0,sh:0}; sync(); });
-    $('#edl').addEventListener('click', () => { if (!C.width) return; C.toBlob(b => download(b, 'edited.png'), 'image/png'); });
-  }
-});
-
-TOOLS.push({
-  id:'watermark', cat:'media', icon:'fa-solid fa-stamp',
-  title:'واترمارک', tag:'تصویر',
-  desc:'متن با شفافیت و موقعیت دلخواه روی تصویر.',
-  html:`<label class="file" for="wmf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر اصلی</b></span><input type="file" id="wmf" accept="image/*"></label>
-    <div class="f" style="margin-top:1rem"><label>متن واترمارک</label><input type="text" id="wmt" value="© Mahdi Mojahed"></div>
-    <div class="frow"><div class="f"><label>اندازه: <span id="wmsv">۳۲</span>px</label><input type="range" id="wms" min="10" max="120" value="32"></div><div class="f"><label>شفافیت: <span id="wmov">۶۰</span>٪</label><input type="range" id="wmo" min="5" max="100" value="60"></div></div>
-    <div class="frow"><div class="f"><label>رنگ</label><input type="color" id="wmc" value="#ffffff"></div><div class="f"><label>موقعیت</label><select id="wmp"><option value="br" selected>پایین-راست</option><option value="bl">پایین-چپ</option><option value="tr">بالا-راست</option><option value="tl">بالا-چپ</option><option value="center">وسط</option><option value="tile">تکرار</option></select></div></div>
-    <div class="frow"><div class="f"><label>چرخش: <span id="wmrv">۰</span>°</label><input type="range" id="wmr" min="-90" max="90" value="0"></div><div class="f"><label>سایه</label><select id="wmsh"><option value="yes" selected>با سایه</option><option value="no">بدون سایه</option></select></div></div>
-    <div class="btnrow"><button class="btn" id="wmrun"><span>اعمال</span></button><button class="btn ghost" id="wmdl"><span>دانلود PNG</span></button></div>
-    <canvas id="wmcv" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke)"></canvas>`,
-  init(){
-    const F = $('#wmf'), C = $('#wmcv'), ctx = C.getContext('2d');
-    let im = null;
-    ['wms','wmo','wmr'].forEach(id => { const vid = id==='wms'?'wmsv':id==='wmo'?'wmov':'wmrv'; $('#'+id).addEventListener('input', () => { $('#'+vid).textContent = toFa($('#'+id).value); if (im) render(); }); });
-    ['wmt','wmc','wmp','wmsh'].forEach(id => $('#'+id).addEventListener('input', () => { if (im) render(); }));
-    F.addEventListener('change', () => {
-      const f = F.files[0]; if (!f) return;
-      const i = new Image();
-      i.onload = () => { im = i; const sc = Math.min(1, 800/i.naturalWidth); C.width = Math.floor(i.naturalWidth*sc); C.height = Math.floor(i.naturalHeight*sc); C.style.display = 'block'; render(); };
-      i.src = URL.createObjectURL(f);
-    });
-    function render(){
-      if (!im) return;
-      ctx.clearRect(0, 0, C.width, C.height); ctx.drawImage(im, 0, 0, C.width, C.height);
-      const text = $('#wmt').value || '', size = +$('#wms').value, color = $('#wmc').value;
-      const op = +$('#wmo').value, pos = $('#wmp').value, rot = +$('#wmr').value, sh = $('#wmsh').value;
-      const pad = Math.max(20, size);
-      if (pos === 'tile'){
-        ctx.save(); ctx.globalAlpha = op/100; ctx.font = 'bold ' + size + 'px Vazirmatn'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        if (sh === 'yes'){ ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; }
-        ctx.rotate(rot * Math.PI / 180);
-        for (let y = -C.height; y < C.height*2; y += size*4) for (let x = -C.width; x < C.width*2; x += size*12) ctx.fillText(text, x, y);
-        ctx.restore(); return;
-      }
-      let x, y;
-      if (pos==='br'){x=C.width-pad;y=C.height-pad;} else if (pos==='bl'){x=pad;y=C.height-pad;} else if (pos==='tr'){x=C.width-pad;y=pad;} else if (pos==='tl'){x=pad;y=pad;} else {x=C.width/2;y=C.height/2;}
-      ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180); ctx.font = 'bold ' + size + 'px Vazirmatn'; ctx.fillStyle = color; ctx.globalAlpha = op/100; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (sh === 'yes'){ ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2; }
-      ctx.fillText(text, 0, 0); ctx.restore();
-    }
-    $('#wmrun').addEventListener('click', render);
-    $('#wmdl').addEventListener('click', () => { if (!C.width) return; C.toBlob(b => download(b, 'watermarked.png')); });
-  }
-});
-
-    
-
-
-TOOLS.push({
-  id:'bg-remover', cat:'media', icon:'fa-solid fa-wand-magic-sparkles',
-  title:'حذف پس‌زمینه تصویر', tag:'تصویر',
-  desc:'حذف پس‌زمینه با دو روش: کلید رنگ (Chroma Key) و هوش مصنوعی سبک (برای افراد).',
-  html:`<style>
-      .bg-tabs{display:flex;gap:.4rem;margin-bottom:1rem;padding:.4rem;background:var(--panel);border:1px solid var(--stroke);border-radius:14px}
-      .bg-tab{flex:1;padding:.6rem .5rem;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;transition:.35s var(--ease)}
-      .bg-tab i{color:var(--gold);font-size:.8rem}
-      .bg-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
-      .bg-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(217,194,0,.2)}
-      .bg-pane{display:none;animation:bgFade .3s ease}
-      .bg-pane.active{display:block}
+      /* سوییچ حذف پس‌زمینه */
+      .bg-method-toggle{display:inline-flex;gap:.25rem;padding:.25rem;background:var(--panel2);border:1px solid var(--stroke);border-radius:99px;margin-bottom:1rem}
+      .bg-method{padding:.5rem .9rem;border-radius:99px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;transition:.25s}
+      .bg-method i{color:var(--gold);font-size:.72rem}
+      .bg-method:hover{color:var(--text);background:rgba(255,255,255,.04)}
+      .bg-method.active{background:var(--gold);border-color:var(--gold);color:#001830}
+      .bg-method.active i{color:#001830}
+      .bg-method-pane{display:none;animation:bgFade .3s ease}
+      .bg-method-pane.active{display:block}
       @keyframes bgFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-      
       .bg-drop{padding:1.2rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%;margin-bottom:1rem}
       .bg-drop:hover{border-color:var(--gold);background:var(--soft)}
       .bg-drop i{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:.4rem}
       .bg-drop b{font-size:.8rem;font-weight:800;display:block;margin-bottom:.2rem}
       .bg-drop small{font-size:.64rem;color:var(--muted);display:block}
       .bg-drop input{display:none}
-      
-      .bg-canvas-wrap{
-          position:relative;width:100%;border-radius:12px;overflow:hidden;
-          border:1px solid var(--stroke);margin-bottom:1rem;
-          background-image: linear-gradient(45deg, #1a1a1a 25%, transparent 25%), linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1a1a1a 75%), linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
-          background-size: 20px 20px;
-          background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-          display:flex;justify-content:center;align-items:center;min-height:200px;
-      }
+      .bg-canvas-wrap{position:relative;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--stroke);margin-bottom:1rem;background-image:linear-gradient(45deg,#1a1a1a 25%,transparent 25%),linear-gradient(-45deg,#1a1a1a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1a1a 75%),linear-gradient(-45deg,transparent 75%,#1a1a1a 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0px;display:flex;justify-content:center;align-items:center;min-height:200px}
       .bg-canvas-wrap canvas{max-width:100%;max-height:400px;display:block;transition:opacity .3s}
-      
       .bg-progress{display:none;text-align:center;padding:1rem;color:var(--gold);font-size:.8rem;font-weight:700;background:rgba(217,194,0,.1);border-radius:12px;margin-bottom:1rem;border:1px dashed rgba(217,194,0,.3)}
       .bg-progress.on{display:block}
-      
       .bg-color-pick{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}
       .bg-color-pick input[type="color"]{width:50px;height:46px;padding:.2rem;border-radius:10px;border:1px solid var(--stroke);background:var(--panel);cursor:pointer}
       .bg-color-pick .f{flex:1;margin:0}
-      
       .bg-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
       .bg-tools .btn{flex:1 1 auto;min-width:120px}
-      
       .bg-note{font-size:.68rem;color:var(--muted);line-height:1.8;background:rgba(217,194,0,.05);padding:.8rem;border-radius:10px;border-right:3px solid var(--gold);margin-top:1rem}
+      
+      /* متادیتا */
+      .md-drop{padding:1.6rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
+      .md-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .md-drop i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem}
+      .md-drop b{font-size:.85rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .md-drop small{font-size:.66rem;color:var(--muted);display:block}
+      .md-drop input{display:none}
+      .md-loader{display:none;text-align:center;padding:1.5rem;color:var(--muted);font-size:.8rem}
+      .md-loader.on{display:block}
+      .md-loader i{color:var(--gold);font-size:1.4rem;display:block;margin-bottom:.5rem;animation:mdSpin 1.5s linear infinite}
+      @keyframes mdSpin{to{transform:rotate(360deg)}}
+      .md-preview{margin-top:1rem;max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--stroke);object-fit:contain;margin-inline:auto;display:none}
+      .md-info{margin-top:1rem;display:none}
+      .md-info.on{display:block}
+      .md-section{margin-bottom:1rem;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke)}
+      .md-section h4{font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+      .md-section h4 i{font-size:.75rem}
+      .md-row{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:.6rem;padding:.45rem 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.78rem}
+      .md-row:last-child{border-bottom:0}
+      .md-row b{color:var(--muted);font-weight:700;overflow-wrap:anywhere}
+      .md-row span{color:var(--text);font-family:ui-monospace,monospace;font-size:.76rem;direction:ltr;text-align:left;overflow-wrap:anywhere;word-break:break-word}
+      .md-empty{text-align:center;padding:1.2rem;color:var(--muted);font-size:.78rem;background:var(--panel);border-radius:12px;border:1px dashed var(--stroke)}
+      .md-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+      .md-actions .btn{flex:1 1 auto;min-width:130px}
+      .md-map{margin-top:.8rem;border-radius:10px;overflow:hidden;border:1px solid var(--stroke);background:#0a1526;padding:.8rem;font-family:ui-monospace,monospace;font-size:.75rem;color:var(--gold);text-align:center;direction:ltr}
+      
+      /* اطلاعات فایل */
+      .fi-drop{padding:1.6rem 1rem;border-radius:14px;border:2px dashed rgba(217,194,0,.4);background:var(--panel);text-align:center;cursor:pointer;transition:.3s;display:block;width:100%}
+      .fi-drop:hover{border-color:var(--gold);background:var(--soft)}
+      .fi-drop i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.5rem}
+      .fi-drop b{font-size:.85rem;font-weight:800;display:block;margin-bottom:.2rem}
+      .fi-drop small{font-size:.66rem;color:var(--muted);display:block}
+      .fi-drop input{display:none}
+      .fi-loader{display:none;text-align:center;padding:1.5rem;color:var(--muted);font-size:.8rem}
+      .fi-loader.on{display:block}
+      .fi-loader i{color:var(--gold);font-size:1.4rem;display:block;margin-bottom:.5rem;animation:fiSpin 1.5s linear infinite}
+      @keyframes fiSpin{to{transform:rotate(360deg)}}
+      .fi-preview{margin-top:1rem;max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--stroke);object-fit:contain;margin-inline:auto;display:none}
+      .fi-content{margin-top:1.2rem;display:none}
+      .fi-content.on{display:block;animation:fiFade .4s ease}
+      @keyframes fiFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+      .fi-section{margin-bottom:1rem;padding:1rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke)}
+      .fi-section h4{font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+      .fi-section h4 i{font-size:.75rem}
+      .fi-row{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:.6rem;padding:.5rem 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.78rem;align-items:center}
+      .fi-row:last-child{border-bottom:0}
+      .fi-row b{color:var(--muted);font-weight:700;overflow-wrap:anywhere}
+      .fi-row span{color:var(--text);font-family:ui-monospace,monospace;font-size:.76rem;direction:ltr;text-align:left;overflow-wrap:anywhere;word-break:break-word}
+      .fi-color-dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:.4rem;border:1px solid rgba(255,255,255,.25)}
+      .fi-empty{text-align:center;padding:1.2rem;color:var(--muted);font-size:.78rem;background:var(--panel);border-radius:12px;border:1px dashed var(--stroke)}
+      .fi-map{margin-top:.6rem;padding:.9rem;border-radius:10px;background:linear-gradient(140deg,rgba(217,194,0,.1),rgba(217,194,0,.02));border:1px solid rgba(217,194,0,.3);text-align:center;font-family:ui-monospace,monospace;font-size:.8rem;color:var(--gold);direction:ltr}
+      .fi-map a{color:var(--gold);text-decoration:underline;display:block;margin-top:.35rem;font-size:.72rem;font-family:Vazirmatn,sans-serif;direction:rtl}
     </style>
     
-    <div class="bg-tabs" id="bgTabs">
-      <button class="bg-tab active" data-pane="bg-color"><i class="fa-solid fa-eye-dropper"></i> کلید رنگ</button>
-      <button class="bg-tab" data-pane="bg-ai"><i class="fa-solid fa-brain"></i> هوشمند (AI)</button>
+    <div class="img-tabs" id="imgTabs">
+      <button class="img-tab active" data-pane="img-compress"><i class="fa-solid fa-compress"></i> فشرده‌ساز</button>
+      <button class="img-tab" data-pane="img-editor"><i class="fa-solid fa-sliders"></i> ویرایشگر</button>
+      <button class="img-tab" data-pane="img-resize"><i class="fa-solid fa-expand"></i> تغییر اندازه</button>
+      <button class="img-tab" data-pane="img-watermark"><i class="fa-solid fa-stamp"></i> واترمارک</button>
+      <button class="img-tab" data-pane="img-bg"><i class="fa-solid fa-wand-magic-sparkles"></i> حذف پس‌زمینه</button>
+      <button class="img-tab" data-pane="img-pick"><i class="fa-solid fa-eye-dropper"></i> انتخاب رنگ</button>
+      <button class="img-tab" data-pane="img-metadata"><i class="fa-solid fa-shield-halved"></i> متادیتا</button>
+      <button class="img-tab" data-pane="img-fileinfo"><i class="fa-solid fa-circle-info"></i> اطلاعات فایل</button>
     </div>
 
-    <div class="bg-progress" id="bgProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...</div>
-
-    <!-- COMMON UPLOADER -->
-    <label class="bg-drop" for="bgInput">
-      <span>
-        <i class="fa-solid fa-image"></i>
-        <b>انتخاب تصویر</b>
-        <small>JPG, PNG, WebP — کاملاً در مرورگر شما</small>
-      </span>
-      <input type="file" id="bgInput" accept="image/*">
-    </label>
-
-    <!-- CANVAS PREVIEW -->
-    <div class="bg-canvas-wrap" id="bgCanvasWrap" style="display:none">
-      <canvas id="bgCanvas"></canvas>
-    </div>
-
-    <!-- TAB 1: CHROMA KEY -->
-    <div class="bg-pane active" id="bg-color">
-      <div class="bg-color-pick">
-        <input type="color" id="bgColor" value="#00ff00" title="رنگ پس‌زمینه">
-        <div class="f">
-          <label>تلورانس رنگ (دقت): <span id="bgTolVal">۳۰</span></label>
-          <input type="range" id="bgTol" min="1" max="100" value="30" disabled>
+    <!-- ۱. فشرده‌ساز -->
+    <div class="img-pane active" id="img-compress">
+      <label class="io-drop" for="ioInput"><span><i class="fa-solid fa-cloud-arrow-up"></i><b>انتخاب تصاویر (چندتایی)</b><small>JPG, PNG, WebP — کاملاً در مرورگر شما</small></span><input type="file" id="ioInput" accept="image/*" multiple></label>
+      <div class="f" style="margin-top:1rem"><label>کیفیت پایه: <span id="ioQVal">۸۰</span>٪</label><input type="range" id="ioQ" min="10" max="100" value="80"></div>
+      <div class="frow">
+        <div class="f"><label>حجم هدف (اختیاری - KB)</label><input type="number" id="ioTarget" placeholder="مثلاً 400" style="direction:ltr;text-align:right"></div>
+        <div class="f"><label class="chk" style="margin-bottom:.4rem;padding:0"><input type="checkbox" id="ioChangeFormat" checked> تغییر فرمت خروجی</label><select id="ioFormat"><option value="image/jpeg">JPG</option><option value="image/webp" selected>WebP</option><option value="image/png">PNG</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>حداکثر عرض (پیکسل)</label><input type="number" id="ioWidth" placeholder="بدون تغییر" style="direction:ltr;text-align:right"></div>
+        <div class="f"><label>حداکثر ارتفاع (پیکسل)</label><input type="number" id="ioHeight" placeholder="بدون تغییر" style="direction:ltr;text-align:right"></div>
+      </div>
+      <div class="f"><label>حالت تغییر ابعاد</label><select id="ioResizeMode"><option value="contain">حفظ نسبت — جای‌گیری در کادر</option><option value="cover">برش هوشمند — پر کردن کادر</option><option value="stretch">کشیدگی — تغییر نسبت</option></select></div>
+      <label class="chk" style="margin-bottom:.5rem"><input type="checkbox" id="ioStripExif" checked> حذف متادیتا (اطلاعات دوربین و GPS)</label>
+      <label class="chk" style="margin-bottom:.5rem"><input type="checkbox" id="ioBulkRename"> تغییر نام گروهی (Bulk Rename)</label>
+      <div id="ioRenameBox" style="display:none;padding:.8rem;background:rgba(0,24,48,.4);border-radius:12px;border:1px dashed var(--gold);margin-bottom:1rem">
+        <div class="frow">
+          <div class="f" style="margin-bottom:0"><label>پیشوند نام</label><input type="text" id="ioRenamePrefix" value="project" style="direction:ltr;text-align:right"></div>
+          <div class="f" style="margin-bottom:0"><label>شروع از شماره</label><input type="number" id="ioRenameStart" value="1" style="direction:ltr;text-align:right"></div>
+          <div class="f" style="margin-bottom:0"><label>تعداد صفر</label><input type="number" id="ioRenamePadding" value="2" min="0" max="5" style="direction:ltr;text-align:right"></div>
         </div>
       </div>
-      <div class="bg-tools">
-        <button class="btn primary" id="bgApplyColor" disabled><span>حذف رنگ <i class="fa-solid fa-wand-magic-sparkles"></i></span></button>
+      <div class="btnrow" style="margin-bottom:1rem">
+        <button class="btn primary" id="ioProcessBtn"><span>شروع پردازش <i class="fa-solid fa-bolt"></i></span></button>
+        <button class="btn ghost" id="ioZipBtn" style="display:none"><span>دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i></span></button>
+        <button class="btn ghost" id="ioClearBtn"><span>پاک کردن لیست</span></button>
       </div>
-      <p class="bg-note">رنگ پس‌زمینه را انتخاب کنید و دکمه حذف را بزنید. برای بهترین نتیجه، از تصاویری با پس‌زمینه یکدست (مثل پرده سبز یا دیوار سفید) استفاده کنید.</p>
+      <div id="ioList"></div>
     </div>
 
-    <!-- TAB 2: SMART AI -->
-    <div class="bg-pane" id="bg-ai">
-      <div class="bg-tools" style="margin-top:0">
-        <button class="btn primary" id="bgApplyAI" disabled><span>حذف هوشمند پس‌زمینه <i class="fa-solid fa-brain"></i></span></button>
+    <!-- ۲. ویرایشگر -->
+    <div class="img-pane" id="img-editor">
+      <label class="file" for="ef"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="ef" accept="image/*"></label>
+      <div style="margin-top:1rem">
+        <div class="f"><label>روشنایی: <span id="ebv">۱۰۰</span>٪</label><input type="range" id="eb" min="0" max="200" value="100"></div>
+        <div class="f"><label>کنتراست: <span id="ecv">۱۰۰</span>٪</label><input type="range" id="ec" min="0" max="200" value="100"></div>
+        <div class="f"><label>اشباع: <span id="esv">۱۰۰</span>٪</label><input type="range" id="es" min="0" max="200" value="100"></div>
+        <div class="f"><label>چرخش رنگ: <span id="ehv">۰</span>°</label><input type="range" id="eh" min="0" max="360" value="0"></div>
+        <div class="f"><label>بلور: <span id="eblv">۰</span>px</label><input type="range" id="ebl" min="0" max="20" value="0"></div>
+        <div class="f"><label>وضوح: <span id="eshv">۰</span>٪</label><input type="range" id="esh" min="0" max="100" value="0"></div>
       </div>
-      <p class="bg-note"><i class="fa-solid fa-circle-info"></i> این روش با استفاده از هوش مصنوعی سبک (حدود ۲ مگابایت)، افراد و حیوانات را به صورت خودکار تشخیص داده و پس‌زمینه را حذف می‌کند. بار اول ممکن است چند ثانیه طول بکشد.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="egr"><span>سیاه‌وسفید</span></button>
+        <button class="btn ghost" id="esep"><span>سِپیا</span></button>
+        <button class="btn ghost" id="ehd"><span>کیفیت بالا</span></button>
+        <button class="btn ghost" id="erst"><span>بازنشانی</span></button>
+      </div>
+      <canvas id="ecv2" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke)"></canvas>
+      <div class="btnrow" style="margin-top:1rem"><button class="btn" id="edl" style="display:none"><span>دانلود</span></button></div>
     </div>
 
-    <!-- ACTIONS -->
-    <div class="bg-tools" id="bgActions" style="display:none; margin-top:1rem">
-      <button class="btn ghost" id="bgReset"><span>بازگردانی <i class="fa-solid fa-rotate-left"></i></span></button>
-      <button class="btn primary" id="bgDownload"><span>دانلود PNG <i class="fa-solid fa-download"></i></span></button>
+    <!-- ۳. تغییر اندازه -->
+    <div class="img-pane" id="img-resize">
+      <label class="file" for="rf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="rf" accept="image/*"></label>
+      <div class="frow" style="margin-top:1rem">
+        <div class="f"><label>عرض (px)</label><input type="number" id="rw" min="1"></div>
+        <div class="f"><label>ارتفاع (px)</label><input type="number" id="rh" min="1"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="rlock" checked> قفل نسبت تصویر</label>
+      <div class="f"><label>فرمت خروجی</label><select id="rfo"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+      <div class="btnrow"><button class="btn" id="rr"><span>تغییر بده</span></button><button class="btn ghost" id="rd"><span>دانلود</span></button></div>
+      <img class="imgp" id="rp" style="display:none" alt="">
+    </div>
+
+    <!-- ۴. واترمارک -->
+    <div class="img-pane" id="img-watermark">
+      <label class="file" for="wmf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر اصلی</b></span><input type="file" id="wmf" accept="image/*"></label>
+      <div class="f" style="margin-top:1rem"><label>متن واترمارک</label><input type="text" id="wmt" value="© Mahdi Mojahed"></div>
+      <div class="frow">
+        <div class="f"><label>اندازه: <span id="wmsv">۳۲</span>px</label><input type="range" id="wms" min="10" max="120" value="32"></div>
+        <div class="f"><label>شفافیت: <span id="wmov">۶۰</span>٪</label><input type="range" id="wmo" min="5" max="100" value="60"></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>رنگ</label><input type="color" id="wmc" value="#ffffff"></div>
+        <div class="f"><label>موقعیت</label><select id="wmp"><option value="br" selected>پایین-راست</option><option value="bl">پایین-چپ</option><option value="tr">بالا-راست</option><option value="tl">بالا-چپ</option><option value="center">وسط</option><option value="tile">تکرار</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="f"><label>چرخش: <span id="wmrv">۰</span>°</label><input type="range" id="wmr" min="-90" max="90" value="0"></div>
+        <div class="f"><label>سایه</label><select id="wmsh"><option value="yes" selected>با سایه</option><option value="no">بدون سایه</option></select></div>
+      </div>
+      <div class="btnrow"><button class="btn" id="wmrun"><span>اعمال</span></button><button class="btn ghost" id="wmdl"><span>دانلود PNG</span></button></div>
+      <canvas id="wmcv" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke)"></canvas>
+    </div>
+
+    <!-- ۵. حذف پس‌زمینه (سوییچ داخلی) -->
+    <div class="img-pane" id="img-bg">
+      <div class="bg-method-toggle">
+        <button class="bg-method active" data-bg="color"><i class="fa-solid fa-eye-dropper"></i> کلید رنگ</button>
+        <button class="bg-method" data-bg="ai"><i class="fa-solid fa-brain"></i> هوشمند (AI)</button>
+      </div>
+      <div class="bg-progress" id="bgProgress"><i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش...</div>
+      <label class="bg-drop" for="bgInput"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b><small>JPG, PNG, WebP — کاملاً در مرورگر شما</small></span><input type="file" id="bgInput" accept="image/*"></label>
+      <div class="bg-canvas-wrap" id="bgCanvasWrap" style="display:none"><canvas id="bgCanvas"></canvas></div>
+      <div class="bg-method-pane active" id="bg-pane-color">
+        <div class="bg-color-pick">
+          <input type="color" id="bgColor" value="#00ff00" title="رنگ پس‌زمینه">
+          <div class="f"><label>تلورانس رنگ (دقت): <span id="bgTolVal">۳۰</span></label><input type="range" id="bgTol" min="1" max="100" value="30" disabled></div>
+        </div>
+        <div class="bg-tools"><button class="btn primary" id="bgApplyColor" disabled><span>حذف رنگ <i class="fa-solid fa-wand-magic-sparkles"></i></span></button></div>
+        <p class="bg-note">رنگ پس‌زمینه را انتخاب کنید و دکمه حذف را بزنید. برای بهترین نتیجه، از تصاویری با پس‌زمینه یکدست استفاده کنید.</p>
+      </div>
+      <div class="bg-method-pane" id="bg-pane-ai">
+        <div class="bg-tools" style="margin-top:0"><button class="btn primary" id="bgApplyAI" disabled><span>حذف هوشمند پس‌زمینه <i class="fa-solid fa-brain"></i></span></button></div>
+        <p class="bg-note"><i class="fa-solid fa-circle-info"></i> این روش با استفاده از هوش مصنوعی سبک (حدود ۲ مگابایت)، افراد و حیوانات را به صورت خودکار تشخیص داده و پس‌زمینه را حذف می‌کند.</p>
+      </div>
+      <div class="bg-tools" id="bgActions" style="display:none;margin-top:1rem">
+        <button class="btn ghost" id="bgReset"><span>بازگردانی <i class="fa-solid fa-rotate-left"></i></span></button>
+        <button class="btn primary" id="bgDownload"><span>دانلود PNG <i class="fa-solid fa-download"></i></span></button>
+      </div>
+    </div>
+
+    <!-- ۶. انتخاب رنگ و پالت -->
+    <div class="img-pane" id="img-pick">
+      <label class="file" for="pkf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b><small>روی نقطه کلیک کنید یا پالت بگیرید</small></span><input type="file" id="pkf" accept="image/*"></label>
+      <canvas id="pkc" style="display:none;max-width:100%;border-radius:12px;margin-top:1rem;border:1px solid var(--stroke);cursor:crosshair"></canvas>
+      <div class="picked" id="pko" style="display:none"><div class="csw" id="pksw"></div><div class="info"><b id="pkhex">-</b><small id="pkrgb">-</small></div><button class="btn sm" id="pkc2"><span>کپی</span></button></div>
+      <div id="pkp_wrap" style="display:none;margin-top:1.2rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem"><h4 style="font-size:.85rem;font-weight:800;color:var(--gold)"><i class="fa-solid fa-swatchbook"></i> پالت غالب</h4><button class="btn sm ghost" id="pkp_copy"><span>کپی همه</span></button></div>
+        <div class="palette" id="pkp_out"></div>
+      </div>
+      <div class="btnrow" style="margin-top:1rem;display:none" id="pkp_btn_wrap"><button class="btn" id="pkp_run"><span>استخراج پالت غالب <i class="fa-solid fa-wand-magic-sparkles"></i></span></button></div>
+      <div id="pkp_count_wrap" style="display:none;margin-top:.6rem"><label class="chk"><span style="font-size:.75rem">تعداد رنگ‌ها: <span id="pkp_count_val" style="color:var(--gold);font-weight:800">۶</span></span><input type="range" id="pkp_count" min="3" max="10" value="6" style="width:100%"></label></div>
+    </div>
+
+    <!-- ۷. متادیتا -->
+    <div class="img-pane" id="img-metadata">
+      <label class="md-drop" for="mdFile"><span><i class="fa-solid fa-file-shield"></i><b>انتخاب فایل تصویری</b><small>JPEG، PNG، WebP — همه چیز در مرورگر پردازش می‌شود</small></span><input type="file" id="mdFile" accept="image/*"></label>
+      <div class="md-loader" id="mdLoader"><i class="fa-solid fa-circle-notch"></i> در حال تحلیل فایل...</div>
+      <img class="md-preview" id="mdPreview" alt="">
+      <div class="md-info" id="mdInfo"></div>
+      <div class="md-actions" id="mdActions" style="display:none"><button class="btn primary" id="mdClean"><span>حذف متادیتا و دانلود <i class="fa-solid fa-eraser"></i></span></button></div>
+      <p class="hint">توجه: حذف متادیتا فقط از فایل‌های JPEG به‌صورت کامل پشتیبانی می‌شود.</p>
+    </div>
+
+    <!-- ۸. اطلاعات کامل تصویر -->
+    <div class="img-pane" id="img-fileinfo">
+      <label class="fi-drop" for="fiFile"><span><i class="fa-solid fa-file-image"></i><b>انتخاب فایل تصویری</b><small>JPEG، PNG، WebP، GIF — همه چیز در مرورگر پردازش می‌شود</small></span><input type="file" id="fiFile" accept="image/*"></label>
+      <div class="fi-loader" id="fiLoader"><i class="fa-solid fa-circle-notch"></i> در حال تحلیل فایل...</div>
+      <img class="fi-preview" id="fiPreview" alt="">
+      <div class="fi-content" id="fiContent"></div>
     </div>`,
   init(){
-    const fileInput = document.getElementById('bgInput');
-    const canvasWrap = document.getElementById('bgCanvasWrap');
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const progress = document.getElementById('bgProgress');
-    const actions = document.getElementById('bgActions');
-    
-    let originalImage = null;
-    let imgLoaded = false;
-
-    // تغییر تب‌ها
-    document.querySelectorAll('#bgTabs .bg-tab').forEach(tab => {
+    // ═══ مدیریت تب‌های اصلی ═══
+    document.querySelectorAll('#imgTabs .img-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('#bgTabs .bg-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.bg-pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('#imgTabs .img-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.img-pane').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById(tab.dataset.pane).classList.add('active');
       });
     });
 
-    // آپلود تصویر
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if(!file) return;
-      
-      const img = new Image();
-      img.onload = () => {
-        originalImage = img;
-        imgLoaded = true;
-        
-        // تنظیم سایز کانواس بر اساس تصویر اصلی
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0);
-        
-        canvasWrap.style.display = 'flex';
-        actions.style.display = 'flex';
-        
-        document.getElementById('bgApplyColor').disabled = false;
-        document.getElementById('bgApplyAI').disabled = false;
-        document.getElementById('bgTol').disabled = false;
-        
-        e.target.value = '';
-      };
-      img.src = URL.createObjectURL(file);
-    });
+    // ═══ ابزار ۱: فشرده‌ساز تصویر ═══
+    (function(){
+      const fileInput = document.getElementById('ioInput');
+      const listEl = document.getElementById('ioList');
+      const qSlider = document.getElementById('ioQ');
+      const qVal = document.getElementById('ioQVal');
+      const targetInput = document.getElementById('ioTarget');
+      const changeFormatCheck = document.getElementById('ioChangeFormat');
+      const formatSelect = document.getElementById('ioFormat');
+      const widthInput = document.getElementById('ioWidth');
+      const heightInput = document.getElementById('ioHeight');
+      const resizeModeSelect = document.getElementById('ioResizeMode');
+      const stripExifCheck = document.getElementById('ioStripExif');
+      const bulkRenameCheck = document.getElementById('ioBulkRename');
+      const renameBox = document.getElementById('ioRenameBox');
+      const processBtn = document.getElementById('ioProcessBtn');
+      const zipBtn = document.getElementById('ioZipBtn');
+      const clearBtn = document.getElementById('ioClearBtn');
+      let filesData = [];
 
-    // بازگردانی
-    document.getElementById('bgReset').addEventListener('click', () => {
-      if(!originalImage) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(originalImage, 0, 0);
-      toast('تصویر بازگردانی شد');
-    });
+      qSlider.addEventListener('input', () => { qVal.textContent = toFa(qSlider.value); });
+      changeFormatCheck.addEventListener('change', () => { formatSelect.disabled = !changeFormatCheck.checked; renderList(); });
+      bulkRenameCheck.addEventListener('change', () => { renameBox.style.display = bulkRenameCheck.checked ? 'block' : 'none'; renderList(); });
 
-    // دانلود
-    document.getElementById('bgDownload').addEventListener('click', () => {
-      if(!imgLoaded) return;
-      canvas.toBlob((blob) => {
-        download(blob, 'removed-bg.png');
-        toast('تصویر دانلود شد ✦');
-      }, 'image/png');
-    });
+      fileInput.addEventListener('change', (e) => {
+        Array.from(e.target.files).forEach(file => {
+          if (!file.type.startsWith('image/')) return;
+          const id = 'img_' + Math.random().toString(36).substr(2, 9);
+          filesData.push({ id, originalFile: file, newBlob: null, url: URL.createObjectURL(file) });
+        });
+        fileInput.value = '';
+        renderList();
+      });
 
-    // ==========================================
-    // 1. CHROMA KEY (حذف رنگ)
-    // ==========================================
-    const tolSlider = document.getElementById('bgTol');
-    tolSlider.addEventListener('input', (e) => {
-      document.getElementById('bgTolVal').textContent = toFa(e.target.value);
-    });
+      clearBtn.addEventListener('click', () => {
+        filesData.forEach(f => { URL.revokeObjectURL(f.url); if (f.blobUrl) URL.revokeObjectURL(f.blobUrl); });
+        filesData = []; renderList();
+      });
 
-    document.getElementById('bgApplyColor').addEventListener('click', () => {
-      if(!imgLoaded) return;
-      
-      const hex = document.getElementById('bgColor').value;
-      const r = parseInt(hex.substr(1,2), 16);
-      const g = parseInt(hex.substr(3,2), 16);
-      const b = parseInt(hex.substr(5,2), 16);
-      const tol = parseInt(tolSlider.value);
-      const tolSq = tol * tol * 3; // مربع فاصله برای سرعت بیشتر
+      function getExtension(mimeType, originalName) {
+        if (mimeType === 'image/jpeg') return 'jpg';
+        if (mimeType === 'image/png') return 'png';
+        if (mimeType === 'image/webp') return 'webp';
+        const parts = originalName.split('.'); return parts.length > 1 ? parts.pop() : 'jpg';
+      }
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(originalImage, 0, 0);
-      
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const dr = data[i] - r;
-        const dg = data[i+1] - g;
-        const db = data[i+2] - b;
-        const distSq = dr*dr + dg*dg + db*db;
-        
-        if (distSq < tolSq) {
-          data[i+3] = 0; // شفاف کردن
+      function getNewFileName(originalName, index, ext) {
+        if (bulkRenameCheck.checked) {
+          const prefix = document.getElementById('ioRenamePrefix').value.trim() || 'image';
+          const start = parseInt(document.getElementById('ioRenameStart').value) || 1;
+          const pad = parseInt(document.getElementById('ioRenamePadding').value) || 0;
+          const num = String(start + index).padStart(pad, '0');
+          return `${prefix}-${num}.${ext}`;
+        } else {
+          const baseName = originalName.replace(/\.[^.]+$/, '');
+          return `${baseName}-optimized.${ext}`;
         }
       }
-      ctx.putImageData(imageData, 0, 0);
-      toast('رنگ پس‌زمینه حذف شد ✦');
-    });
 
-    // ==========================================
-    // 2. SMART AI (MediaPipe)
-    // ==========================================
-    const loadScript = (url, globalVar) => new Promise((resolve, reject) => {
-      if (window[globalVar]) return resolve();
-      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
-    });
-
-    document.getElementById('bgApplyAI').addEventListener('click', async () => {
-      if(!imgLoaded) return;
-      
-      const btn = document.getElementById('bgApplyAI');
-      btn.disabled = true;
-      progress.classList.add('on');
-      progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری مدل هوش مصنوعی (حدود ۲ مگابایت)...';
-
-      try {
-        // لود کتابخانه MediaPipe
-        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js', 'SelfieSegmentation');
-        
-        progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش تصویر با هوش مصنوعی...';
-
-        const segmenter = new SelfieSegmentation({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+      function renderList(){
+        if (filesData.length === 0){ listEl.innerHTML = ''; zipBtn.style.display = 'none'; return; }
+        let html = '';
+        const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
+        filesData.forEach((item, index) => {
+          const origSize = (item.originalFile.size / 1024).toFixed(1);
+          const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
+          const ext = getExtension(actualMime, item.originalFile.name);
+          let newName = getNewFileName(item.originalFile.name, index, ext);
+          let statusHtml = '';
+          if (item.newBlob){
+            const newSize = (item.newBlob.size / 1024).toFixed(1);
+            const percent = Math.max(0, Math.round((1 - (item.newBlob.size / item.originalFile.size)) * 100));
+            statusHtml = `<div class="io-sizes"><span>اصلی: ${toFa(origSize)} KB</span><span class="io-green">جدید: ${toFa(newSize)} KB (${toFa(percent)}٪ کاهش)</span></div>`;
+          } else {
+            statusHtml = `<div class="io-sizes"><span>اصلی: ${toFa(origSize)} KB</span></div>`;
+          }
+          html += `<div class="io-item" id="item_${item.id}">
+            <div class="io-thumbs"><img src="${item.url}" alt="اصلی" title="اصلی">${item.newBlob ? `<i class="fa-solid fa-angles-left"></i><img src="${item.blobUrl}" alt="فشرده" title="فشرده‌شده">` : ''}</div>
+            <div class="io-info"><b title="${item.originalFile.name}">${item.newBlob && bulkRenameCheck.checked ? newName : item.originalFile.name}</b>${statusHtml}</div>
+            ${item.newBlob ? `<button class="btn sm primary" onclick="window.downloadIoFile('${item.id}')"><span><i class="fa-solid fa-download"></i></span></button>` : ''}
+            <button class="btn sm ghost" onclick="window.removeIoFile('${item.id}')"><span><i class="fa-solid fa-xmark"></i></span></button>
+          </div>`;
         });
+        listEl.innerHTML = html;
+        zipBtn.style.display = filesData.some(f => f.newBlob) ? 'inline-flex' : 'none';
+      }
 
-        segmenter.setOptions({ modelSelection: 1 }); // 1 = Landscape (دقت بالاتر)
+      formatSelect.addEventListener('change', renderList);
 
-        segmenter.onResults((results) => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          // ابتدا ماسک را رسم می‌کنیم
-          ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
-          
-          // حالت blending را تنظیم می‌کنیم تا فقط سوژه باقی بماند
-          ctx.globalCompositeOperation = 'source-in';
-          ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
-          
-          // بازگرداندن حالت پیش‌فرض
-          ctx.globalCompositeOperation = 'source-over';
-          
+      window.removeIoFile = (id) => {
+        const idx = filesData.findIndex(f => f.id === id);
+        if (idx > -1){ URL.revokeObjectURL(filesData[idx].url); if (filesData[idx].blobUrl) URL.revokeObjectURL(filesData[idx].blobUrl); filesData.splice(idx, 1); renderList(); }
+      };
+      window.downloadIoFile = (id) => {
+        const index = filesData.findIndex(f => f.id === id);
+        const item = filesData[index];
+        if (item && item.newBlob){
+          const a = document.createElement('a');
+          a.href = item.blobUrl;
+          const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
+          const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
+          const ext = getExtension(actualMime, item.originalFile.name);
+          a.download = getNewFileName(item.originalFile.name, index, ext);
+          a.click();
+        }
+      };
+
+      function fileToDataURL(file) {
+        return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.readAsDataURL(file); });
+      }
+      function dataURLtoBlob(dataURL) {
+        const byteString = atob(dataURL.split(',')[1]);
+        const mimeString = dataURL.split(',')[0].split(':')[1].split(';')[0];
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+        return new Blob([ab], { type: mimeString });
+      }
+      function blobToDataURL(blob) {
+        return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.readAsDataURL(blob); });
+      }
+
+      async function compressImage(fileObj, settings, index){
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = async () => {
+            const canvas = document.createElement('canvas');
+            let targetW = settings.maxW || img.width;
+            let targetH = settings.maxH || img.height;
+            if (!settings.maxW && !settings.maxH) { canvas.width = img.width; canvas.height = img.height; }
+            else { canvas.width = targetW; canvas.height = targetH; }
+            const ctx = canvas.getContext('2d');
+            const actualMime = settings.changeFormat ? settings.format : (fileObj.originalFile.type || 'image/jpeg');
+            if (actualMime === 'image/jpeg'){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            if (!settings.maxW && !settings.maxH) { ctx.drawImage(img, 0, 0); }
+            else {
+              if (settings.resizeMode === 'stretch') { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); }
+              else if (settings.resizeMode === 'contain') {
+                const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+                const drawW = img.width * scale, drawH = img.height * scale;
+                ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+              } else if (settings.resizeMode === 'cover') {
+                const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+                const drawW = img.width * scale, drawH = img.height * scale;
+                ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+              }
+            }
+            const toBlob = (quality) => new Promise(res => canvas.toBlob(res, actualMime, quality));
+            const processBlob = async () => {
+              let quality = settings.quality;
+              let blob = await toBlob(quality);
+              if (settings.targetSize > 0 && blob.size > settings.targetSize){
+                let minQ = 0.1, maxQ = quality, attempts = 0;
+                while (attempts < 7) {
+                  quality = (minQ + maxQ) / 2;
+                  blob = await toBlob(quality);
+                  if (blob.size > settings.targetSize) maxQ = quality;
+                  else minQ = quality;
+                  attempts++;
+                }
+              }
+              if (!settings.stripExif && actualMime === 'image/jpeg' && window.piexif) {
+                try {
+                  const origDataURL = await fileToDataURL(fileObj.originalFile);
+                  const exifObj = window.piexif.load(origDataURL);
+                  if (Object.keys(exifObj['0th']).length > 0 || Object.keys(exifObj['Exif']).length > 0 || Object.keys(exifObj['GPS']).length > 0) {
+                    const exifBytes = window.piexif.dump(exifObj);
+                    const newDataURL = await blobToDataURL(blob);
+                    const insertedDataURL = window.piexif.insert(exifBytes, newDataURL);
+                    blob = dataURLtoBlob(insertedDataURL);
+                  }
+                } catch(e) {}
+              }
+              resolve(blob);
+            };
+            processBlob();
+          };
+          img.src = URL.createObjectURL(fileObj.originalFile);
+        });
+      }
+
+      processBtn.addEventListener('click', async () => {
+        if (filesData.length === 0){ toast('ابتدا عکسی انتخاب کنید'); return; }
+        const settings = {
+          quality: parseInt(qSlider.value) / 100,
+          targetSize: (parseInt(targetInput.value) || 0) * 1024,
+          changeFormat: changeFormatCheck.checked,
+          format: formatSelect.value,
+          maxW: parseInt(widthInput.value) || 0,
+          maxH: parseInt(heightInput.value) || 0,
+          resizeMode: resizeModeSelect.value,
+          stripExif: stripExifCheck.checked
+        };
+        if (!settings.stripExif && !window.piexif) {
+          toast('آماده‌سازی برای حفظ متادیتا...');
+          await new Promise((resolve) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
+            s.onload = resolve; s.onerror = resolve;
+            document.head.appendChild(s);
+          });
+        }
+        processBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پردازش...';
+        processBtn.disabled = true;
+        for (let i = 0; i < filesData.length; i++){
+          const item = filesData[i];
+          const newBlob = await compressImage(item, settings, i);
+          if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+          item.newBlob = newBlob;
+          item.blobUrl = URL.createObjectURL(newBlob);
+          renderList();
+        }
+        processBtn.querySelector('span').innerHTML = 'شروع پردازش <i class="fa-solid fa-bolt"></i>';
+        processBtn.disabled = false;
+        toast('پردازش تمام شد ✦');
+      });
+
+      zipBtn.addEventListener('click', async () => {
+        if (typeof JSZip === 'undefined'){
+          toast('بارگذاری کتابخانه ZIP...');
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+            s.onload = resolve; s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        zipBtn.querySelector('span').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> بسته‌بندی...';
+        zipBtn.disabled = true;
+        const zip = new JSZip();
+        let count = 0;
+        filesData.forEach((item, index) => {
+          if (item.newBlob){
+            const activeFormat = changeFormatCheck.checked ? formatSelect.value : 'original';
+            const actualMime = activeFormat === 'original' ? item.originalFile.type : activeFormat;
+            const ext = getExtension(actualMime, item.originalFile.name);
+            zip.file(getNewFileName(item.originalFile.name, index, ext), item.newBlob);
+            count++;
+          }
+        });
+        if (count === 0){ toast('فایلی پردازش نشده'); zipBtn.disabled = false; return; }
+        const content = await zip.generateAsync({ type: "blob" });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(content);
+        a.download = `images-optimized-${Date.now()}.zip`;
+        a.click();
+        zipBtn.querySelector('span').innerHTML = 'دانلود همه (ZIP) <i class="fa-solid fa-file-zipper"></i>';
+        zipBtn.disabled = false;
+        toast('فایل ZIP دانلود شد ✦');
+      });
+    })();
+
+    // ═══ ابزار ۲: ویرایشگر ═══
+    (function(){
+      const F = $('#ef'), C = $('#ecv2'), ctx = C.getContext('2d');
+      let im = null, v = {b:100,c:100,s:100,h:0,bl:0,sh:0};
+      F.addEventListener('change', () => {
+        const f = F.files[0]; if (!f) return;
+        const i = new Image();
+        i.onload = () => { im = i; const sc = Math.min(1, 800 / i.naturalWidth); C.width = Math.floor(i.naturalWidth * sc); C.height = Math.floor(i.naturalHeight * sc); C.style.display = 'block'; $('#edl').style.display = 'inline-flex'; draw(); };
+        i.src = URL.createObjectURL(f);
+      });
+      function draw(){
+        if (!im) return;
+        ctx.filter = 'brightness(' + v.b + '%) contrast(' + v.c + '%) saturate(' + v.s + '%) hue-rotate(' + v.h + 'deg) blur(' + v.bl + 'px)';
+        ctx.clearRect(0, 0, C.width, C.height); ctx.drawImage(im, 0, 0, C.width, C.height); ctx.filter = 'none';
+        if (v.sh > 0){ try { const d = ctx.getImageData(0,0,C.width,C.height); const dd = d.data; const o = new Uint8ClampedArray(dd); const w = C.width, h = C.height; const amt = v.sh/100*1.2; for (let y=1;y<h-1;y++) for (let x=1;x<w-1;x++){ const idx=(y*w+x)*4; for(let ch=0;ch<3;ch++){ const ctr=o[idx+ch]*5; const nb=o[idx-w*4+ch]+o[idx+w*4+ch]+o[idx-4+ch]+o[idx+4+ch]; dd[idx+ch]=Math.max(0,Math.min(255,o[idx+ch]+(ctr-nb)*amt/4)); } } ctx.putImageData(d,0,0); } catch(e){} }
+      }
+      function bind(id,k,vid){ $('#'+id).addEventListener('input', e => { v[k] = +e.target.value; $('#'+vid).textContent = toFa(e.target.value); draw(); }); }
+      bind('eb','b','ebv'); bind('ec','c','ecv'); bind('es','s','esv'); bind('eh','h','ehv'); bind('ebl','bl','eblv'); bind('esh','sh','eshv');
+      function sync(){ $('#eb').value=v.b;$('#ebv').textContent=toFa(v.b);$('#ec').value=v.c;$('#ecv').textContent=toFa(v.c);$('#es').value=v.s;$('#esv').textContent=toFa(v.s);$('#eh').value=v.h;$('#ehv').textContent=toFa(v.h);$('#ebl').value=v.bl;$('#eblv').textContent=toFa(v.bl);$('#esh').value=v.sh;$('#eshv').textContent=toFa(v.sh);draw(); }
+      $('#egr').addEventListener('click', () => { v={b:100,c:100,s:0,h:0,bl:0,sh:0}; sync(); });
+      $('#esep').addEventListener('click', () => { v={b:105,c:95,s:70,h:35,bl:0,sh:0}; sync(); });
+      $('#ehd').addEventListener('click', () => { v={b:108,c:115,s:115,h:0,bl:0,sh:60}; sync(); });
+      $('#erst').addEventListener('click', () => { v={b:100,c:100,s:100,h:0,bl:0,sh:0}; sync(); });
+      $('#edl').addEventListener('click', () => { if (!C.width) return; C.toBlob(b => download(b, 'edited.png'), 'image/png'); });
+    })();
+
+    // ═══ ابزار ۳: تغییر اندازه ═══
+    (function(){
+      const F = $('#rf'), P = $('#rp'), L = $('#rlock');
+      let orig = null, blob = null, nW = 0, nH = 0, ratio = 1;
+      F.addEventListener('change', () => {
+        orig = F.files[0]; if (!orig) return;
+        const im = new Image();
+        im.onload = () => { nW = im.naturalWidth; nH = im.naturalHeight; ratio = nW/nH; $('#rw').value = nW; $('#rh').value = nH; P.src = URL.createObjectURL(orig); P.style.display = 'block'; };
+        im.src = URL.createObjectURL(orig);
+      });
+      $('#rw').addEventListener('input', () => { if (L.checked && nW) $('#rh').value = Math.round((+$('#rw').value) / ratio); });
+      $('#rh').addEventListener('input', () => { if (L.checked && nH) $('#rw').value = Math.round((+$('#rh').value) * ratio); });
+      $('#rr').addEventListener('click', () => {
+        if (!orig){ toast('ابتدا تصویری انتخاب کنید'); return; }
+        const w = Math.max(1, +$('#rw').value || nW), h = Math.max(1, +$('#rh').value || nH), fmt = $('#rfo').value;
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); c.toBlob(b => { blob = b; P.src = URL.createObjectURL(b); toast('آماده شد ✦'); }, fmt, .92); };
+        im.src = URL.createObjectURL(orig);
+      });
+      $('#rd').addEventListener('click', () => { if (!blob){ toast('ابتدا تغییر بدهید'); return; } download(blob, 'resized.' + $('#rfo').value.split('/')[1]); });
+    })();
+
+    // ═══ ابزار ۴: واترمارک ═══
+    (function(){
+      const F = $('#wmf'), C = $('#wmcv'), ctx = C.getContext('2d');
+      let im = null;
+      ['wms','wmo','wmr'].forEach(id => { const vid = id==='wms'?'wmsv':id==='wmo'?'wmov':'wmrv'; $('#'+id).addEventListener('input', () => { $('#'+vid).textContent = toFa($('#'+id).value); if (im) render(); }); });
+      ['wmt','wmc','wmp','wmsh'].forEach(id => $('#'+id).addEventListener('input', () => { if (im) render(); }));
+      F.addEventListener('change', () => {
+        const f = F.files[0]; if (!f) return;
+        const i = new Image();
+        i.onload = () => { im = i; const sc = Math.min(1, 800/i.naturalWidth); C.width = Math.floor(i.naturalWidth*sc); C.height = Math.floor(i.naturalHeight*sc); C.style.display = 'block'; render(); };
+        i.src = URL.createObjectURL(f);
+      });
+      function render(){
+        if (!im) return;
+        ctx.clearRect(0, 0, C.width, C.height); ctx.drawImage(im, 0, 0, C.width, C.height);
+        const text = $('#wmt').value || '', size = +$('#wms').value, color = $('#wmc').value;
+        const op = +$('#wmo').value, pos = $('#wmp').value, rot = +$('#wmr').value, sh = $('#wmsh').value;
+        const pad = Math.max(20, size);
+        if (pos === 'tile'){
+          ctx.save(); ctx.globalAlpha = op/100; ctx.font = 'bold ' + size + 'px Vazirmatn'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (sh === 'yes'){ ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; }
+          ctx.rotate(rot * Math.PI / 180);
+          for (let y = -C.height; y < C.height*2; y += size*4) for (let x = -C.width; x < C.width*2; x += size*12) ctx.fillText(text, x, y);
+          ctx.restore(); return;
+        }
+        let x, y;
+        if (pos==='br'){x=C.width-pad;y=C.height-pad;} else if (pos==='bl'){x=pad;y=C.height-pad;} else if (pos==='tr'){x=C.width-pad;y=pad;} else if (pos==='tl'){x=pad;y=pad;} else {x=C.width/2;y=C.height/2;}
+        ctx.save(); ctx.translate(x,y); ctx.rotate(rot*Math.PI/180); ctx.font = 'bold ' + size + 'px Vazirmatn'; ctx.fillStyle = color; ctx.globalAlpha = op/100; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (sh === 'yes'){ ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 2; }
+        ctx.fillText(text, 0, 0); ctx.restore();
+      }
+      $('#wmrun').addEventListener('click', render);
+      $('#wmdl').addEventListener('click', () => { if (!C.width) return; C.toBlob(b => download(b, 'watermarked.png')); });
+    })();
+
+    // ═══ ابزار ۵: حذف پس‌زمینه ═══
+    (function(){
+      const fileInput = document.getElementById('bgInput');
+      const canvasWrap = document.getElementById('bgCanvasWrap');
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const progress = document.getElementById('bgProgress');
+      const actions = document.getElementById('bgActions');
+      let originalImage = null, imgLoaded = false;
+
+      document.querySelectorAll('.bg-method').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.bg-method').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.bg-method-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('bg-pane-' + btn.dataset.bg).classList.add('active');
+        });
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const img = new Image();
+        img.onload = () => {
+          originalImage = img; imgLoaded = true;
+          canvas.width = img.width; canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          canvasWrap.style.display = 'flex';
+          actions.style.display = 'flex';
+          document.getElementById('bgApplyColor').disabled = false;
+          document.getElementById('bgApplyAI').disabled = false;
+          document.getElementById('bgTol').disabled = false;
+          e.target.value = '';
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
+      document.getElementById('bgReset').addEventListener('click', () => {
+        if(!originalImage) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(originalImage, 0, 0);
+        toast('تصویر بازگردانی شد');
+      });
+
+      document.getElementById('bgDownload').addEventListener('click', () => {
+        if(!imgLoaded) return;
+        canvas.toBlob((blob) => { download(blob, 'removed-bg.png'); toast('تصویر دانلود شد ✦'); }, 'image/png');
+      });
+
+      const tolSlider = document.getElementById('bgTol');
+      tolSlider.addEventListener('input', (e) => { document.getElementById('bgTolVal').textContent = toFa(e.target.value); });
+
+      document.getElementById('bgApplyColor').addEventListener('click', () => {
+        if(!imgLoaded) return;
+        const hex = document.getElementById('bgColor').value;
+        const r = parseInt(hex.substr(1,2), 16), g = parseInt(hex.substr(3,2), 16), b = parseInt(hex.substr(5,2), 16);
+        const tol = parseInt(tolSlider.value); const tolSq = tol * tol * 3;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(originalImage, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const dr = data[i] - r, dg = data[i+1] - g, db = data[i+2] - b;
+          if (dr*dr + dg*dg + db*db < tolSq) data[i+3] = 0;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        toast('رنگ پس‌زمینه حذف شد ✦');
+      });
+
+      const loadScript = (url, globalVar) => new Promise((resolve, reject) => {
+        if (window[globalVar]) return resolve();
+        const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
+      });
+
+      document.getElementById('bgApplyAI').addEventListener('click', async () => {
+        if(!imgLoaded) return;
+        const btn = document.getElementById('bgApplyAI');
+        btn.disabled = true;
+        progress.classList.add('on');
+        progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری مدل هوش مصنوعی (حدود ۲ مگابایت)...';
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js', 'SelfieSegmentation');
+          progress.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال پردازش تصویر با هوش مصنوعی...';
+          const segmenter = new SelfieSegmentation({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}` });
+          segmenter.setOptions({ modelSelection: 1 });
+          segmenter.onResults((results) => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'source-in';
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'source-over';
+            progress.classList.remove('on');
+            btn.disabled = false;
+            toast('پس‌زمینه با هوش مصنوعی حذف شد ✦');
+          });
+          await segmenter.send({ image: originalImage });
+        } catch (e) {
+          console.error(e);
+          toast('خطا در بارگذاری مدل. ممکن است شبکه شما CDN را مسدود کرده باشد.');
           progress.classList.remove('on');
           btn.disabled = false;
-          toast('پس‌زمینه با هوش مصنوعی حذف شد ✦');
-        });
+        }
+      });
+    })();
 
-        await segmenter.send({ image: originalImage });
-        
-      } catch (e) {
-        console.error(e);
-        toast('خطا در بارگذاری مدل. ممکن است شبکه شما CDN را مسدود کرده باشد.');
-        progress.classList.remove('on');
-        btn.disabled = false;
+    // ═══ ابزار ۶: انتخاب رنگ ═══
+    (function(){
+      const F = $('#pkf'), C = $('#pkc'), O = $('#pko'), SW = $('#pksw'), HX = $('#pkhex'), RG = $('#pkrgb');
+      const PW = $('#pkp_wrap'), PO = $('#pkp_out'), PBtn = $('#pkp_btn_wrap'), PC = $('#pkp_count'), PCV = $('#pkp_count_val'), PCW = $('#pkp_count_wrap');
+      const ctx = C.getContext('2d'); let last = '', imgData = null;
+      F.addEventListener('change', () => {
+        const f = F.files[0]; if (!f) return;
+        const im = new Image();
+        im.onload = () => {
+          const sc = Math.min(1, 700 / im.naturalWidth);
+          C.width = Math.floor(im.naturalWidth * sc); C.height = Math.floor(im.naturalHeight * sc);
+          ctx.drawImage(im, 0, 0, C.width, C.height);
+          imgData = ctx.getImageData(0, 0, C.width, C.height);
+          C.style.display = 'block'; O.style.display = 'none'; PW.style.display = 'none'; PBtn.style.display = 'flex'; PCW.style.display = 'block';
+          last = '';
+        };
+        im.src = URL.createObjectURL(f);
+      });
+      C.addEventListener('click', e => {
+        const r = C.getBoundingClientRect();
+        const x = Math.floor((e.clientX - r.left) * C.width / r.width), y = Math.floor((e.clientY - r.top) * C.height / r.height);
+        const p = ctx.getImageData(x, y, 1, 1).data;
+        const hx = rgbToHex(p[0], p[1], p[2]);
+        last = hx; SW.style.background = hx; HX.textContent = hx.toUpperCase(); RG.textContent = 'rgb(' + p[0] + ',' + p[1] + ',' + p[2] + ')'; O.style.display = 'flex';
+      });
+      $('#pkc2').addEventListener('click', () => { if (last) copy(last.toUpperCase(), 'کپی شد ✦'); });
+      PC.addEventListener('input', () => PCV.textContent = toFa(PC.value));
+      $('#pkp_run').addEventListener('click', () => {
+        if (!imgData){ toast('ابتدا تصویری انتخاب کنید'); return; }
+        const n = +PC.value, data = imgData.data, w = imgData.width, h = imgData.height;
+        const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 10000)));
+        const buckets = {};
+        for (let y = 0; y < h; y += step){
+          for (let x = 0; x < w; x += step){
+            const i = (y * w + x) * 4;
+            if (data[i+3] < 128) continue;
+            const key = (Math.round(data[i]/32)*32) + ',' + (Math.round(data[i+1]/32)*32) + ',' + (Math.round(data[i+2]/32)*32);
+            if (!buckets[key]) buckets[key] = {r:0,g:0,b:0,c:0};
+            buckets[key].r += data[i]; buckets[key].g += data[i+1]; buckets[key].b += data[i+2]; buckets[key].c++;
+          }
+        }
+        const arr = Object.keys(buckets).map(k => { const b = buckets[k]; return {r:Math.round(b.r/b.c),g:Math.round(b.g/b.c),b:Math.round(b.b/b.c),c:b.c}; }).sort((a,b) => b.c - a.c);
+        const picked = [];
+        for (const c of arr){ if (picked.length >= n) break; let ok = true; for (const p of picked){ const d = Math.sqrt((c.r-p.r)**2 + (c.g-p.g)**2 + (c.b-p.b)**2); if (d < 60){ ok = false; break; } } if (ok) picked.push(c); }
+        PO.innerHTML = '';
+        picked.forEach(c => { const hex = rgbToHex(c.r, c.g, c.b).toUpperCase(); const d = document.createElement('div'); d.className = 'sw'; d.style.background = hex; d.innerHTML = '<span class="cd">' + hex + '</span>'; d.addEventListener('click', () => copy(hex, 'کپی: ' + hex)); PO.appendChild(d); });
+        PW.style.display = 'block'; toast('پالت ساخته شد ✦');
+      });
+      $('#pkp_copy').addEventListener('click', () => { const codes = $$('.sw .cd', PO).map(e => e.textContent).join(', '); if (codes) copy(codes, 'پالت کپی شد ✦'); });
+    })();
+
+    // ═══ ابزار ۷: متادیتا ═══
+    (function(){
+      let piexifLoaded = null;
+      function loadPiexif(){
+        if (window.piexif) return Promise.resolve(window.piexif);
+        if (piexifLoaded) return piexifLoaded;
+        piexifLoaded = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
+          s.onload = () => resolve(window.piexif);
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        return piexifLoaded;
       }
-    });
+      const fileEl = document.getElementById('mdFile');
+      const loader = document.getElementById('mdLoader');
+      const preview = document.getElementById('mdPreview');
+      const info = document.getElementById('mdInfo');
+      const actions = document.getElementById('mdActions');
+      let currentFile = null, currentDataURL = null;
+
+      function degToDMS(deg){
+        if (!Array.isArray(deg) || deg.length < 2) return null;
+        const d = deg[0][0] / deg[0][1], m = deg[1][0] / deg[1][1], s = deg[2] ? deg[2][0] / deg[2][1] : 0;
+        return d + '° ' + m + "' " + s.toFixed(1) + '"';
+      }
+      const LABELS = { Make:'سازنده', Model:'مدل', Software:'نرم‌افزار', DateTime:'تاریخ و زمان', DateTimeOriginal:'تاریخ ثبت', DateTimeDigitized:'تاریخ دیجیتالی شدن', ExposureTime:'زمان نوردهی', FNumber:'عدد دیافراگم', ISO:'ISO', ISOSpeedRatings:'ISO', FocalLength:'فاصله کانونی', Flash:'فلاش', Orientation:'جهت‌گیری', ExifImageWidth:'عرض تصویر', ExifImageHeight:'ارتفاع تصویر', LensModel:'مدل لنز', LensMake:'سازنده لنز', Artist:'هنرمند', Copyright:'کپی‌رایت', ImageDescription:'توضیح تصویر', UserComment:'نظر کاربر', GPSLatitude:'عرض جغرافیایی', GPSLongitude:'طول جغرافیایی', GPSAltitude:'ارتفاع', GPSLatitudeRef:'نیم‌کره شمالی/جنوبی', GPSLongitudeRef:'نیم‌کره شرقی/غربی', GPSDateStamp:'تاریخ GPS', GPSTimeStamp:'زمان GPS' };
+      function labelFor(k){ return LABELS[k] || k; }
+      function renderRow(key, value){
+        const label = labelFor(key);
+        let v = value;
+        if (Array.isArray(v) && key.indexOf('GPS') === 0 && v[0] && Array.isArray(v[0])) v = degToDMS(v);
+        if (Array.isArray(v)) v = v.map(x => Array.isArray(x) ? (x[0] + '/' + x[1]) : x).join(', ');
+        return '<div class="md-row"><b>' + esc(label) + '</b><span>' + esc(String(v)) + '</span></div>';
+      }
+      function analyze(dataURL){
+        info.classList.add('on'); info.innerHTML = '';
+        if (!/^data:image\/jpeg/.test(dataURL)){ info.innerHTML = '<div class="md-empty">این فرمت از تحلیل EXIF پشتیبانی نمی‌کند.<br>فایل‌های JPEG را انتخاب کنید.</div>'; return; }
+        let exif = null;
+        try { const exifObj = window.piexif ? window.piexif.load(dataURL) : null; if (exifObj && exifObj['0th']) exif = exifObj; }
+        catch(e){ info.innerHTML = '<div class="md-empty">هیچ متادیتای قابل خواندنی در این فایل وجود ندارد.</div>'; return; }
+        if (!exif){ info.innerHTML = '<div class="md-empty">این فایل هیچ متادیتای EXIF ندارد.</div>'; return; }
+        let html = '';
+        const zeroth = exif['0th'] || {};
+        const zerothMap = { 271:'Make', 272:'Model', 305:'Software', 306:'DateTime', 270:'ImageDescription', 274:'Orientation', 315:'Artist', 33432:'Copyright' };
+        const mainItems = [];
+        for (const k in zerothMap){ if (zeroth[k] !== undefined){ let v = zeroth[k]; if (v instanceof Uint8Array || (v && v.byteLength)) v = '[داده دودویی]'; mainItems.push(renderRow(zerothMap[k], v)); } }
+        if (mainItems.length) html += '<div class="md-section"><h4><i class="fa-solid fa-camera"></i> اطلاعات دوربین</h4>' + mainItems.join('') + '</div>';
+        const exifIfd = exif['Exif'] || {};
+        const exifMap = { 33434:'ExposureTime', 33437:'FNumber', 34855:'ISO', 37386:'FocalLength', 36867:'DateTimeOriginal', 36868:'DateTimeDigitized', 37377:'ShutterSpeedValue', 37378:'ApertureValue', 37380:'ExposureBiasValue', 41986:'ExposureMode', 41987:'WhiteBalance', 42036:'LensModel', 42035:'LensMake', 36864:'ExifVersion', 37500:'UserComment' };
+        const exifItems = [];
+        for (const k in exifMap){
+          if (exifIfd[k] !== undefined){
+            let v = exifIfd[k];
+            if (v instanceof Uint8Array) v = '[داده دودویی]';
+            if (k == 33434 && Array.isArray(v) && v.length === 2) v = (v[0] / v[1]).toFixed(4) + ' s';
+            else if (k == 33437 && Array.isArray(v) && v.length === 2) v = 'f/' + (v[0] / v[1]).toFixed(2);
+            else if (k == 37386 && Array.isArray(v) && v.length === 2) v = (v[0] / v[1]).toFixed(2) + ' mm';
+            exifItems.push(renderRow(exifMap[k], v));
+          }
+        }
+        if (exifItems.length) html += '<div class="md-section"><h4><i class="fa-solid fa-sliders"></i> تنظیمات عکس</h4>' + exifItems.join('') + '</div>';
+        const gps = exif['GPS'] || {};
+        const gpsMap = { 1:'GPSLatitudeRef', 2:'GPSLatitude', 3:'GPSLongitudeRef', 4:'GPSLongitude', 5:'GPSAltitude', 6:'GPSAltitude', 7:'GPSTimeStamp', 29:'GPSDateStamp' };
+        const gpsItems = []; let lat = null, lon = null;
+        for (const k in gpsMap){
+          if (gps[k] !== undefined){
+            let v = gps[k];
+            if (k == 2){ lat = degToDMS(v); const ref = gps[1] || ''; gpsItems.push('<div class="md-row"><b>عرض جغرافیایی</b><span>' + esc(ref + ' ' + lat) + '</span></div>'); }
+            else if (k == 4){ lon = degToDMS(v); const ref = gps[3] || ''; gpsItems.push('<div class="md-row"><b>طول جغرافیایی</b><span>' + esc(ref + ' ' + lon) + '</span></div>'); }
+            else if (k != 1 && k != 3){ let val = v; if (Array.isArray(val)) val = val.map(x => Array.isArray(x) ? (x[0] + '/' + x[1]) : x).join(', '); gpsItems.push(renderRow(gpsMap[k], val)); }
+          }
+        }
+        if (gpsItems.length){
+          html += '<div class="md-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی (GPS)</h4>' + gpsItems.join('');
+          if (lat && lon) html += '<div class="md-map">' + lat + ' , ' + lon + '</div>';
+          html += '</div>';
+        }
+        const iptc = exif['1st'] || {};
+        const iptcItems = [];
+        for (const k in iptc){ if (iptc[k] !== undefined && iptc[k] !== '') iptcItems.push(renderRow('IPTC_' + k, iptc[k])); }
+        if (iptcItems.length) html += '<div class="md-section"><h4><i class="fas fa-tags"></i> متادیتای IPTC</h4>' + iptcItems.join('') + '</div>';
+        let total = 0;
+        ['0th','Exif','GPS','1st'].forEach(ifd => { if (exif[ifd]) total += Object.keys(exif[ifd]).filter(k => !isNaN(parseInt(k))).length; });
+        html = '<div class="rinfo"><div>تعداد فیلدهای متادیتا: <b>' + toFa(total) + '</b></div><div>حجم فایل: <b>' + fmtBytes(currentFile.size) + '</b></div></div>' + html;
+        if (total === 0) html += '<div class="md-empty">هیچ متادیتای پرمعنایی یافت نشد.</div>';
+        info.innerHTML = html;
+      }
+      fileEl.addEventListener('change', async () => {
+        const f = fileEl.files[0]; if (!f) return;
+        currentFile = f;
+        preview.src = URL.createObjectURL(f);
+        preview.style.display = 'block';
+        info.classList.remove('on'); actions.style.display = 'none';
+        loader.classList.add('on');
+        try { await loadPiexif(); }
+        catch(e){ loader.classList.remove('on'); info.classList.add('on'); info.innerHTML = '<div class="md-empty">کتابخانه تحلیل بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>'; return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          currentDataURL = reader.result;
+          try { analyze(currentDataURL); }
+          catch(e){ console.error(e); info.innerHTML = '<div class="md-empty">خطا در تحلیل فایل.</div>'; }
+          loader.classList.remove('on');
+          actions.style.display = 'flex';
+        };
+        reader.readAsDataURL(f);
+      });
+      document.getElementById('mdClean').addEventListener('click', () => {
+        if (!currentFile){ toast('ابتدا یک تصویر انتخاب کنید'); return; }
+        if (!/^data:image\/jpeg/.test(currentDataURL)){ toast('حذف متادیتا فقط برای JPEG پشتیبانی می‌شود'); return; }
+        try {
+          const cleanDataURL = window.piexif.remove(currentDataURL);
+          const byteString = atob(cleanDataURL.split(',')[1]);
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+          const blob = new Blob([ab], {type:'image/jpeg'});
+          const baseName = currentFile.name.replace(/\.[^.]+$/, '');
+          download(blob, baseName + '-clean.jpg');
+          toast('فایل پاک‌شده دانلود شد ✦');
+        } catch(e){ console.error(e); toast('خطا در حذف متادیتا'); }
+      });
+    })();
+
+    // ═══ ابزار ۸: اطلاعات کامل تصویر ═══
+    (function(){
+      const fileEl = document.getElementById('fiFile');
+      const loader = document.getElementById('fiLoader');
+      const preview = document.getElementById('fiPreview');
+      const content = document.getElementById('fiContent');
+      let piexifLoaded = null;
+      function loadPiexif(){
+        if (window.piexif) return Promise.resolve(window.piexif);
+        if (piexifLoaded) return piexifLoaded;
+        piexifLoaded = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js';
+          s.onload = () => resolve(window.piexif);
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        return piexifLoaded;
+      }
+      function esc2(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function fmtBytes(b){ if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(2) + ' KB'; if (b < 1073741824) return (b/1048576).toFixed(2) + ' MB'; return (b/1073741824).toFixed(2) + ' GB'; }
+      function rgbToHex2(r,g,b){ return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+      function degToDMS(deg){
+        if (!Array.isArray(deg) || deg.length < 2) return null;
+        const d = deg[0][0] / deg[0][1], m = deg[1][0] / deg[1][1], s = deg[2] ? deg[2][0] / deg[2][1] : 0;
+        return d + '° ' + m + "' " + s.toFixed(1) + '"';
+      }
+      async function analyzeGeneral(file, imgEl){
+        const w = imgEl.naturalWidth, h = imgEl.naturalHeight;
+        const gcd = (a,b) => b ? gcd(b, a%b) : a;
+        const g = gcd(w, h);
+        const mimeMap = { 'image/jpeg':'JPEG', 'image/png':'PNG', 'image/webp':'WebP', 'image/gif':'GIF', 'image/bmp':'BMP', 'image/svg+xml':'SVG', 'image/avif':'AVIF', 'image/heic':'HEIC', 'image/heif':'HEIF', 'image/tiff':'TIFF', 'image/x-icon':'ICO' };
+        let format = mimeMap[file.type] || '';
+        if (!format){ const n = file.name.toLowerCase(); const m = n.match(/\.([a-z0-9]+)$/); format = m ? m[1].toUpperCase() : 'نامشخص'; }
+        let html = '<div class="fi-section"><h4><i class="fa-solid fa-circle-info"></i> اطلاعات عمومی</h4>';
+        html += '<div class="fi-row"><b>نام فایل</b><span>' + esc2(file.name) + '</span></div>';
+        html += '<div class="fi-row"><b>حجم فایل</b><span>' + fmtBytes(file.size) + ' (' + file.size.toLocaleString('en-US') + ' بایت)</span></div>';
+        html += '<div class="fi-row"><b>نوع MIME</b><span>' + esc2(file.type || 'نامشخص') + '</span></div>';
+        html += '<div class="fi-row"><b>فرمت</b><span>' + format + '</span></div>';
+        if (file.lastModified){
+          const d = new Date(file.lastModified);
+          const [jy, jm, jd] = gregToJalali(d.getFullYear(), d.getMonth()+1, d.getDate());
+          const time = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+          html += '<div class="fi-row"><b>آخرین تغییر</b><span>' + toFa(jd) + '/' + toFa(jm) + '/' + toFa(jy) + ' — ' + toFa(time) + '</span></div>';
+        }
+        html += '</div>';
+        html += '<div class="fi-section"><h4><i class="fa-solid fa-ruler-combined"></i> ابعاد و اندازه</h4>';
+        html += '<div class="fi-row"><b>عرض</b><span>' + toFa(w) + ' پیکسل</span></div>';
+        html += '<div class="fi-row"><b>ارتفاع</b><span>' + toFa(h) + ' پیکسل</span></div>';
+        html += '<div class="fi-row"><b>ابعاد کامل</b><span>' + toFa(w) + ' × ' + toFa(h) + '</span></div>';
+        html += '<div class="fi-row"><b>تعداد کل پیکسل</b><span>' + (w * h).toLocaleString('en-US') + '</span></div>';
+        html += '<div class="fi-row"><b>نسبت ابعاد</b><span>' + (w/g) + ':' + (h/g) + '</span></div>';
+        if (w && h) html += '<div class="fi-row"><b>مگاپیکسل</b><span>' + (w * h / 1000000).toFixed(2) + ' MP</span></div>';
+        html += '</div>';
+        try {
+          const sw = Math.min(250, w), sh = Math.min(250, h);
+          const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+          const cx = c.getContext('2d'); cx.drawImage(imgEl, 0, 0, sw, sh);
+          const data = cx.getImageData(0, 0, sw, sh).data;
+          const colorSet = new Set();
+          let rS = 0, gS = 0, bS = 0, cnt = 0, hasAlpha = false, minL = 255, maxL = 0;
+          for (let i = 0; i < data.length; i += 4){
+            if (data[i+3] < 250) hasAlpha = true;
+            if (data[i+3] < 128) continue;
+            colorSet.add((data[i]>>3) + ',' + (data[i+1]>>3) + ',' + (data[i+2]>>3));
+            rS += data[i]; gS += data[i+1]; bS += data[i+2];
+            const lum = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+            if (lum < minL) minL = lum;
+            if (lum > maxL) maxL = lum;
+            cnt++;
+          }
+          html += '<div class="fi-section"><h4><i class="fa-solid fa-palette"></i> تحلیل رنگ</h4>';
+          if (cnt > 0){
+            const avg = rgbToHex2(rS/cnt, gS/cnt, bS/cnt);
+            html += '<div class="fi-row"><b>تعداد رنگ‌های یکتا</b><span>~' + colorSet.size.toLocaleString('en-US') + '</span></div>';
+            html += '<div class="fi-row"><b>رنگ میانگین</b><span>' + avg + '<span class="fi-color-dot" style="background:' + avg + '"></span></span></div>';
+            html += '<div class="fi-row"><b>محدوده روشنایی</b><span>' + Math.round(minL) + ' تا ' + Math.round(maxL) + '</span></div>';
+            const range = maxL - minL;
+            const contrast = range > 180 ? 'کنتراست بالا' : range > 100 ? 'کنتراست متوسط' : 'کنتراست پایین';
+            html += '<div class="fi-row"><b>کنتراست تصویر</b><span>' + contrast + '</span></div>';
+          }
+          html += '<div class="fi-row"><b>شفافیت</b><span>' + (hasAlpha ? 'دارد (کانال آلفا)' : 'ندارد') + '</span></div>';
+          html += '</div>';
+        } catch(e){ console.warn('color analysis failed', e); }
+        return html;
+      }
+      async function analyzeExif(dataURL, file){
+        const isJpeg = /^data:image\/jpeg/.test(dataURL);
+        if (!isJpeg) return '';
+        let exifObj = null;
+        try { exifObj = window.piexif ? window.piexif.load(dataURL) : null; } catch(e){ return ''; }
+        if (!exifObj) return '';
+        const zeroth = exifObj['0th'] || {}, exifIfd = exifObj['Exif'] || {}, gps = exifObj['GPS'] || {}, iptc = exifObj['1st'] || {};
+        let html = '';
+        const cameraItems = [];
+        const cameraMap = { 271:'سازنده دوربین', 272:'مدل دوربین', 305:'نرم‌افزار', 306:'تاریخ و زمان', 270:'توضیح تصویر', 315:'عکاس', 33432:'کپی‌رایت', 274:'جهت‌گیری' };
+        const orientationMap = { 1:'عادی', 2:'آینه افقی', 3:'چرخش ۱۸۰ درجه', 4:'آینه عمودی', 5:'چرخش ۹۰ درجه + آینه', 6:'چرخش ۹۰ درجه CW', 7:'چرخش ۲۷۰ درجه + آینه', 8:'چرخش ۲۷۰ درجه CW' };
+        for (const k in cameraMap){
+          if (zeroth[k] !== undefined && zeroth[k] !== ''){
+            let v = zeroth[k];
+            if (k == 274 && orientationMap[v]) v = orientationMap[v];
+            if (v instanceof Uint8Array || (v && v.byteLength)) v = '[داده دودویی]';
+            cameraItems.push('<div class="fi-row"><b>' + cameraMap[k] + '</b><span>' + esc2(String(v)) + '</span></div>');
+          }
+        }
+        const exifMap = { 33434:'زمان نوردهی', 33437:'دیافراگم', 34855:'ISO', 37386:'فاصله کانونی', 36867:'تاریخ ثبت اصلی', 36868:'تاریخ دیجیتالی', 41986:'حالت نوردهی', 41987:'تعادل رنگ سفید', 37377:'سرعت شاتر', 37378:'روزنه', 37380:'جبران نوردهی', 42036:'مدل لنز', 42035:'سازنده لنز', 36864:'نسخه EXIF', 37500:'نظر کاربر', 41985:'حالت نوردهی خودکار' };
+        const exposureMap = {0:'خودکار', 1:'دستی', 2:'براکتینگ خودکار'};
+        const wbMap = {0:'خودکار', 1:'دستی'};
+        const exifItems = [];
+        for (const k in exifMap){
+          if (exifIfd[k] !== undefined && exifIfd[k] !== ''){
+            let v = exifIfd[k];
+            if (v instanceof Uint8Array) v = '[داده دودویی]';
+            if (k == 33434 && Array.isArray(v) && v.length === 2){ const sec = v[0] / v[1]; v = sec < 1 ? '1/' + Math.round(1/sec) + ' ثانیه' : sec.toFixed(2) + ' ثانیه'; }
+            else if (k == 33437 && Array.isArray(v) && v.length === 2) v = 'f/' + (v[0] / v[1]).toFixed(2);
+            else if (k == 37386 && Array.isArray(v) && v.length === 2) v = (v[0] / v[1]).toFixed(2) + ' میلی‌متر';
+            else if (k == 41986 && exposureMap[v]) v = exposureMap[v];
+            else if (k == 41987 && wbMap[v]) v = wbMap[v];
+            else if (k == 37500 && v instanceof Uint8Array){ try { v = new TextDecoder('utf-8').decode(v).replace(/\0/g, '').trim(); } catch(e){ v = '[نظر کاربر]'; } }
+            exifItems.push('<div class="fi-row"><b>' + exifMap[k] + '</b><span>' + esc2(String(v)) + '</span></div>');
+          }
+        }
+        if (cameraItems.length || exifItems.length){
+          html += '<div class="fi-section"><h4><i class="fa-solid fa-camera"></i> دوربین و تنظیمات عکس</h4>' + cameraItems.join('') + exifItems.join('') + '</div>';
+        }
+        const gpsItems = [];
+        let lat = null, lon = null, latRef = '', lonRef = '';
+        if (gps[1]) latRef = gps[1];
+        if (gps[3]) lonRef = gps[3];
+        if (gps[2]) lat = degToDMS(gps[2]);
+        if (gps[4]) lon = degToDMS(gps[4]);
+        if (lat) gpsItems.push('<div class="fi-row"><b>عرض جغرافیایی</b><span>' + esc2(latRef + ' ' + lat) + '</span></div>');
+        if (lon) gpsItems.push('<div class="fi-row"><b>طول جغرافیایی</b><span>' + esc2(lonRef + ' ' + lon) + '</span></div>');
+        if (gps[5] !== undefined){ const alt = gps[5]; const a = Array.isArray(alt) && alt.length === 2 ? (alt[0] / alt[1]).toFixed(1) : alt; gpsItems.push('<div class="fi-row"><b>ارتفاع</b><span>' + a + ' متر</span></div>'); }
+        if (gps[29]) gpsItems.push('<div class="fi-row"><b>تاریخ GPS</b><span>' + esc2(gps[29]) + '</span></div>');
+        if (gps[7] && Array.isArray(gps[7])){
+          const h = gps[7][0][0] / gps[7][0][1], m = gps[7][1][0] / gps[7][1][1], s = gps[7][2][0] / gps[7][2][1];
+          const time = String(Math.floor(h)).padStart(2,'0') + ':' + String(Math.floor(m)).padStart(2,'0') + ':' + String(Math.floor(s)).padStart(2,'0');
+          gpsItems.push('<div class="fi-row"><b>زمان GPS</b><span>' + time + ' UTC</span></div>');
+        }
+        if (gps[6] && gps[5]) gpsItems.push('<div class="fi-row"><b>وضعیت ارتفاع</b><span>' + esc2(gps[6] === 0 ? 'بالای سطح دریا' : 'زیر سطح دریا') + '</span></div>');
+        if (gpsItems.length){
+          html += '<div class="fi-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی (GPS)</h4>' + gpsItems.join('');
+          if (lat && lon){
+            const dms2dec = (deg, ref) => { if (!deg) return 0; const parts = deg.split(/[^\d.]+/).filter(Boolean).map(parseFloat); const dec = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600; return ref && (ref === 'S' || ref === 'W') ? -dec : dec; };
+            const latDec = dms2dec(lat, latRef), lonDec = dms2dec(lon, lonRef);
+            html += '<div class="fi-map">' + latDec.toFixed(6) + ', ' + lonDec.toFixed(6) + '<a href="https://www.google.com/maps?q=' + latDec + ',' + lonDec + '" target="_blank" rel="noopener">مشاهده روی نقشه گوگل ↗</a></div>';
+          }
+          html += '</div>';
+        } else {
+          html += '<div class="fi-section"><h4><i class="fa-solid fa-location-dot"></i> موقعیت مکانی</h4><div class="fi-empty">این تصویر هیچ اطلاعات GPS ندارد.</div></div>';
+        }
+        const iptcItems = [];
+        const iptcMap = { 90:'شهر', 92:'زیرعنوان', 95:'استان', 100:'کشور', 101:'کد کشور', 105:'عنوان', 110:'اعتبار', 115:'منبع', 116:'کپی‌رایت', 120:'عنوان', 122:'نویسنده', 40:'دستورالعمل' };
+        for (const k in iptcMap){ if (iptc[k] !== undefined && iptc[k] !== '') iptcItems.push('<div class="fi-row"><b>' + iptcMap[k] + '</b><span>' + esc2(String(iptc[k])) + '</span></div>'); }
+        if (iptcItems.length) html += '<div class="fi-section"><h4><i class="fa-solid fa-tags"></i> متادیتای IPTC</h4>' + iptcItems.join('') + '</div>';
+        return html;
+      }
+      async function analyzePngChunks(file){
+        if (!/\.png$/i.test(file.name) && file.type !== 'image/png') return '';
+        try {
+          const buffer = await file.arrayBuffer();
+          const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+          const sig = [137,80,78,71,13,10,26,10];
+          for (let i = 0; i < 8; i++) if (bytes[i] !== sig[i]) return '';
+          let offset = 8, bitDepth = 0, colorType = 0, interlace = 0, dpi = null;
+          const texts = [], chunkTypes = [];
+          const colorTypes = {0:'Grayscale', 2:'RGB', 3:'Indexed', 4:'Grayscale + Alpha', 6:'RGBA'};
+          while (offset < bytes.length - 12){
+            const len = view.getUint32(offset, false);
+            const type = String.fromCharCode(bytes[offset+4], bytes[offset+5], bytes[offset+6], bytes[offset+7]);
+            chunkTypes.push(type);
+            if (type === 'IHDR'){ bitDepth = bytes[offset+8]; colorType = bytes[offset+9]; interlace = bytes[offset+12]; }
+            else if (type === 'pHYs'){ const ppuX = view.getUint32(offset+8, false); const unit = bytes[offset+16]; if (unit === 1) dpi = Math.round(ppuX * 0.0254); }
+            else if (type === 'tEXt' || type === 'iTXt'){ let text = ''; const start = offset + 8; for (let i = start; i < offset + 8 + len && i < bytes.length; i++){ const b = bytes[i]; if (b === 0) break; text += (b >= 32 && b < 127) ? String.fromCharCode(b) : ' '; } if (text.trim()) texts.push(text.trim()); }
+            offset += 12 + len;
+            if (type === 'IEND') break;
+          }
+          let html = '<div class="fi-section"><h4><i class="fa-solid fa-image"></i> ساختار PNG</h4>';
+          html += '<div class="fi-row"><b>عمق رنگ</b><span>' + bitDepth + ' بیت</span></div>';
+          html += '<div class="fi-row"><b>حالت رنگ</b><span>' + (colorTypes[colorType] || ('نوع ' + colorType)) + '</span></div>';
+          html += '<div class="fi-row"><b>درهم‌بافی</b><span>' + (interlace === 1 ? 'Adam7' : 'بدون') + '</span></div>';
+          if (dpi) html += '<div class="fi-row"><b>رزولوشن</b><span>' + dpi + ' DPI</span></div>';
+          if (texts.length) html += '<div class="fi-row"><b>متادیتای متنی</b><span>' + esc2(texts.join(' | ').substring(0, 200)) + '</span></div>';
+          html += '<div class="fi-row"><b>تعداد Chunks</b><span>' + chunkTypes.length + '</span></div></div>';
+          return html;
+        } catch(e){ return ''; }
+      }
+      fileEl.addEventListener('change', async () => {
+        const f = fileEl.files[0]; if (!f) return;
+        content.classList.remove('on'); loader.classList.add('on'); preview.style.display = 'none';
+        const url = URL.createObjectURL(f);
+        preview.src = url; preview.style.display = 'block';
+        if (/^image\/jpeg/.test(f.type)){ try { await loadPiexif(); } catch(e){} }
+        const imgEl = new Image();
+        imgEl.onload = async () => {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              const general = await analyzeGeneral(f, imgEl);
+              const exif = await analyzeExif(reader.result, f);
+              const png = await analyzePngChunks(f);
+              let header = '';
+              if (exif){ header = '<div class="rinfo" style="margin-bottom:1rem"><div><i class="fa-solid fa-camera"></i> متادیتای دوربین شناسایی شد</div></div>'; }
+              content.innerHTML = header + exif + general + png;
+              content.classList.add('on');
+            } catch(e){ console.error(e); content.innerHTML = '<div class="fi-empty">خطا در تحلیل فایل.</div>'; content.classList.add('on'); }
+            loader.classList.remove('on');
+          };
+          reader.readAsDataURL(f);
+        };
+        imgEl.onerror = () => { loader.classList.remove('on'); content.innerHTML = '<div class="fi-empty">فایل تصویری معتبر نیست یا فرمت آن پشتیبانی نمی‌شود.</div>'; content.classList.add('on'); };
+        imgEl.src = url;
+      });
+    })();
   }
 });
+
+
+
+
+
+
+    
 
 
     
