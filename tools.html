@@ -7721,6 +7721,31 @@ renderGrid('all');
   setTimeout(initStickyToolbar, 300);
   setTimeout(processAllCards, 500);
 
+
+
+
+  // ═══════════════════════════════════════════════════════════
+// ۴. منطق باز و بسته شدن سرچ در حالت چسبیده
+// ═══════════════════════════════════════════════════════════
+const searchContainer = document.getElementById('searchContainer');
+if (searchContainer) {
+  searchContainer.addEventListener('click', (e) => {
+    // فقط اگر در حالت استیکی هستیم و روی خود کادر کلیک شده
+    if (document.getElementById('toolbarSticky').classList.contains('is-stuck')) {
+      searchContainer.classList.add('expanded');
+      document.getElementById('searchInput').focus();
+    }
+  });
+
+  // بسته شدن وقتی کاربر جای دیگری کلیک می‌کند
+  document.addEventListener('click', (e) => {
+    if (!searchContainer.contains(e.target) && !e.target.closest('.filter')) {
+      searchContainer.classList.remove('expanded');
+    }
+  });
+}
+
+  
 })();
 
 
