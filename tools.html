@@ -509,6 +509,106 @@ footer a{color:var(--gold);font-weight:700}
 @media (max-width: 640px) {
   .sticky-toolbar { top: 70px; }
 }
+
+
+/* ══════ استایل نوار چسبان (Sticky Toolbar) ══════ */
+.toolbar-sticky {
+  position: relative;
+  z-index: 90;
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+}
+
+/* وقتی از صفحه رد شد، این کلاس فعال می‌شود */
+.toolbar-sticky.is-stuck {
+  position: fixed;
+  top: 80px; /* ارتفاع هدر سایت */
+  left: 0;
+  right: 0;
+  background: rgba(0, 13, 24, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--stroke);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* تنظیمات داخل نوار چسبان */
+.toolbar-sticky.is-stuck .wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.toolbar-sticky.is-stuck .search {
+  margin: 0;
+  max-width: 300px;
+  flex-shrink: 0;
+}
+
+.toolbar-sticky.is-stuck .filters {
+  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  justify-content: flex-start;
+  margin: 0;
+  padding-bottom: 2px;
+}
+
+.toolbar-sticky.is-stuck .filters::-webkit-scrollbar { display: none; }
+.toolbar-sticky.is-stuck .filter { flex: 0 0 auto; }
+
+/* مخصوص موبایل */
+@media (max-width: 640px) {
+  .toolbar-sticky.is-stuck { top: 70px; padding: 8px 0; }
+  .toolbar-sticky.is-stuck .wrap {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .toolbar-sticky.is-stuck .search { max-width: 100%; width: 100%; }
+}
+
+/* ══════ استایل ستاره علاقه‌مندی ══════ */
+.fav-star {
+  position: absolute;
+  top: .95rem;
+  left: .95rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: .75rem;
+  transition: .3s var(--ease);
+  cursor: pointer;
+  z-index: 10;
+}
+.fav-star:hover {
+  background: var(--soft);
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: scale(1.1);
+}
+.fav-star.active {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: var(--soft);
+}
+.fav-star i { transition: transform 0.2s; }
+.fav-star.active i { transform: scale(1.1); }
+
+
+
+  
+  
 </style>
 </head>
 <link rel="manifest" href="manifest.json">
@@ -551,34 +651,45 @@ if ('serviceWorker' in navigator){
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <div class="sticky-toolbar" id="stickyToolbar"> 
+
+
+
+
+
+
+<!-- بخش اول: سرچ و فیلترها -->
+<section>
+  <div class="wrap">
+    <!-- این خط برای شناسایی نقطه شروع اسکرول است -->
+    <div id="sticky-sentinel" style="height: 1px; width: 100%; margin-bottom: -1px;"></div>
+    
+    <!-- این کانتینر جدید سرچ و فیلترها را دربرمی‌گیرد -->
+    <div class="toolbar-sticky" id="toolbarSticky">
       <div class="search">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="searchInput" placeholder="جستجو در ابزارها...">
       </div>
       <div class="filters" id="filters">
         <button class="filter active" data-filter="all"><i class="fa-solid fa-grip"></i> همه</button>
-        <button class="filter" data-filter="favorites"><i class="fa-solid fa-star" style="color:var(--gold)"></i> علاقه‌مندی‌ها</button>
         <button class="filter" data-filter="color"><i class="fa-solid fa-palette"></i> رنگ</button>
         <button class="filter" data-filter="text"><i class="fa-solid fa-font"></i> متن</button>
         <button class="filter" data-filter="image"><i class="fa-solid fa-image"></i> تصویر</button>
         <button class="filter" data-filter="general"><i class="fa-solid fa-bolt"></i> عمومی</button>
         <button class="filter" data-filter="dev"><i class="fa-solid fa-code"></i> توسعه‌دهنده</button>
+        <!-- دکمه علاقه‌مندی‌ها توسط جاوااسکریپت به اینجا اضافه می‌شود -->
       </div>
     </div>
-      </div>
-  </section>
+  </div>
+</section>
+
+
+  
 
 
 
 
 
-
-
-
-
+  
 
 
 
@@ -7465,6 +7576,197 @@ function filterTools(filterType) {
   });
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+(function() {
+  // ═══════════════════════════════════════════════════════════
+  // ۱. سیستم مدیریت علاقه‌مندی‌ها (بدون تداخل و بدون تکرار)
+  // ═══════════════════════════════════════════════════════════
+  const FAV_KEY = 'tools_favorites';
+  let favorites = [];
+  try { favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch(e) { favorites = []; }
+
+  // تابع پیدا کردن ID ابزار
+  function getToolId(card) {
+    if (card.dataset.id) return card.dataset.id;
+    const title = card.querySelector('h3')?.textContent?.trim();
+    if (title && typeof TOOLS !== 'undefined') {
+      const tool = TOOLS.find(t => t.title === title);
+      if (tool) return tool.id;
+    }
+    return null;
+  }
+
+  // تابع تبدیل دایره به ستاره
+  function transformCard(card) {
+    if (card.dataset.favReady === 'true') return; // قبلا تبدیل شده
+    
+    const oldArrow = card.querySelector('.arrow');
+    if (!oldArrow) return;
+    
+    const toolId = getToolId(card);
+    if (!toolId) return;
+    
+    card.dataset.id = toolId;
+    card.dataset.favReady = 'true';
+    
+    const isFav = favorites.includes(toolId);
+    
+    // تبدیل المان
+    oldArrow.classList.remove('arrow');
+    oldArrow.classList.add('fav-star');
+    oldArrow.classList.toggle('active', isFav);
+    oldArrow.innerHTML = `<i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>`;
+    
+    // اضافه کردن رویداد کلیک
+    oldArrow.addEventListener('click', (e) => {
+      e.stopPropagation(); // جلوگیری از باز شدن ابزار
+      e.preventDefault();
+      
+      if (favorites.includes(toolId)) {
+        favorites = favorites.filter(id => id !== toolId);
+        oldArrow.classList.remove('active');
+        oldArrow.innerHTML = '<i class="fa-regular fa-star"></i>';
+        if (typeof toast === 'function') toast('از علاقه‌مندی‌ها حذف شد');
+      } else {
+        favorites.push(toolId);
+        oldArrow.classList.add('active');
+        oldArrow.innerHTML = '<i class="fa-solid fa-star"></i>';
+        if (typeof toast === 'function') toast('به علاقه‌مندی‌ها اضافه شد ✦');
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      
+      // اگر در حال حاضر تب علاقه‌مندی‌ها فعال است، لیست را آپدیت کن
+      if (document.querySelector('.filter.active')?.dataset.filter === 'favorites') {
+        applyFavoritesFilter();
+      }
+    });
+  }
+
+  // پردازش تمام کارت‌های موجود
+  function processAllCards() {
+    document.querySelectorAll('#toolsGrid .card').forEach(transformCard);
+  }
+
+  // رصد تغییرات DOM (وقتی کدهای شما تب‌ها را عوض می‌کنند)
+  function initObserver() {
+    const grid = document.getElementById('toolsGrid');
+    if (!grid) return setTimeout(initObserver, 100);
+    
+    processAllCards(); // پردازش اولیه
+    
+    const observer = new MutationObserver(() => {
+      // با کمی تاخیر تا کدهای اصلی کارت‌ها را کامل بسازند
+      setTimeout(processAllCards, 50);
+    });
+    observer.observe(grid, { childList: true, subtree: true });
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ۲. فیلتر علاقه‌مندی‌ها (با استفاده از فاز Capture)
+  // ═══════════════════════════════════════════════════════════
+  function applyFavoritesFilter() {
+    document.querySelectorAll('#toolsGrid .card').forEach(card => {
+      const id = getToolId(card);
+      card.style.display = (id && favorites.includes(id)) ? '' : 'none';
+    });
+  }
+
+  function injectFavoritesButton() {
+    const filters = document.getElementById('filters');
+    if (!filters || filters.querySelector('[data-filter="favorites"]')) return;
+    
+    const btn = document.createElement('button');
+    btn.className = 'filter';
+    btn.dataset.filter = 'favorites';
+    btn.innerHTML = '<i class="fa-solid fa-star" style="color:var(--gold)"></i> علاقه‌مندی‌ها';
+    filters.appendChild(btn);
+    
+    // با استفاده از فاز Capture، قبل از کدهای فیلتر اصلی شما اجرا می‌شود
+    filters.addEventListener('click', (e) => {
+      const target = e.target.closest('.filter');
+      if (!target || target.dataset.filter !== 'favorites') return;
+      
+      e.stopImmediatePropagation(); // جلوگیری از اجرای فیلترهای اصلی
+      e.preventDefault();
+      
+      filters.querySelectorAll('.filter').forEach(f => f.classList.remove('active'));
+      target.classList.add('active');
+      applyFavoritesFilter();
+    }, true);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // ۳. چسبیدن نوار جستجو به زیر هدر (Sticky Toolbar)
+  // ═══════════════════════════════════════════════════════════
+  function initStickyToolbar() {
+    const toolbar = document.getElementById('toolbarSticky');
+    const sentinel = document.getElementById('sticky-sentinel');
+    if (!toolbar || !sentinel) return;
+
+    // یک هولدر می‌سازیم تا وقتی نوار فیکس شد، صفحه نپرد
+    const placeholder = document.createElement('div');
+    placeholder.style.display = 'none';
+    placeholder.style.width = '100%';
+    toolbar.parentNode.insertBefore(placeholder, toolbar.nextSibling);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          // از کادر خارج شد
+          if (!toolbar.classList.contains('is-stuck')) {
+            placeholder.style.height = toolbar.offsetHeight + 'px';
+            placeholder.style.display = 'block';
+            toolbar.classList.add('is-stuck');
+          }
+        } else {
+          // به کادر برگشت
+          if (toolbar.classList.contains('is-stuck')) {
+            toolbar.classList.remove('is-stuck');
+            placeholder.style.display = 'none';
+          }
+        }
+      },
+      { 
+        rootMargin: "-80px 0px 0px 0px", // ارتفاع هدر (۸۰ پیکسل)
+        threshold: 0 
+      }
+    );
+    observer.observe(sentinel);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // شروع کار
+  // ═══════════════════════════════════════════════════════════
+  initObserver();
+  setTimeout(injectFavoritesButton, 300);
+  setTimeout(initStickyToolbar, 300);
+  setTimeout(processAllCards, 500);
+
+})();
+
+
+
+
+    
+
+
+
+
+
+
+
+  
 
 
 
