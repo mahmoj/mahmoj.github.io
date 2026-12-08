@@ -6976,7 +6976,7 @@ function styleWorkshopCards() {
   document.querySelectorAll('#toolsGrid .card').forEach(card => {
     const toolId = card.dataset.id;
     if (toolId && workshops.includes(toolId)) {
-      card.classList.add('workshop-card');
+      card.classList.add('tag');
     }
   });
 }
