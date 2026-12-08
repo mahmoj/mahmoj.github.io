@@ -711,7 +711,7 @@ if ('serviceWorker' in navigator){
       <button class="filter active" data-filter="all"><i class="fa-solid fa-grip"></i> همه</button>
       <button class="filter" data-filter="color"><i class="fa-solid fa-palette"></i> رنگ</button>
       <button class="filter" data-filter="text"><i class="fa-solid fa-font"></i> متن</button>
-      <button class="filter" data-filter="image"><i class="fa-solid fa-image"></i> تصویر</button>
+      <button class="filter" data-filter="media"><i class="fa-solid fa-photo-film"></i> رسانه و فایل</button>
       <button class="filter" data-filter="general"><i class="fa-solid fa-bolt"></i> عمومی</button>
       <button class="filter" data-filter="dev"><i class="fa-solid fa-code"></i> توسعه‌دهنده</button>
     </div>
@@ -1195,7 +1195,7 @@ TOOLS.push({
 /* ══════ METADATA ══════ */
     
 TOOLS.push({
-  id:'metadata', cat:'image', icon:'fa-solid fa-shield-halved',
+  id:'metadata', cat:'media', icon:'fa-solid fa-shield-halved',
   title:'بازرس و پاک‌ساز متادیتا', tag:'تصویر',
   desc:'اطلاعات مخفی عکس (دوربین، تاریخ، GPS) را ببینید و پاک کنید.',
   html:`<style>
@@ -1496,7 +1496,7 @@ TOOLS.push({
 
     /* ══════ FILE INFO + EXIF ══════ */
 TOOLS.push({
-  id:'fileinfo', cat:'image', icon:'fa-solid fa-circle-info',
+  id:'fileinfo', cat:'media', icon:'fa-solid fa-circle-info',
   title:'اطلاعات کامل تصویر', tag:'تصویر',
   desc:'تمام جزئیات عکس — ابعاد، رنگ‌ها، دوربین، GPS، تاریخ و ساختار فایل.',
   html:`<style>
@@ -1937,7 +1937,7 @@ TOOLS.push({
 
   /* ══════ ASCII ART ══════ */
 TOOLS.push({
-  id:'ascii', cat:'image', icon:'fa-solid fa-font',
+  id:'ascii', cat:'media', icon:'fa-solid fa-font',
   title:'تبدیل عکس به متن کاراکتری', tag:'تصویر',
   desc:'عکس را به هنر کاراکتری (ASCII) تبدیل و کپی کنید.',
   html:`<style>
@@ -2097,7 +2097,7 @@ TOOLS.push({
 
     /* ══════ PIXEL ART ══════ */
 TOOLS.push({
-  id:'pixelart', cat:'image', icon:'fa-solid fa-palette',
+  id:'pixelart', cat:'media', icon:'fa-solid fa-palette',
   title:'نقاشی پیکسلی و کوفی', tag:'تصویر',
   desc:'با پیکسل نقاشی کنید — با راهنمای کوفی‌بنایی و دانلود PNG.',
   html:`<style>
@@ -2493,7 +2493,7 @@ TOOLS.push({
 
 
     TOOLS.push({
-  id:'image-opti', cat:'image', icon:'fa-solid fa-compress',
+  id:'image-opti', cat:'media', icon:'fa-solid fa-compress',
   title:'فشرده‌ساز تصویر', tag:'تصویر',
   desc:'فشرده‌سازی گروهی، تغییر ابعاد، برش هوشمند و تغییر نام.',
   html:`<style>
@@ -2950,7 +2950,7 @@ TOOLS.push({
     
 
 TOOLS.push({
-  id:'resize', cat:'image', icon:'fa-solid fa-expand',
+  id:'resize', cat:'media', icon:'fa-solid fa-expand',
   title:'تغییر اندازه و فرمت تصویر', tag:'تصویر',
   desc:'ابعاد و فرمت تصویر را تغییر دهید.',
   html:`<label class="file" for="rf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="rf" accept="image/*"></label>
@@ -2982,7 +2982,7 @@ TOOLS.push({
 });
 
 TOOLS.push({
-  id:'pick', cat:'image', icon:'fa-solid fa-eye-dropper',
+  id:'pick', cat:'media', icon:'fa-solid fa-eye-dropper',
   title:'انتخاب رنگ و پالت از تصویر', tag:'تصویر',
   desc:'رنگ دقیق یا پالت غالب تصویر را استخراج کنید.',
   html:`<label class="file" for="pkf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b><small>روی نقطه کلیک کنید یا پالت بگیرید</small></span><input type="file" id="pkf" accept="image/*"></label>
@@ -3046,7 +3046,7 @@ TOOLS.push({
 });
 
 TOOLS.push({
-  id:'editor', cat:'image', icon:'fa-solid fa-sliders',
+  id:'editor', cat:'media', icon:'fa-solid fa-sliders',
   title:'ویرایشگر پیشرفته تصویر', tag:'تصویر',
   desc:'روشنایی، کنتراست، اشباع، وضوح و فیلتر.',
   html:`<label class="file" for="ef"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر</b></span><input type="file" id="ef" accept="image/*"></label>
@@ -3088,7 +3088,7 @@ TOOLS.push({
 });
 
 TOOLS.push({
-  id:'watermark', cat:'image', icon:'fa-solid fa-stamp',
+  id:'watermark', cat:'media', icon:'fa-solid fa-stamp',
   title:'واترمارک', tag:'تصویر',
   desc:'متن با شفافیت و موقعیت دلخواه روی تصویر.',
   html:`<label class="file" for="wmf"><span><i class="fa-solid fa-image"></i><b>انتخاب تصویر اصلی</b></span><input type="file" id="wmf" accept="image/*"></label>
@@ -3137,7 +3137,7 @@ TOOLS.push({
 
 
 TOOLS.push({
-  id:'bg-remover', cat:'image', icon:'fa-solid fa-wand-magic-sparkles',
+  id:'bg-remover', cat:'media', icon:'fa-solid fa-wand-magic-sparkles',
   title:'حذف پس‌زمینه تصویر', tag:'تصویر',
   desc:'حذف پس‌زمینه با دو روش: کلید رنگ (Chroma Key) و هوش مصنوعی سبک (برای افراد).',
   html:`<style>
@@ -7390,6 +7390,59 @@ TOOLS.push({
     $('#mcp').addEventListener('click', () => { if (O.value) copy(O.value, 'کپی شد ✦'); });
   }
 });
+
+
+
+
+
+
+
+
+// ═══════════════════════════════════════════════════════════
+// ابزارهای واسط (زیرمجموعه‌های کارگاه‌ها به عنوان کارت مستقل)
+// ═══════════════════════════════════════════════════════════
+const PROXY_TOOLS = [
+  // ─── زیرمجموعه‌های کارگاه ویدیو ───
+  { id:'v-compress', master:'video-studio', tab:'v-compress', icon:'fa-solid fa-compress', title:'فشرده‌ساز ویدیو', desc:'کاهش حجم ویدیو با حفظ کیفیت و تنظیمات حرفه‌ای.', tag:'ویدیو' },
+  { id:'v-convert',  master:'video-studio', tab:'v-convert',  icon:'fa-solid fa-right-left', title:'تغییر فرمت ویدیو', desc:'تبدیل MP4, WebM, MKV به یکدیگر.', tag:'ویدیو' },
+  { id:'v-trim',     master:'video-studio', tab:'v-trim',     icon:'fa-solid fa-scissors', title:'برش ویدیو', desc:'برش دقیق با پخش پیش‌نمایش از نقطه مشخص.', tag:'ویدیو' },
+  { id:'v-gif',      master:'video-studio', tab:'v-gif',      icon:'fa-solid fa-image', title:'ویدیو به گیف', desc:'تبدیل ویدیو به GIF یا WebP متحرک.', tag:'ویدیو' },
+  { id:'v-audio',    master:'video-studio', tab:'v-audio',    icon:'fa-solid fa-music', title:'استخراج صدا از ویدیو', desc:'جدا کردن صدای ویدیو به MP3 یا WAV.', tag:'ویدیو' },
+  { id:'v-watermark',master:'video-studio', tab:'v-watermark',icon:'fa-solid fa-stamp', title:'واترمارک ویدیو', desc:'افزودن متن با پیش‌نمایش زنده.', tag:'ویدیو' },
+  // ─── زیرمجموعه‌های کارگاه صدا ───
+  { id:'a-convert',  master:'audio-studio', tab:'a-convert',  icon:'fa-solid fa-right-left', title:'تبدیل فرمت صدا', desc:'MP3, WAV, OGG, M4A.', tag:'صدا' },
+  { id:'a-compress', master:'audio-studio', tab:'a-compress', icon:'fa-solid fa-compress', title:'کاهش حجم صدا', desc:'فشرده‌سازی صدا با حفظ کیفیت.', tag:'صدا' },
+  { id:'a-tags',     master:'audio-studio', tab:'a-tags',     icon:'fa-solid fa-tags', title:'ویرایش تگ موزیک', desc:'نام، خواننده، آلبوم و کاور.', tag:'صدا' },
+  { id:'a-trim',     master:'audio-studio', tab:'a-trim',     icon:'fa-solid fa-scissors', title:'برش موزیک', desc:'برش دقیق با موج صوتی.', tag:'صدا' },
+  // ─── زیرمجموعه‌های استودیوی PDF ───
+  { id:'p-img2pdf',  master:'pdf-studio', tab:'p-img2pdf',  icon:'fa-solid fa-image', title:'عکس به PDF', desc:'تبدیل چند تصویر به یک PDF.', tag:'PDF' },
+  { id:'p-pdf2img',  master:'pdf-studio', tab:'p-pdf2img',  icon:'fa-solid fa-file-image', title:'PDF به عکس', desc:'استخراج صفحات به JPG/PNG.', tag:'PDF' },
+  { id:'p-compress', master:'pdf-studio', tab:'p-compress', icon:'fa-solid fa-compress', title:'کاهش حجم PDF', desc:'فشرده‌سازی بدون خرابی صفحات.', tag:'PDF' },
+  { id:'p-merge',    master:'pdf-studio', tab:'p-merge',    icon:'fa-solid fa-object-group', title:'ادغام PDF', desc:'چند PDF در یک فایل.', tag:'PDF' },
+  { id:'p-split',    master:'pdf-studio', tab:'p-split',    icon:'fa-solid fa-scissors', title:'جداکردن PDF', desc:'تفکیک صفحات به فایل‌های جداگانه.', tag:'PDF' },
+  { id:'p-word2pdf', master:'pdf-studio', tab:'p-word2pdf', icon:'fa-solid fa-file-word', title:'Word به PDF', desc:'تبدیل سند Word با حفظ فونت.', tag:'PDF' },
+  { id:'p-pdf2word', master:'pdf-studio', tab:'p-pdf2word', icon:'fa-solid fa-file-word', title:'PDF به Word', desc:'استخراج متن قابل ویرایش.', tag:'PDF' },
+];
+
+PROXY_TOOLS.forEach(p => {
+  TOOLS.push({
+    id: p.id,
+    cat: 'media',
+    icon: p.icon,
+    title: p.title,
+    desc: p.desc,
+    tag: p.tag,
+    html: '',
+    init: () => {},
+    _proxy: true,
+    _master: p.master,
+    _tab: p.tab
+  });
+});
+
+
+
+  
 
 /* ══════ RENDER ══════ */
 const GRID = document.getElementById('toolsGrid');
