@@ -652,13 +652,21 @@ footer a{color:var(--gold);font-weight:700}
 
 
 /* ══════ نشان مرجع اصلی ══════ */
+/* ══════ نشان مرجع اصلی ══════ */
 .card.workshop-card {
   border-color: rgba(217,194,0,.4) !important;
   background: linear-gradient(140deg, rgba(217,194,0,.08), rgba(255,255,255,.03)) !important;
 }
-.card::after {
+.card.workshop-card::after {
   content: "کارگاه‌مرجع";
-  left: .6rem!important;
+  font-size:.53rem;padding:.30rem .5rem
+  font-weight: 800;
+  color: var(--gold);
+  background: rgba(217,194,0,.15);
+  padding: .15rem .5rem;
+  border-radius: 99px;
+  border: 1px solid rgba(217,194,0,.3);
+  z-index: 10;
 }
 
 
@@ -6961,12 +6969,13 @@ PROXY_TOOLS.forEach(p => {
 
   
   // ═══ اضافه کردن نشان «مرجع اصلی» به کارگاه‌ها ═══
+// ═══ اضافه کردن نشان «مرجع اصلی» به کارگاه‌ها ═══
 function styleWorkshopCards() {
   const workshops = ['image-studio', 'video-studio', 'audio-studio', 'pdf-studio'];
   document.querySelectorAll('#toolsGrid .card').forEach(card => {
     const toolId = card.dataset.id;
     if (toolId && workshops.includes(toolId)) {
-      card.classList.add('tag');
+      card.classList.add('workshop-card');
     }
   });
 }
@@ -6976,7 +6985,7 @@ setTimeout(() => {
   const grid = document.getElementById('toolsGrid');
   if (grid) gridObserver.observe(grid, { childList: true, subtree: true });
 }, 500);
-
+  
                       
 });
 
