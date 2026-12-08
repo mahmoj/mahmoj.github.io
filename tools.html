@@ -7777,6 +7777,117 @@ renderGrid('all');
 
 
 
+// ═══════════════════════════════════════════════════════════
+// مدیریت هوشمند کلیک روی ابزارهای واسط (بدون نیاز به Router)
+// ═══════════════════════════════════════════════════════════
+(function() {
+  // ۱. رهگیری کلیک روی کارت‌های ابزار (قبل از کدهای اصلی سایت)
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    
+    // اگر روی ستاره علاقه‌مندی کلیک شده، کاری نکن
+    if (e.target.closest('.fav-star') || e.target.closest('.arrow')) return;
+    
+    // پیدا کردن ID ابزار از روی کارت
+    const toolId = card.dataset.id || getToolIdFromCard(card);
+    if (!toolId) return;
+    
+    // بررسی آیا ابزار واسط هست
+    const proxyTool = PROXY_TOOLS.find(p => p.id === toolId);
+    if (!proxyTool) return; // اگر عادی بود، بذار کدهای اصلی سایت کار خودشون رو بکنن
+    
+    // ═══ ابزار واسط است → مداخله می‌کنیم ═══
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    
+    // ذخیره تب مورد نظر برای باز شدن خودکار
+    sessionStorage.setItem('pendingTab', proxyTool.tab);
+    
+    // باز کردن مودال کارگاه اصلی
+    if (typeof openToolByHash === 'function') {
+      location.hash = proxyTool.master;
+    } else if (typeof openTool === 'function') {
+      // اگر تابع سایتت اسمش openTool هست
+      const masterTool = TOOLS.find(t => t.id === proxyTool.master);
+      if (masterTool) openTool(masterTool);
+    } else {
+      // راه آخر: تغییر hash که خود کد سایتت میشناسه
+      location.hash = proxyTool.master;
+    }
+  }, true); // true = Capture Phase (قبل از کدهای دیگه)
+
+  // ۲. پیدا کردن ID ابزار از روی کارت (اگر dataset.id نبود)
+  function getToolIdFromCard(card) {
+    const title = card.querySelector('h3')?.textContent?.trim();
+    if (title && typeof TOOLS !== 'undefined') {
+      const tool = TOOLS.find(t => t.title === title);
+      return tool?.id;
+    }
+    return null;
+  }
+
+  // ۳. فعال کردن تب مورد نظر پس از باز شدن کارگاه اصلی
+  function activatePendingTab() {
+    const pendingTab = sessionStorage.getItem('pendingTab');
+    if (!pendingTab) return;
+    
+    // صبر می‌کنیم تا مودال کارگاه باز شه
+    let attempts = 0;
+    const interval = setInterval(() => {
+      const modal = document.getElementById('modal');
+      const tabBtn = document.querySelector(`[data-pane="${pendingTab}"]`);
+      
+      if (modal && modal.classList.contains('open') && tabBtn) {
+        tabBtn.click();
+        sessionStorage.removeItem('pendingTab');
+        clearInterval(interval);
+      }
+      
+      attempts++;
+      if (attempts > 30) clearInterval(interval); // بعد از ۳ ثانیه متوقف شو
+    }, 100);
+  }
+
+  // ۴. رصد تغییر hash (برای لینک‌های مستقیم مثل #v-compress)
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.replace(/^#\/?/, '').trim();
+    const proxyTool = PROXY_TOOLS.find(p => p.id === id);
+    
+    if (proxyTool) {
+      // کاربر با لینک مستقیم اومده (مثلاً #v-compress)
+      sessionStorage.setItem('pendingTab', proxyTool.tab);
+      location.hash = proxyTool.master;
+      return;
+    }
+    
+    // اگر کارگاه اصلی باز شد و تب در انتظار داریم
+    if (['video-studio', 'audio-studio', 'pdf-studio'].includes(id)) {
+      setTimeout(activatePendingTab, 300);
+    }
+  });
+
+  // ۵. بررسی اولیه (اگر کاربر از قبل با hash وارد شده)
+  const initialId = location.hash.replace(/^#\/?/, '').trim();
+  const initialProxy = PROXY_TOOLS.find(p => p.id === initialId);
+  if (initialProxy) {
+    sessionStorage.setItem('pendingTab', initialProxy.tab);
+    location.hash = initialProxy.master;
+  } else if (['video-studio', 'audio-studio', 'pdf-studio'].includes(initialId)) {
+    setTimeout(activatePendingTab, 500);
+  }
+})();
+
+
+
+
+
+
+    
+
+
+
   
 
 
