@@ -7783,12 +7783,14 @@ renderGrid('all');
 // ═══════════════════════════════════════════════════════════
 // مدیریت هوشمند کلیک روی ابزارهای واسط (بدون نیاز به Router)
 // ═══════════════════════════════════════════════════════════
+
+
 (function() {
-  // ═══ ۱. ست کردن ID روی همه کارت‌ها (هر بار که ساخته میشن) ═══
+  // ─── ۱. تزریق ID به تمام کارت‌ها (حتی کارت‌هایی که دوباره ساخته می‌شوند) ───
   function tagAllCards() {
     if (typeof TOOLS === 'undefined') return;
     document.querySelectorAll('#toolsGrid .card').forEach(card => {
-      if (card.dataset.id) return; // قبلاً ست شده
+      if (card.dataset.id) return;
       const title = card.querySelector('h3')?.textContent?.trim();
       if (!title) return;
       const tool = TOOLS.find(t => t.title === title);
@@ -7796,12 +7798,10 @@ renderGrid('all');
     });
   }
   
-  // اجرای اولیه
   setTimeout(tagAllCards, 100);
   setTimeout(tagAllCards, 500);
   setTimeout(tagAllCards, 1500);
   
-  // رصد تغییرات گرید (هر بار کارت جدید ساخته شه، ID روش ست میشه)
   const watchGrid = setInterval(() => {
     const grid = document.getElementById('toolsGrid');
     if (grid) {
@@ -7809,11 +7809,13 @@ renderGrid('all');
       new MutationObserver(tagAllCards).observe(grid, { childList: true, subtree: true });
     }
   }, 200);
-  
-  // ═══ ۲. مدیریت کلیک روی کارت‌ها ═══
+
+  // ─── ۲. مدیریت کلیک روی کارت‌ها و باز کردن مستقیم مودال ───
   document.addEventListener('click', function(e) {
     const card = e.target.closest('.card');
     if (!card) return;
+    
+    // اگر روی ستاره علاقه‌مندی کلیک شده، کاری نکن
     if (e.target.closest('.fav-star') || e.target.closest('.arrow')) return;
     
     const toolId = card.dataset.id;
@@ -7821,65 +7823,65 @@ renderGrid('all');
     if (typeof PROXY_TOOLS === 'undefined') return;
     
     const proxyTool = PROXY_TOOLS.find(p => p.id === toolId);
-    if (!proxyTool) return;
+    if (!proxyTool) return; // اگر ابزار عادی بود، بذار کدهای خود سایت کار خودشون رو بکنن
     
+    // ═══ ابزار واسط است → مداخله می‌کنیم ═══
     e.preventDefault();
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     
-    sessionStorage.setItem('pendingTab', proxyTool.tab);
-    location.hash = proxyTool.master;
-  }, true);
-  
-  // ═══ ۳. فعال کردن تب بعد از باز شدن کارگاه ═══
-  function activatePendingTab() {
-    const pendingTab = sessionStorage.getItem('pendingTab');
-    if (!pendingTab) return;
+    // تغییر آدرس در مرورگر (بدون رفرش) تا لینک قابل اشتراک باشد
+    history.pushState(null, '', '#' + proxyTool.master);
     
-    let attempts = 0;
-    const interval = setInterval(() => {
-      const modal = document.getElementById('modal');
-      const tabBtn = document.querySelector(`[data-pane="${pendingTab}"]`);
-      if (tabBtn && modal && modal.classList.contains('open')) {
-        tabBtn.click();
-        sessionStorage.removeItem('pendingTab');
-        clearInterval(interval);
-      }
-      attempts++;
-      if (attempts > 30) clearInterval(interval);
+    // پیدا کردن ابزار اصلی (مثل video-studio)
+    const masterTool = TOOLS.find(t => t.id === proxyTool.master);
+    if (!masterTool) return;
+    
+    // پیدا کردن مودال و بدنه آن
+    const modal = document.getElementById('modal');
+    const mbody = document.getElementById('mbody');
+    if (!modal || !mbody) return;
+    
+    // ساخت هدر مودال (با استایل خود سایت)
+    mbody.innerHTML = `
+      <div class="mtitle">
+        <div class="mticon"><i class="${masterTool.icon}"></i></div>
+        <div><h2>${masterTool.title}</h2><p>${masterTool.desc}</p></div>
+      </div>
+      ${masterTool.html}
+    `;
+    
+    // باز کردن مودال و قفل کردن صفحه
+    modal.classList.add('open');
+    document.body.classList.add('lock');
+    
+    // اجرای کدهای راه‌انداز ابزار (init)
+    if (masterTool.init) {
+      try { masterTool.init(); } catch(err) { console.error('خطا در اجرای ابزار:', err); }
+    }
+    
+    // فعال کردن خودکار تب مورد نظر (مثلاً تب فشرده‌ساز)
+    setTimeout(() => {
+      const tabBtn = document.querySelector(`[data-pane="${proxyTool.tab}"]`);
+      if (tabBtn) tabBtn.click();
     }, 100);
+    
+  }, true); // Capture Phase برای جلوگیری از تداخل
+
+  // ─── ۳. پاک کردن hash وقتی کاربر مودال را می‌بندد ───
+  function clearHash() {
+    if (location.hash) {
+      history.pushState(null, '', location.pathname + location.search);
+    }
   }
   
-  // ═══ ۴. پشتیبانی از لینک مستقیم ═══
-  window.addEventListener('hashchange', () => {
-    const id = location.hash.replace(/^#\/?/, '').trim();
-    const proxyTool = PROXY_TOOLS.find(p => p.id === id);
-    
-    if (proxyTool) {
-      sessionStorage.setItem('pendingTab', proxyTool.tab);
-      location.hash = proxyTool.master;
-      return;
-    }
-    
-    if (['video-studio', 'audio-studio', 'pdf-studio'].includes(id)) {
-      setTimeout(activatePendingTab, 300);
-    }
-  });
-  
-  // اجرای اولیه برای لینک مستقیم
-  const initialId = location.hash.replace(/^#\/?/, '').trim();
-  if (PROXY_TOOLS.find(p => p.id === initialId)) {
-    const p = PROXY_TOOLS.find(p => p.id === initialId);
-    sessionStorage.setItem('pendingTab', p.tab);
-    location.hash = p.master;
-  } else if (['video-studio', 'audio-studio', 'pdf-studio'].includes(initialId)) {
-    setTimeout(activatePendingTab, 500);
-  }
-  
-  console.log('[Proxy Tools] نصب شد. تعداد پروکسی:', PROXY_TOOLS.length);
+  const mclose = document.getElementById('mclose');
+  const mback = document.getElementById('mback');
+  if (mclose) mclose.addEventListener('click', clearHash);
+  if (mback) mback.addEventListener('click', clearHash);
+
 })();
-
-
+    
 
 
 
