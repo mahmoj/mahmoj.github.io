@@ -6892,6 +6892,8 @@ TOOLS.push({
 
 
           
+
+        
 TOOLS.push({
   id:'code-playground', cat:'dev', icon:'fa-solid fa-code',
   title:'استودیوی کدنویسی', tag:'توسعه‌دهنده',
@@ -6911,40 +6913,24 @@ TOOLS.push({
       .editor-container { display: flex; height: 100%; background: #1e1e1e; position: relative; direction: ltr; text-align: left; }
       .line-numbers { width: 40px; background: #181818; color: #858585; text-align: right; padding: 10px 8px 10px 0; font-family: "Space Grotesk", monospace; font-size: 13px; line-height: 1.6; overflow: hidden; user-select: none; border-right: 1px solid #333; }
       .code-area { position: relative; flex: 1; overflow: hidden; }
-
+      
       .code-area pre { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; pointer-events: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; white-space: pre; tab-size: 2; background: transparent !important; }
       .code-area textarea { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fff; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 2; }
       .code-area textarea::selection { background: rgba(217,194,0,0.3); color: transparent; }
-
-      /* رفع تداخل کلاس tag سایت با تگ‌های HTML در Prism */
-      #cp-html .token.tag {
-        display: inline !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        font-size: inherit !important;
-        font-weight: inherit !important;
-        line-height: inherit !important;
-        text-decoration: none !important;
-      }
-
+      
       #cpIframe{width:100%;height:100%;background:#fff;border:none}
       #cpConsole{width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;font-family:monospace;font-size:12px;padding:.8rem;overflow-y:auto;direction:ltr;text-align:left}
       .cp-console-line{padding:.2rem 0;border-bottom:1px solid #333}
       .cp-console-error{color:#ff6b6b}
-
+      
       .cp-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
       .cp-actions .btn{flex:1 1 auto}
-      .cp-actions .btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
       .cp-downloads{display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:1rem}
       .cp-downloads .btn{flex:1 1 120px}
       .cp-zip-row{display:flex;gap:.5rem;width:100%;margin-bottom:.5rem}
       .cp-zip-row input{flex:1;padding:.6rem;border-radius:10px;border:1px solid var(--stroke);background:var(--panel);color:var(--text);direction:ltr;font-size:.8rem}
     </style>
-
+    
     <div class="cp-tabs" id="cpTabs">
       <button class="cp-tab active" data-pane="html"><i class="fa-brands fa-html5"></i> HTML</button>
       <button class="cp-tab" data-pane="css"><i class="fa-brands fa-css3-alt"></i> CSS</button>
@@ -6954,6 +6940,7 @@ TOOLS.push({
     </div>
 
     <div class="cp-editor-wrap">
+      <!-- HTML -->
       <div class="cp-pane active" id="cp-html">
         <div class="editor-container">
           <div class="line-numbers" id="cpHtmlLines">1</div>
@@ -6963,7 +6950,7 @@ TOOLS.push({
           </div>
         </div>
       </div>
-
+      <!-- CSS -->
       <div class="cp-pane" id="cp-css">
         <div class="editor-container">
           <div class="line-numbers" id="cpCssLines">1</div>
@@ -6973,7 +6960,7 @@ TOOLS.push({
           </div>
         </div>
       </div>
-
+      <!-- JS -->
       <div class="cp-pane" id="cp-js">
         <div class="editor-container">
           <div class="line-numbers" id="cpJsLines">1</div>
@@ -6983,26 +6970,14 @@ TOOLS.push({
           </div>
         </div>
       </div>
-
+      <!-- Preview -->
       <div class="cp-pane" id="cp-preview"><iframe id="cpIframe" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe></div>
+      <!-- Console -->
       <div class="cp-pane" id="cp-console"><div id="cpConsole"></div></div>
     </div>
 
     <div class="cp-actions">
       <button class="btn primary" id="cpRunBtn"><span><i class="fa-solid fa-play"></i> اجرای کد</span></button>
-
-      <button class="btn ghost" id="cpUndoBtn" title="بازگشت به مرحله قبل" disabled>
-        <span><i class="fa-solid fa-rotate-left"></i> Undo</span>
-      </button>
-
-      <button class="btn ghost" id="cpRedoBtn" title="رفتن به مرحله بعد" disabled>
-        <span><i class="fa-solid fa-rotate-right"></i> Redo</span>
-      </button>
-
-      <button class="btn ghost" id="cpEmptyBtn" title="حذف تمام کدها">
-        <span><i class="fa-solid fa-eraser"></i> حذف همه کدها</span>
-      </button>
-
       <button class="btn ghost" id="cpClearBtn"><span><i class="fa-solid fa-trash"></i> بازنشانی</span></button>
     </div>
 
@@ -7015,242 +6990,77 @@ TOOLS.push({
       <button class="btn ghost sm" id="cpDlCss"><span><i class="fa-brands fa-css3-alt"></i> CSS</span></button>
       <button class="btn ghost sm" id="cpDlJs"><span><i class="fa-brands fa-js"></i> JS</span></button>
     </div>`,
-
   init(){
     const loadScript = (url) => new Promise((resolve, reject) => {
-      if (document.querySelector(\`script[src="\${url}"]\`)) return resolve();
-      const s = document.createElement('script');
-      s.src = url;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
+      if (document.querySelector(`script[src="${url}"]`)) return resolve();
+      const s = document.createElement('script'); s.src = url; s.onload = resolve; s.onerror = reject; document.head.appendChild(s);
     });
 
-    const defaultHTML = \`<div class="card">
-  <h1>سلام دنیا! 👋</h1>
-  <p>استودیوی کدنویسی حرفه‌ای</p>
-  <button onclick="test()">کلیک کنید</button>
-</div>\`;
+    const defaultHTML = `<div class="card">\n  <h1>سلام دنیا! 👋</h1>\n  <p>استودیوی کدنویسی حرفه‌ای</p>\n  <button onclick="test()">کلیک کنید</button>\n</div>`;
+    const defaultCSS = `body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(45deg,#0f0c29,#302b63); font-family:'Vazirmatn',sans-serif; }\n.card { background:rgba(255,255,255,.05); padding:2rem 3rem; border-radius:20px; text-align:center; color:#fff; }\nh1 { color:#D9C200; }\nbutton { background:#D9C200; color:#000; border:none; padding:10px 24px; border-radius:99px; font-weight:bold; cursor:pointer; }`;
+    const defaultJS = `function test() {\n  console.log("دکمه کلیک شد!");\n  alert("کد شما اجرا شد.");\n}`;
 
-    const defaultCSS = \`body { margin:0; min-height:100vh; display:grid; place-items:center; background:linear-gradient(45deg,#0f0c29,#302b63); font-family:'Vazirmatn',sans-serif; }
-.card { background:rgba(255,255,255,.05); padding:2rem 3rem; border-radius:20px; text-align:center; color:#fff; }
-h1 { color:#D9C200; }
-button { background:#D9C200; color:#000; border:none; padding:10px 24px; border-radius:99px; font-weight:bold; cursor:pointer; }\`;
-
-    const defaultJS = \`function test() {
-  console.log("دکمه کلیک شد!");
-  alert("کد شما اجرا شد.");
-}\`;
-
+    // المان‌ها
     const elHtml = document.getElementById('cpHtmlCode');
     const elCss = document.getElementById('cpCssCode');
     const elJs = document.getElementById('cpJsCode');
     const iframe = document.getElementById('cpIframe');
     const consoleEl = document.getElementById('cpConsole');
 
-    const editors = [elHtml, elCss, elJs];
+    // لود اولیه مقادیر
+    elHtml.value = localStorage.getItem('cp_html') || defaultHTML;
 
-    elHtml.value = localStorage.getItem('cp_html') ?? defaultHTML;
-    elCss.value = localStorage.getItem('cp_css') ?? defaultCSS;
-    elJs.value = localStorage.getItem('cp_js') ?? defaultJS;
+elCss.value = localStorage.getItem('cp_css') || defaultCSS;
+    elJs.value = localStorage.getItem('cp_js') || defaultJS;
 
+    // تابع آپدیت شماره خطوط و رنگ‌آمیزی
     function syncEditor(textarea, preElement, lineDiv, langClass) {
+      // ۱. آپدیت شماره خطوط
       const lines = textarea.value.split('\n').length;
       let lineHtml = '';
-
-      for(let i = 1; i <= lines; i++) {
-        lineHtml += i + '<br>';
-      }
-
+      for(let i = 1; i <= lines; i++) lineHtml += i + '<br>';
       lineDiv.innerHTML = lineHtml;
-      preElement.textContent = textarea.value + '\n';
 
+      // ۲. آپدیت رنگ‌آمیزی
+      preElement.textContent = textarea.value + '\n'; // خط جدید برای جلوگیری از چسبیدن
       if (window.Prism) {
         Prism.highlightElement(preElement);
       }
     }
 
-    // =====================================
-    // سیستم Undo / Redo مستقل برای هر ادیتور
-    // =====================================
-
-    const editorHistory = new Map();
-    const editorConfig = new Map();
-
-    function getActiveEditor() {
-      return document.querySelector('.cp-pane.active textarea');
-    }
-
-    function updateHistoryButtons() {
-      const ta = getActiveEditor();
-      const history = ta ? editorHistory.get(ta) : null;
-
-      document.getElementById('cpUndoBtn').disabled =
-        !history || history.undo.length <= 1;
-
-      document.getElementById('cpRedoBtn').disabled =
-        !history || history.redo.length === 0;
-    }
-
-    function recordHistory(ta) {
-      const history = editorHistory.get(ta);
-      if (!history) return;
-
-      const state = {
-        value: ta.value,
-        start: ta.selectionStart,
-        end: ta.selectionEnd
-      };
-
-      const last = history.undo[history.undo.length - 1];
-      if (last && last.value === state.value) return;
-
-      history.undo.push(state);
-
-      if (history.undo.length > 200) {
-        history.undo.shift();
-      }
-
-      history.redo = [];
-      updateHistoryButtons();
-    }
-
-    function restoreHistory(ta, state) {
-      const config = editorConfig.get(ta);
-      if (!config) return;
-
-      ta.value = state.value;
-
-      ta.setSelectionRange(
-        Math.min(state.start, ta.value.length),
-        Math.min(state.end, ta.value.length)
-      );
-
-      syncEditor(ta, config.pre, config.lines, config.lang);
-      localStorage.setItem(config.key, ta.value);
-    }
-
-    function undoEditor() {
-      const ta = getActiveEditor();
-      const history = ta && editorHistory.get(ta);
-
-      if (!history || history.undo.length <= 1) return;
-
-      history.redo.push(history.undo.pop());
-
-      restoreHistory(
-        ta,
-        history.undo[history.undo.length - 1]
-      );
-
-      updateHistoryButtons();
-    }
-
-    function redoEditor() {
-      const ta = getActiveEditor();
-      const history = ta && editorHistory.get(ta);
-
-      if (!history || history.redo.length === 0) return;
-
-      const next = history.redo.pop();
-      history.undo.push(next);
-
-      restoreHistory(ta, next);
-      updateHistoryButtons();
-    }
-
-    document.getElementById('cpUndoBtn')
-      .addEventListener('click', undoEditor);
-
-    document.getElementById('cpRedoBtn')
-      .addEventListener('click', redoEditor);
-
-    // حذف تمام کدها با قابلیت Undo
-    document.getElementById('cpEmptyBtn')
-      .addEventListener('click', () => {
-
-        if (!confirm('آیا می‌خواهید تمام کدهای HTML، CSS و JS حذف شوند؟')) {
-          return;
-        }
-
-        editors.forEach(ta => {
-          ta.value = '';
-          ta.setSelectionRange(0, 0);
-
-          ta.dispatchEvent(new Event('input', {
-            bubbles: true
-          }));
-        });
-
-        toast('تمام کدها پاک شدند ✦');
-        updateHistoryButtons();
-      });
-
+    // راه‌اندازی کتابخانه Prism.js
     async function initEditors() {
       try {
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js');
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js');
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js');
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js');
-      } catch(e) {
-        console.warn('Prism load failed', e);
-      }
+      } catch(e) { console.warn('Prism load failed', e); }
 
+      // بایند کردن رویدادها برای هر ادیتور
       const bind = (ta, pre, lines, lang, key) => {
-        editorConfig.set(ta, { pre, lines, lang, key });
-
-        editorHistory.set(ta, {
-          undo: [{
-            value: ta.value,
-            start: ta.selectionStart,
-            end: ta.selectionEnd
-          }],
-          redo: []
-        });
-
+        // همگام‌سازی اسکرول
         ta.addEventListener('scroll', () => {
           pre.parentElement.scrollTop = ta.scrollTop;
           pre.parentElement.scrollLeft = ta.scrollLeft;
           lines.scrollTop = ta.scrollTop;
         });
-
+        
+        // همگام‌سازی ورودی و ذخیره
         ta.addEventListener('input', () => {
           syncEditor(ta, pre, lines, lang);
           localStorage.setItem(key, ta.value);
-          recordHistory(ta);
         });
 
+        // پشتیبانی از دکمه Tab برای تورفتگی
         ta.addEventListener('keydown', (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-            e.preventDefault();
-            undoEditor();
-            return;
-          }
-
-          if ((e.ctrlKey || e.metaKey) &&
-              (e.key.toLowerCase() === 'y' ||
-              (e.key.toLowerCase() === 'z' && e.shiftKey))) {
-            e.preventDefault();
-            redoEditor();
-            return;
-          }
-
           if (e.key === 'Tab') {
             e.preventDefault();
-
             const start = ta.selectionStart;
             const end = ta.selectionEnd;
-
-            ta.value =
-              ta.value.substring(0, start) +
-              "  " +
-              ta.value.substring(end);
-
+            ta.value = ta.value.substring(0, start) + "  " + ta.value.substring(end);
             ta.selectionStart = ta.selectionEnd = start + 2;
-
-            ta.dispatchEvent(new Event('input', {
-              bubbles: true
-            }));
+            syncEditor(ta, pre, lines, lang);
           }
         });
 
@@ -7261,78 +7071,54 @@ button { background:#D9C200; color:#000; border:none; padding:10px 24px; border-
       bind(elCss, document.getElementById('cpCssPre'), document.getElementById('cpCssLines'), 'css', 'cp_css');
       bind(elJs, document.getElementById('cpJsPre'), document.getElementById('cpJsLines'), 'javascript', 'cp_js');
 
-      updateHistoryButtons();
-      runCode();
+      runCode(); // اجرای اولیه
     }
 
+    // مدیریت تب‌ها
     document.querySelectorAll('#cpTabs .cp-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('#cpTabs .cp-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.cp-pane').forEach(p => p.classList.remove('active'));
-
         tab.classList.add('active');
         document.getElementById('cp-' + tab.dataset.pane).classList.add('active');
-
-        updateHistoryButtons();
       });
     });
 
+    // اجرای کد
     function runCode() {
       consoleEl.innerHTML = '';
-
-      const doc = \`
+      const doc = `
         <!DOCTYPE html>
         <html lang="fa" dir="rtl">
         <head>
           <meta charset="UTF-8">
           <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
-          <style>\${elCss.value}</style>
+          <style>${elCss.value}</style>
         </head>
         <body>
-          \${elHtml.value}
+          ${elHtml.value}
           <script>
             const _log = console.log;
-            console.log = function(...args) {
-              window.parent.postMessage({
-                type: 'cp-console',
-                level: 'log',
-                message: args.join(' ')
-              }, '*');
-
-              _log.apply(console, args);
+            console.log = function(...args) { 
+              window.parent.postMessage({ type: 'cp-console', level: 'log', message: args.join(' ') }, '*'); 
+              _log.apply(console, args); 
             };
-
-            window.onerror = function(msg, url, line) {
-              window.parent.postMessage({
-                type: 'cp-console',
-                level: 'error',
-                message: msg + ' (خط ' + line + ')'
-              }, '*');
+            window.onerror = function(msg, url, line) { 
+              window.parent.postMessage({ type: 'cp-console', level: 'error', message: msg + ' (خط ' + line + ')' }, '*'); 
             };
-
-            try {
-              \${elJs.value}
-            } catch(e) {
-              console.log('Error: ' + e.message);
-            }
+            try { ${elJs.value} } catch(e) { console.log('Error: ' + e.message); }
           <\/script>
         </body>
         </html>
-      \`;
-
+      `;
       iframe.srcdoc = doc;
     }
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'cp-console') {
         const line = document.createElement('div');
-
-        line.className =
-          'cp-console-line ' +
-          (e.data.level === 'error' ? 'cp-console-error' : '');
-
+        line.className = 'cp-console-line ' + (e.data.level === 'error' ? 'cp-console-error' : '');
         line.textContent = '> ' + e.data.message;
-
         consoleEl.appendChild(line);
         consoleEl.scrollTop = consoleEl.scrollHeight;
       }
@@ -7346,49 +7132,23 @@ button { background:#D9C200; color:#000; border:none; padding:10px 24px; border-
 
     document.getElementById('cpClearBtn').addEventListener('click', () => {
       if(confirm('آیا مطمئنید؟ تمام کدها به حالت اولیه بازمی‌گردند.')) {
-        localStorage.removeItem('cp_html');
-        localStorage.removeItem('cp_css');
-        localStorage.removeItem('cp_js');
-
-        elHtml.value = defaultHTML;
-        elCss.value = defaultCSS;
-        elJs.value = defaultJS;
-
-        // بازنشانی تاریخچه به وضعیت اولیه
-        editors.forEach(ta => {
-          const history = editorHistory.get(ta);
-
-          if (history) {
-            history.undo = [{
-              value: ta.value,
-              start: 0,
-              end: 0
-            }];
-            history.redo = [];
-          }
-
-          ta.setSelectionRange(0, 0);
-        });
-
+        localStorage.removeItem('cp_html'); localStorage.removeItem('cp_css'); localStorage.removeItem('cp_js');
+        elHtml.value = defaultHTML; elCss.value = defaultCSS; elJs.value = defaultJS;
+        // رفرش ادیتورها
         document.getElementById('cpHtmlPre').textContent = defaultHTML;
         document.getElementById('cpCssPre').textContent = defaultCSS;
         document.getElementById('cpJsPre').textContent = defaultJS;
-
         if(window.Prism) {
-          Prism.highlightElement(document.getElementById('cpHtmlPre'));
-          Prism.highlightElement(document.getElementById('cpCssPre'));
-          Prism.highlightElement(document.getElementById('cpJsPre'));
+           Prism.highlightElement(document.getElementById('cpHtmlPre'));
+           Prism.highlightElement(document.getElementById('cpCssPre'));
+           Prism.highlightElement(document.getElementById('cpJsPre'));
         }
-
-        updateHistoryButtons();
-        runCode();
-        toast('حافظه پاک شد');
+        runCode(); toast('حافظه پاک شد');
       }
     });
 
-    function downloadFile(content, filename, mime) {
-      download(new Blob([content], { type: mime }), filename);
-    }
+    // دانلودها
+    function downloadFile(content, filename, mime) { download(new Blob([content], { type: mime }), filename); }
 
     document.getElementById('cpDlHtml').addEventListener('click', () => downloadFile(elHtml.value, 'index.html', 'text/html'));
     document.getElementById('cpDlCss').addEventListener('click', () => downloadFile(elCss.value, 'style.css', 'text/css'));
@@ -7396,23 +7156,18 @@ button { background:#D9C200; color:#000; border:none; padding:10px 24px; border-
 
     document.getElementById('cpDlAll').addEventListener('click', async () => {
       let pName = document.getElementById('cpProjectName').value.trim() || 'project';
-
       if(!window.JSZip) {
         await new Promise((resolve) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-          s.onload = resolve;
-          document.head.appendChild(s);
+
+const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = resolve; document.head.appendChild(s);
         });
       }
-
       const zip = new JSZip();
       zip.file("index.html", elHtml.value);
       zip.file("style.css", elCss.value);
       zip.file("script.js", elJs.value);
-
       const content = await zip.generateAsync({type: "blob"});
-      download(content, \`\${pName}.zip\`);
+      download(content, `${pName}.zip`);
       toast('فایل ZIP دانلود شد ✦');
     });
 
@@ -7420,6 +7175,11 @@ button { background:#D9C200; color:#000; border:none; padding:10px 24px; border-
   }
 });
 
+      
+
+
+
+  
         
     
 
