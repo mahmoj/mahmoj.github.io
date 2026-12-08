@@ -7784,49 +7784,54 @@ renderGrid('all');
 // مدیریت هوشمند کلیک روی ابزارهای واسط (بدون نیاز به Router)
 // ═══════════════════════════════════════════════════════════
 (function() {
-  
-  // تابع برای پیدا کردن ID ابزار از روی کارت
-  function getToolIdFromCard(card) {
-    if (card.dataset.id) return card.dataset.id;
-    const title = card.querySelector('h3')?.textContent?.trim();
-    if (title && typeof TOOLS !== 'undefined') {
+  // ═══ ۱. ست کردن ID روی همه کارت‌ها (هر بار که ساخته میشن) ═══
+  function tagAllCards() {
+    if (typeof TOOLS === 'undefined') return;
+    document.querySelectorAll('#toolsGrid .card').forEach(card => {
+      if (card.dataset.id) return; // قبلاً ست شده
+      const title = card.querySelector('h3')?.textContent?.trim();
+      if (!title) return;
       const tool = TOOLS.find(t => t.title === title);
-      if (tool) return tool.id;
-    }
-    return null;
+      if (tool) card.dataset.id = tool.id;
+    });
   }
-
-  // ۱. رهگیری کلیک در سطح کل صفحه (Capture Phase) - تضمینی
-  document.addEventListener('click', function(e) {
-    // فقط اگر روی یکی از کارت‌های صفحه اصلی کلیک شده باشد
-    const card = e.target.closest('#toolsGrid .card');
-    if (!card) return;
-
-    // اگر روی دکمه ستاره (علاقه‌مندی) کلیک شده، کاری نکن
-    if (e.target.closest('.fav-star') || e.target.closest('.arrow')) return;
-
-    // پیدا کردن ID ابزار
-    const toolId = getToolIdFromCard(card);
-    if (!toolId) return;
-
-    // بررسی اینکه آیا این ابزار یکی از زیرمجموعه‌ها (Proxy) هست یا نه
-    const proxyTool = PROXY_TOOLS.find(p => p.id === toolId);
-    
-    if (proxyTool) {
-      // اگر پروکسی بود، جلوی رفتار پیش‌فرض را بگیر و به کارگاه اصلی برو
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-
-      // ذخیره تب مورد نظر در حافظه موقت
-      sessionStorage.setItem('pendingTab', proxyTool.tab);
-      
-      // هدایت به کارگاه اصلی (تغییر Hash)
-      location.hash = proxyTool.master;
+  
+  // اجرای اولیه
+  setTimeout(tagAllCards, 100);
+  setTimeout(tagAllCards, 500);
+  setTimeout(tagAllCards, 1500);
+  
+  // رصد تغییرات گرید (هر بار کارت جدید ساخته شه، ID روش ست میشه)
+  const watchGrid = setInterval(() => {
+    const grid = document.getElementById('toolsGrid');
+    if (grid) {
+      clearInterval(watchGrid);
+      new MutationObserver(tagAllCards).observe(grid, { childList: true, subtree: true });
     }
-  }, true); // مقدار true یعنی در فاز Capture اجرا شود (قبل از هر کد دیگری)
-
-  // ۲. فعال کردن خودکار تب بعد از باز شدن کارگاه
+  }, 200);
+  
+  // ═══ ۲. مدیریت کلیک روی کارت‌ها ═══
+  document.addEventListener('click', function(e) {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    if (e.target.closest('.fav-star') || e.target.closest('.arrow')) return;
+    
+    const toolId = card.dataset.id;
+    if (!toolId) return;
+    if (typeof PROXY_TOOLS === 'undefined') return;
+    
+    const proxyTool = PROXY_TOOLS.find(p => p.id === toolId);
+    if (!proxyTool) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    
+    sessionStorage.setItem('pendingTab', proxyTool.tab);
+    location.hash = proxyTool.master;
+  }, true);
+  
+  // ═══ ۳. فعال کردن تب بعد از باز شدن کارگاه ═══
   function activatePendingTab() {
     const pendingTab = sessionStorage.getItem('pendingTab');
     if (!pendingTab) return;
@@ -7834,21 +7839,18 @@ renderGrid('all');
     let attempts = 0;
     const interval = setInterval(() => {
       const modal = document.getElementById('modal');
-      // پیدا کردن دکمه تب در مودال بر اساس data-pane
       const tabBtn = document.querySelector(`[data-pane="${pendingTab}"]`);
-      
-      if (modal && modal.classList.contains('open') && tabBtn) {
-        tabBtn.click(); // کلیک روی تب
+      if (tabBtn && modal && modal.classList.contains('open')) {
+        tabBtn.click();
         sessionStorage.removeItem('pendingTab');
         clearInterval(interval);
       }
-      
       attempts++;
-      if (attempts > 30) clearInterval(interval); // بعد از ۳ ثانیه متوقف شو
+      if (attempts > 30) clearInterval(interval);
     }, 100);
   }
-
-  // ۳. اگر کاربر با لینک مستقیم (مثلا #v-compress) وارد شد
+  
+  // ═══ ۴. پشتیبانی از لینک مستقیم ═══
   window.addEventListener('hashchange', () => {
     const id = location.hash.replace(/^#\/?/, '').trim();
     const proxyTool = PROXY_TOOLS.find(p => p.id === id);
@@ -7863,17 +7865,18 @@ renderGrid('all');
       setTimeout(activatePendingTab, 300);
     }
   });
-
-  // بررسی وضعیت اولیه هنگام لود صفحه
+  
+  // اجرای اولیه برای لینک مستقیم
   const initialId = location.hash.replace(/^#\/?/, '').trim();
-  const initialProxy = PROXY_TOOLS.find(p => p.id === initialId);
-  if (initialProxy) {
-    sessionStorage.setItem('pendingTab', initialProxy.tab);
-    location.hash = initialProxy.master;
+  if (PROXY_TOOLS.find(p => p.id === initialId)) {
+    const p = PROXY_TOOLS.find(p => p.id === initialId);
+    sessionStorage.setItem('pendingTab', p.tab);
+    location.hash = p.master;
   } else if (['video-studio', 'audio-studio', 'pdf-studio'].includes(initialId)) {
     setTimeout(activatePendingTab, 500);
   }
-
+  
+  console.log('[Proxy Tools] نصب شد. تعداد پروکسی:', PROXY_TOOLS.length);
 })();
 
 
