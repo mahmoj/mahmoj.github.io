@@ -6911,12 +6911,71 @@ TOOLS.push({
       .code-area pre { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; pointer-events: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; white-space: pre; tab-size: 2; background: transparent !important; }
       .code-area textarea { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fff; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 2; }
       .code-area textarea::selection { background: rgba(217,194,0,0.3); color: transparent; }
-/* حذف کامل کادر و پس‌زمینه از کدهای HTML */
-#cp-html #cpHtmlPre,
-#cp-html #cpHtmlPre code,
-#cp-html #cpHtmlPre span,
-#cp-html #cpHtmlPre * {
-    background: transparent !important;
+
+
+
+
+
+
+/* =========================================
+   UNIFIED CODE EDITOR — HTML / CSS / JS
+   ========================================= */
+
+/* تنظیمات مشترک تمام ویرایشگرها */
+#cp-html .code-area,
+#cp-css .code-area,
+#cp-js .code-area {
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+/* لایه نمایش کد و لایه تایپ باید دقیقاً یکسان باشند */
+#cp-html .code-area pre,
+#cp-css .code-area pre,
+#cp-js .code-area pre,
+#cp-html .code-area textarea,
+#cp-css .code-area textarea,
+#cp-js .code-area textarea {
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 10px !important;
+
+    font-family: "Space Grotesk", "Vazirmatn", monospace !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    line-height: 1.6 !important;
+
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+    font-variant-ligatures: none !important;
+
+    direction: ltr !important;
+    unicode-bidi: plaintext !important;
+    text-align: left !important;
+
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    tab-size: 2 !important;
+}
+
+/* خود تگ code و تمام اجزای رنگی Prism */
+#cp-html .code-area pre code,
+#cp-css .code-area pre code,
+#cp-js .code-area pre code,
+#cp-html .code-area pre code *,
+#cp-css .code-area pre code *,
+#cp-js .code-area pre code * {
+    font-family: "Space Grotesk", "Vazirmatn", monospace !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    line-height: 1.6 !important;
+
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
@@ -6924,23 +6983,40 @@ TOOLS.push({
     text-decoration: none !important;
 }
 
-/* حفظ رنگ‌بندی سینتکس HTML */
-#cp-html #cpHtmlPre {
-    background: transparent !important;
-}
-
-#cp-html #cpHtmlPre code {
-    background: transparent !important;
-}
-/* یکسان‌سازی اندازه و فونت HTML با CSS و JS */
+/* حذف پس‌زمینه‌های ناخواسته Prism بدون حذف رنگ سینتکس */
 #cp-html .code-area pre,
 #cp-html .code-area pre code,
-#cp-html .code-area pre code * {
-    font-family: "Space Grotesk", monospace !important;
-    font-size: 13px !important;
-    line-height: 1.6 !important;
-    font-weight: normal;
+#cp-html .code-area pre code *,
+#cp-css .code-area pre,
+#cp-css .code-area pre code,
+#cp-css .code-area pre code *,
+#cp-js .code-area pre,
+#cp-js .code-area pre code,
+#cp-js .code-area pre code * {
+    background-color: transparent !important;
 }
+
+/* لایه واقعی تایپ */
+#cp-html .code-area textarea,
+#cp-css .code-area textarea,
+#cp-js .code-area textarea {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    caret-color: #fff !important;
+    border: none !important;
+    outline: none !important;
+    resize: none !important;
+}
+
+/* انتخاب متن */
+#cp-html .code-area textarea::selection,
+#cp-css .code-area textarea::selection,
+#cp-js .code-area textarea::selection {
+    background: rgba(217,194,0,.3) !important;
+    color: transparent !important;
+}
+
+    
 
 
 
