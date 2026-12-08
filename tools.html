@@ -6911,7 +6911,27 @@ TOOLS.push({
       .code-area pre { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; pointer-events: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; white-space: pre; tab-size: 2; background: transparent !important; }
       .code-area textarea { margin: 0; padding: 10px; font-family: "Space Grotesk", monospace !important; font-size: 13px; line-height: 1.6; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; color: transparent; caret-color: #fff; border: none; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 2; }
       .code-area textarea::selection { background: rgba(217,194,0,0.3); color: transparent; }
-      
+/* HTML EDITOR FIX */
+#cp-html .code-area pre,
+#cp-html .code-area pre code {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    text-decoration: none !important;
+}
+
+#cp-html .code-area .token {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    text-decoration: none !important;
+}
+
+
+    
       #cpIframe{width:100%;height:100%;background:#fff;border:none}
       #cpConsole{width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;font-family:monospace;font-size:12px;padding:.8rem;overflow-y:auto;direction:ltr;text-align:left}
       .cp-console-line{padding:.2rem 0;border-bottom:1px solid #333}
@@ -7017,7 +7037,7 @@ TOOLS.push({
       // ۲. آپدیت رنگ‌آمیزی
       preElement.textContent = textarea.value + '\n'; // خط جدید برای جلوگیری از چسبیدن
       if (window.Prism) {
-        Prism.highlightElement(preElement);
+        Prism.highlightElement(preElement, false);
       }
     }
 
