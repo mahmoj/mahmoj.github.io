@@ -443,6 +443,72 @@ footer a{color:var(--gold);font-weight:700}
   .bk-number{font-size:1.05rem;gap:10px}
   .bk-holder{font-size:.78rem}
 }
+
+
+  /* --- استایل ستاره علاقه‌مندی --- */
+.arrow {
+  position: absolute;
+  top: .95rem;
+  left: .95rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: .7rem;
+  transition: .4s var(--ease);
+  z-index: 10;
+  cursor: pointer;
+}
+.arrow i { transition: transform .3s; }
+.arrow:hover {
+  background: var(--soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.arrow.active {
+  background: var(--soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.arrow.active i { transform: scale(1.1); }
+
+/* --- استایل چسبیدن نوار جستجو و فیلترها --- */
+.sticky-toolbar {
+  position: sticky;
+  top: 80px; /* ارتفاع هدر */
+  z-index: 90;
+  background: rgba(0, 13, 24, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 10px 0;
+  margin: 0 -1rem;
+  border-bottom: 1px solid var(--stroke);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* اسکرول افقی برای فیلترها در حالت چسبیده */
+.sticky-toolbar .filters {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+  max-width: 100%;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sticky-toolbar .filters::-webkit-scrollbar { display: none; }
+.sticky-toolbar .filter { flex: 0 0 auto; }
+
+@media (max-width: 640px) {
+  .sticky-toolbar { top: 70px; }
+}
 </style>
 </head>
 <link rel="manifest" href="manifest.json">
@@ -487,12 +553,14 @@ if ('serviceWorker' in navigator){
 
   <section>
     <div class="wrap">
+      <div class="sticky-toolbar" id="stickyToolbar"> 
       <div class="search">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="searchInput" placeholder="جستجو در ابزارها...">
       </div>
       <div class="filters" id="filters">
         <button class="filter active" data-filter="all"><i class="fa-solid fa-grip"></i> همه</button>
+        <button class="filter" data-filter="favorites"><i class="fa-solid fa-star" style="color:var(--gold)"></i> علاقه‌مندی‌ها</button>
         <button class="filter" data-filter="color"><i class="fa-solid fa-palette"></i> رنگ</button>
         <button class="filter" data-filter="text"><i class="fa-solid fa-font"></i> متن</button>
         <button class="filter" data-filter="image"><i class="fa-solid fa-image"></i> تصویر</button>
@@ -500,7 +568,33 @@ if ('serviceWorker' in navigator){
         <button class="filter" data-filter="dev"><i class="fa-solid fa-code"></i> توسعه‌دهنده</button>
       </div>
     </div>
+      </div>
   </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
 
   <section>
     <div class="wrap">
@@ -7283,7 +7377,101 @@ renderGrid('all');
 
 
 
+
+
+
+
+
+// ─── ۱. سیستم مدیریت علاقه‌مندی‌ها ───
+let favorites = JSON.parse(localStorage.getItem('tools_favorites') || '[]');
+
+function toggleFavorite(e, toolId) {
+  e.stopPropagation(); // جلوگیری از باز شدن ابزار
+  const starBtn = e.currentTarget;
+  
+  if (favorites.includes(toolId)) {
+    favorites = favorites.filter(id => id !== toolId);
+    starBtn.classList.remove('active');
+    starBtn.innerHTML = '<i class="fa-regular fa-star"></i>';
+  } else {
+    favorites.push(toolId);
+    starBtn.classList.add('active');
+    starBtn.innerHTML = '<i class="fa-solid fa-star"></i>';
+  }
+  
+  localStorage.setItem('tools_favorites', JSON.stringify(favorites));
+  
+  // اگر در حال حاضر فیلتر "علاقه‌مندی‌ها" فعال است، صفحه را رفرش کن
+  const activeFilter = document.querySelector('.filter.active')?.dataset.filter;
+  if (activeFilter === 'favorites') {
+    filterTools('favorites');
+  }
+}
+
+// ─── ۲. اصلاح تابع ساخت کارت (درون حلقه TOOLS.forEach) ───
+// این کد را جایگزین بخش ساخت کارت خود کنید:
+TOOLS.forEach(tool => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  
+  const isFav = favorites.includes(tool.id);
+  const starClass = isFav ? 'fa-solid' : 'fa-regular';
+  const activeClass = isFav ? 'active' : '';
+
+  card.innerHTML = `
+    <!-- دکمه ستاره جدید جایگزین دایره قبلی شد -->
+    <button class="arrow ${activeClass}" onclick="toggleFavorite(event, '${tool.id}')">
+      <i class="${starClass} fa-star"></i>
+    </button>
     
+    <div class="cicon"><i class="${tool.icon}"></i></div>
+    <h3>${tool.title}</h3>
+    <p>${tool.desc}</p>
+    <span class="tag">${tool.tag}</span>
+  `;
+  
+  // رویداد کلیک روی خود کارت برای باز کردن ابزار
+  card.addEventListener('click', (e) => {
+    // اگر روی دکمه ستاره کلیک نشده بود
+    if (!e.target.closest('.arrow')) {
+      openTool(tool);
+    }
+  });
+  
+  document.getElementById('toolsGrid').appendChild(card);
+});
+
+
+// ─── ۳. اصلاح تابع فیلتر کردن (اضافه کردن فیلتر علاقه‌مندی‌ها) ───
+function filterTools(filterType) {
+  const cards = document.querySelectorAll('.card');
+  
+  cards.forEach(card => {
+    // پیدا کردن آیدی ابزار از روی دکمه ستاره
+    const toolId = card.querySelector('.arrow').getAttribute('onclick').match(/'([^']+)'/)[1];
+    
+    let show = false;
+    if (filterType === 'all') {
+      show = true;
+    } else if (filterType === 'favorites') {
+      show = favorites.includes(toolId);
+    } else {
+      // فیلتر بر اساس دسته‌بندی (مثل رنگ، متن، تصویر)
+      const tool = TOOLS.find(t => t.id === toolId);
+      show = tool && tool.cat === filterType;
+    }
+    
+    card.style.display = show ? '' : 'none';
+  });
+}
+
+
+
+
+
+
+
+  
 </script>
 
 
