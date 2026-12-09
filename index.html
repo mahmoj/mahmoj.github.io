@@ -602,70 +602,98 @@ function toast(msg) {
 })();
 
 /* ─── Clock ─── */
+
+
+
+/* ─── Clock ─── */
 (function(){
+  /* ─── عقربه‌های ساعت ─── */
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
-  if (hourTicks) for (let i = 0; i < 12; i++) {
-    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('x1', '100'); l.setAttribute('y1', '12');
-    l.setAttribute('x2', '100'); l.setAttribute('y2', '22');
-    l.setAttribute('transform', `rotate(${i * 30} 100 100)`);
-    l.setAttribute('class', 'hour-tick');
-    hourTicks.appendChild(l);
+  
+  if (hourTicks) {
+    for (let i = 0; i < 12; i++) {
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', '100');
+      l.setAttribute('y1', '12');
+      l.setAttribute('x2', '100');
+      l.setAttribute('y2', '22');
+      l.setAttribute('transform', 'rotate(' + (i * 30) + ' 100 100)');
+      l.setAttribute('class', 'hour-tick');
+      hourTicks.appendChild(l);
+    }
   }
-  if (minuteTicks) for (let i = 0; i < 60; i++) {
-    if (i % 5 === 0) continue;
-    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    l.setAttribute('x1', '100'); l.setAttribute('y1', '12');
-    l.setAttribute('x2', '100'); l.setAttribute('y2', '17');
-    l.setAttribute('transform', `rotate(${i * 6} 100 100)`);
-    l.setAttribute('class', 'minute-tick');
-    minuteTicks.appendChild(l);
+  
+  if (minuteTicks) {
+    for (let i = 0; i < 60; i++) {
+      if (i % 5 === 0) continue;
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', '100');
+      l.setAttribute('y1', '12');
+      l.setAttribute('x2', '100');
+      l.setAttribute('y2', '17');
+      l.setAttribute('transform', 'rotate(' + (i * 6) + ' 100 100)');
+      l.setAttribute('class', 'minute-tick');
+      minuteTicks.appendChild(l);
+    }
   }
 
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date());
-  const h0 = parseInt(parts.find(p => p.type === 'hour').value);
-  const m0 = parseInt(parts.find(p => p.type === 'minute').value);
-  const s0 = parseInt(parts.find(p => p.type === 'second').value);
+  /* ─── مبنای زمان تهران ─── */
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Tehran',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).formatToParts(new Date());
+
+  const h0 = parseInt(parts.find(p => p.type === 'hour').value) || 0;
+  const m0 = parseInt(parts.find(p => p.type === 'minute').value) || 0;
+  const s0 = parseInt(parts.find(p => p.type === 'second').value) || 0;
   const baseMs = Date.now();
   const baseSec = h0 * 3600 + m0 * 60 + s0;
 
-  ///const now = new Date();
-  ///const sh = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  ///const hi = new Intl.DateTimeFormat('fa-IR-u-ca-islamic', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  ///const gr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  ///const eS = $('#dateShamsi'), eH = $('#dateHijri'), eG = $('#dateGreg');
-  ///if (eS) eS.textContent = sh;
-  ///if (eH) eH.textContent = hi;
-  ///if (eG) eG.textContent = gr;
-
+  /* ─── تاریخ‌ها (با جداکننده /) ─── */
+  const now = new Date();
   
-function fmtDate(locale, tz) {
-  try {
-    const parts = new Intl.DateTimeFormat(locale, {
-      timeZone: tz, day: 'numeric', month: 'long', year: 'numeric'
-    }).formatToParts(now);
-    const day = parts.find(p => p.type === 'day')?.value || '';
-    const month = parts.find(p => p.type === 'month')?.value || '';
-    const year = parts.find(p => p.type === 'year')?.value || '';
-    return `${day} / ${month} / ${year}`;
-  } catch (e) {
-    return new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  function fmtDate(locale, tz) {
+    try {
+      const parts = new Intl.DateTimeFormat(locale, {
+        timeZone: tz,
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).formatToParts(now);
+      const day = (parts.find(p => p.type === 'day') || {}).value || '';
+      const month = (parts.find(p => p.type === 'month') || {}).value || '';
+      const year = (parts.find(p => p.type === 'year') || {}).value || '';
+      return day + ' / ' + month + ' / ' + year;
+    } catch (e) {
+      return new Intl.DateTimeFormat(locale, {
+        timeZone: tz,
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now);
+    }
   }
-}
 
-const sh = fmtDate('fa-IR', 'Asia/Tehran');
-const hi = fmtDate('fa-IR-u-ca-islamic', 'Asia/Tehran');
-const gr = fmtDate('en-GB', 'Asia/Tehran');
+  const sh = fmtDate('fa-IR', 'Asia/Tehran');
+  const hi = fmtDate('fa-IR-u-ca-islamic', 'Asia/Tehran');
+  const gr = fmtDate('en-GB', 'Asia/Tehran');
 
-const eS = $('#dateShamsi'), eH = $('#dateHijri'), eG = $('#dateGreg');
-if (eS) eS.textContent = sh;
-if (eH) eH.textContent = hi;
-if (eG) eG.textContent = gr;
+  const eS = document.getElementById('dateShamsi');
+  const eH = document.getElementById('dateHijri');
+  const eG = document.getElementById('dateGreg');
+  if (eS) eS.textContent = sh;
+  if (eH) eH.textContent = hi;
+  if (eG) eG.textContent = gr;
 
-  
-  const hrH = $('#hrHand'), mnH = $('#minHand'), scH = $('#secHand');
-  const dg = $('#digitalTime');
+  /* ─── حلقه‌ی انیمیشن ─── */
+  const hrH = document.getElementById('hrHand');
+  const mnH = document.getElementById('minHand');
+  const scH = document.getElementById('secHand');
+  const dg = document.getElementById('digitalTime');
 
   function tick() {
     const el = (Date.now() - baseMs) / 1000;
@@ -673,17 +701,27 @@ if (eG) eG.textContent = gr;
     const s = t % 60;
     const m = Math.floor(t / 60) % 60;
     const h = Math.floor(t / 3600) % 24;
-    if (dg) dg.textContent = toFa(pad2(Math.floor(h))) + ':' + toFa(pad2(Math.floor(m))) + ':' + toFa(pad2(Math.floor(s)));
+    
+    if (dg) {
+      dg.textContent = toFa(pad2(Math.floor(h))) + ':' + toFa(pad2(Math.floor(m))) + ':' + toFa(pad2(Math.floor(s)));
+    }
+    
     const sD = (s / 60) * 360;
     const mD = ((m + s / 60) / 60) * 360;
     const hD = ((h % 12 + m / 60 + s / 3600) / 12) * 360;
-    if (scH) scH.style.transform = `rotate(${sD}deg)`;
-    if (mnH) mnH.style.transform = `rotate(${mD}deg)`;
-    if (hrH) hrH.style.transform = `rotate(${hD}deg)`;
+    
+    if (scH) scH.style.transform = 'rotate(' + sD + 'deg)';
+    if (mnH) mnH.style.transform = 'rotate(' + mD + 'deg)';
+    if (hrH) hrH.style.transform = 'rotate(' + hD + 'deg)';
+    
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 })();
+
+
+
+  
 
 /* ─── Tools (recent + favs) ─── */
 (function(){
