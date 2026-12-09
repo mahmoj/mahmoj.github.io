@@ -7663,6 +7663,35 @@ renderGrid('all');
 const __animFix = document.createElement('style');
 __animFix.textContent = '#toolsGrid .card { animation-delay: 0s !important; }';
 document.head.appendChild(__animFix);
+
+
+
+
+
+
+/* ═══════ Workbench Tracking ═══════ */
+(function() {
+  if (typeof TOOLS === 'undefined') return;
+  const meta = {};
+  TOOLS.forEach(t => {
+    meta[t.id] = { id: t.id, title: t.title, icon: t.icon, desc: t.desc, tag: t.tag, cat: t.cat };
+  });
+  try { localStorage.setItem('workbench_tools_meta', JSON.stringify(meta)); } catch(e){}
+  function track() {
+    const hash = location.hash.replace(/^#\/?/, '').trim();
+    if (!hash || !meta[hash]) return;
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem('workbench_recent') || '[]'); } catch(e){}
+    recent = recent.filter(r => r !== hash);
+    recent.unshift(hash);
+    recent = recent.slice(0, 8);
+    try { localStorage.setItem('workbench_recent', JSON.stringify(recent)); } catch(e){}
+  }
+  window.addEventListener('hashchange', track);
+  if (location.hash) setTimeout(track, 500);
+})();
+
+
   
 </script>
   
