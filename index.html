@@ -293,6 +293,21 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
   .logo small{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+body.about-open .to-top,
+body.about-open .wb-fab-note,
+body.about-open .music-btn,
+body.about-open .about-close {
+  z-index: 200 !important;
+  pointer-events: auto !important;
+}
+body.about-open .to-top {
+  opacity: 1 !important;
+  transform: none !important;
+}
+                     
+
 </style>
 </head>
 <body>
@@ -874,7 +889,7 @@ function toast(msg) {
   function open() {
     if (!overlay) return;
     if (!loaded) { iframe.src = 'about.html?embed=1'; loaded = true; }
-    overlay.classList.add('open');
+    overlay.classList.add('about-open');
     document.body.classList.add('lock');
     if (closeBtn) {
       closeBtn.style.opacity = '1';
@@ -884,7 +899,7 @@ function toast(msg) {
     if (location.hash !== '#about') history.pushState(null, '', '#about');
   }
   function close() {
-    overlay.classList.remove('open');
+    overlay.classList.remove('about-open');
     document.body.classList.remove('lock');
     if (closeBtn) {
       closeBtn.style.opacity = '0';
@@ -1040,14 +1055,25 @@ function toast(msg) {
 })();
 
 /* ─── Back to Top ─── */
+
+
 (function(){
-  const btn = $('#toTop');
+  const btn = document.getElementById('toTop');
   if (!btn) return;
   window.addEventListener('scroll', () => {
     btn.classList.toggle('show', window.scrollY > 500);
   }, { passive: true });
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  btn.addEventListener('click', () => {
+    if (document.body.classList.contains('about-open')) {
+      const iframe = document.getElementById('aboutIframe');
+      try { iframe.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 })();
+
+  
 
 /* ─── Music Player (with fade) ─── */
 (function(){
