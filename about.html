@@ -1183,6 +1183,23 @@ footer{
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   [data-reveal]{opacity:1!important;transform:none!important}
 }
+
+
+
+
+
+
+/* حالت embed (وقتی داخل overlay میزکار باز می‌شه) */
+body.embedded .header,
+body.embedded .to-top,
+body.embedded .music-btn,
+body.embedded .cursor-glow,
+body.embedded .progress,
+body.embedded #pwa-install-banner { display: none !important; }
+body.embedded main { padding-top: 0 !important; }
+body.embedded .hero { padding-top: 2rem !important; }
+
+  
 </style>
   
 <link rel="manifest" href="manifest.json">
@@ -2523,6 +2540,10 @@ if (localStorage.getItem('pwa-banner-dismissed') === 'true') {
 </script>-->
   <script type="text/javascript">
   !function(){var i="YJmaTq",a=window,d=document;function g(){var g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}"complete"===d.readyState?g():a.attachEvent?a.attachEvent("onload",g):a.addEventListener("load",g,!1);}();
+    // فایل about.html — این رو به انتهای اسکریپت اضافه کن
+if (location.search.includes('embed=1')) {
+  document.body.classList.add('embedded');
+}
 </script>
   
 <!-- بنر پیشنهاد نصب PWA -->
