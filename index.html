@@ -606,15 +606,40 @@ function toast(msg) {
   const baseMs = Date.now();
   const baseSec = h0 * 3600 + m0 * 60 + s0;
 
-  const now = new Date();
-  const sh = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  const hi = new Intl.DateTimeFormat('fa-IR-u-ca-islamic', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  const gr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-  const eS = $('#dateShamsi'), eH = $('#dateHijri'), eG = $('#dateGreg');
-  if (eS) eS.textContent = sh;
-  if (eH) eH.textContent = hi;
-  if (eG) eG.textContent = gr;
+  ///const now = new Date();
+  ///const sh = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  ///const hi = new Intl.DateTimeFormat('fa-IR-u-ca-islamic', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  ///const gr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  ///const eS = $('#dateShamsi'), eH = $('#dateHijri'), eG = $('#dateGreg');
+  ///if (eS) eS.textContent = sh;
+  ///if (eH) eH.textContent = hi;
+  ///if (eG) eG.textContent = gr;
 
+  
+function fmtDate(locale, tz) {
+  try {
+    const parts = new Intl.DateTimeFormat(locale, {
+      timeZone: tz, day: 'numeric', month: 'long', year: 'numeric'
+    }).formatToParts(now);
+    const day = parts.find(p => p.type === 'day')?.value || '';
+    const month = parts.find(p => p.type === 'month')?.value || '';
+    const year = parts.find(p => p.type === 'year')?.value || '';
+    return `${day} / ${month} / ${year}`;
+  } catch (e) {
+    return new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  }
+}
+
+const sh = fmtDate('fa-IR', 'Asia/Tehran');
+const hi = fmtDate('fa-IR-u-ca-islamic', 'Asia/Tehran');
+const gr = fmtDate('en-GB', 'Asia/Tehran');
+
+const eS = $('#dateShamsi'), eH = $('#dateHijri'), eG = $('#dateGreg');
+if (eS) eS.textContent = sh;
+if (eH) eH.textContent = hi;
+if (eG) eG.textContent = gr;
+
+  
   const hrH = $('#hrHand'), mnH = $('#minHand'), scH = $('#secHand');
   const dg = $('#digitalTime');
 
