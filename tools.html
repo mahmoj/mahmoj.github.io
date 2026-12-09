@@ -7525,5 +7525,140 @@ renderGrid('all');
 })();
 </script>
 <script src="ptr.js"></script>
+
+<script>
+(function() {
+  /* ════════ سیستم علاقه‌مندی + ترتیب ════════ */
+  const FAV_KEY = 'mytools_favs_v3';
+
+  function getFavs() {
+    try { const d = localStorage.getItem(FAV_KEY); return d ? JSON.parse(d) : []; }
+    catch(e) { return []; }
+  }
+  function saveFavs(list) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch(e) {}
+  }
+
+  window.__favToggle = function(id, btn) {
+    let list = getFavs();
+    if (list.includes(id)) {
+      list = list.filter(x => x !== id);
+      btn.classList.remove('active');
+      btn.innerHTML = '<i class="fa-regular fa-star"></i>';
+      if (typeof toast === 'function') toast('از علاقه‌مندی‌ها حذف شد');
+    } else {
+      list.push(id);
+      btn.classList.add('active');
+      btn.innerHTML = '<i class="fa-solid fa-star"></i>';
+      if (typeof toast === 'function') toast('به علاقه‌مندی‌ها اضافه شد ✦');
+    }
+    saveFavs(list);
+  };
+
+  function getId(card) {
+    if (card.dataset.fid) return card.dataset.fid;
+    const t = card.querySelector('h3')?.textContent?.trim();
+    if (t && typeof TOOLS !== 'undefined') {
+      const tool = TOOLS.find(x => x.title === t);
+      if (tool) { card.dataset.fid = tool.id; return tool.id; }
+    }
+    return null;
+  }
+
+  function setupCard(card) {
+    const id = getId(card);
+    if (!id) return;
+    let star = card.querySelector('.fav-star');
+    if (!star) {
+      const old = card.querySelector('.arrow');
+      if (!old) return;
+      old.classList.remove('arrow');
+      old.classList.add('fav-star');
+      star = old;
+    }
+    const isFav = getFavs().includes(id);
+    star.classList.toggle('active', isFav);
+    star.innerHTML = `<i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>`;
+    star.onclick = function(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      window.__favToggle(id, star);
+    };
+  }
+
+  function processAll() {
+    document.querySelectorAll('#toolsGrid .card').forEach(setupCard);
+  }
+
+  function applyFavFilter() {
+    const favs = getFavs();
+    document.querySelectorAll('#toolsGrid .card').forEach(card => {
+      const id = getId(card);
+      card.style.display = (id && favs.includes(id)) ? '' : 'none';
+    });
+  }
+
+  function addFavButton() {
+    const filters = document.getElementById('filters');
+    if (!filters) return;
+    if (filters.querySelector('[data-filter="favorites"]')) return;
+    const btn = document.createElement('button');
+    btn.className = 'filter';
+    btn.dataset.filter = 'favorites';
+    btn.innerHTML = '<i class="fa-solid fa-star" style="color:var(--gold)"></i> علاقه‌مندی‌ها';
+    filters.appendChild(btn);
+    filters.addEventListener('click', function(e) {
+      const t = e.target.closest('.filter');
+      if (!t || t.dataset.filter !== 'favorites') return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      filters.querySelectorAll('.filter').forEach(f => f.classList.remove('active'));
+      t.classList.add('active');
+      applyFavFilter();
+    }, true);
+  }
+
+  /* ترتیب دسته‌بندی */
+  const CAT_ORDER = {
+    'متن': 1, 'صدا': 2, 'تصویر': 3, 'ویدیو': 4, 'PDF': 5,
+    'توسعه‌دهنده': 6, 'عمومی': 7, 'رنگ': 8
+  };
+
+  function reorder() {
+    const grid = document.getElementById('toolsGrid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.card'));
+    if (cards.length < 2) return;
+    cards.forEach(c => {
+      const tag = c.querySelector('.tag')?.textContent?.trim() || '';
+      c.dataset.ord = CAT_ORDER[tag] || 99;
+    });
+    cards.sort((a, b) => (+a.dataset.ord) - (+b.dataset.ord));
+    let same = true;
+    for (let i = 0; i < cards.length; i++) {
+      if (grid.children[i] !== cards[i]) { same = false; break; }
+    }
+    if (same) return;
+    cards.forEach(c => grid.appendChild(c));
+  }
+
+  function start() {
+    const grid = document.getElementById('toolsGrid');
+    if (!grid) { setTimeout(start, 150); return; }
+    processAll();
+    addFavButton();
+    reorder();
+    new MutationObserver(() => {
+      setTimeout(() => { processAll(); reorder(); }, 60);
+    }).observe(grid, { childList: true, subtree: true });
+    setTimeout(processAll, 500);
+    setTimeout(processAll, 1500);
+    setTimeout(processAll, 3000);
+  }
+
+  start();
+})();
+</script>
+  
 </body>
 </html>
