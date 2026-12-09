@@ -7692,6 +7692,73 @@ document.head.appendChild(__animFix);
 })();
 
 
+
+
+
+
+/* ═══════ ثبت ابزارهای اخیر ═══════ */
+(function() {
+  if (typeof TOOLS === 'undefined') {
+    console.warn('[WB] TOOLS not ready');
+    return;
+  }
+  
+  // ذخیره‌ی متادیتای همه‌ی ابزارها
+  const meta = {};
+  TOOLS.forEach(t => {
+    meta[t.id] = { id: t.id, title: t.title, icon: t.icon, desc: t.desc, tag: t.tag, cat: t.cat };
+  });
+  try { localStorage.setItem('workbench_tools_meta', JSON.stringify(meta)); } catch(e){}
+  
+  // تابع ثبت
+  function track() {
+    const hash = location.hash.replace(/^#\/?/, '').trim();
+    if (!hash || !meta[hash]) return;
+    
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem('workbench_recent') || '[]'); } catch(e){}
+    recent = recent.filter(r => r !== hash);
+    recent.unshift(hash);
+    recent = recent.slice(0, 8);
+    try { 
+      localStorage.setItem('workbench_recent', JSON.stringify(recent));
+      console.log('[WB] Tracked:', hash, '→', recent);
+    } catch(e){}
+  }
+  
+  // ثبت در بارگذاری اول
+  if (location.hash) setTimeout(track, 300);
+  
+  // ثبت در هر بار تغییر hash
+  window.addEventListener('hashchange', () => setTimeout(track, 100));
+  
+  // ثبت در لحظه‌ای که مودال باز می‌شه (اگر Router سایت این کار رو می‌کنه)
+  const modal = document.getElementById('modal');
+  if (modal) {
+    new MutationObserver(() => {
+      if (modal.classList.contains('open')) {
+        setTimeout(track, 200);
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+  
+  // ثبت مستقیم در کلیک روی کارت‌های ابزار (پشتیبان)
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    if (e.target.closest('.fav-star') || e.target.closest('.arrow')) return;
+    const h3 = card.querySelector('h3');
+    if (!h3) return;
+    const title = h3.textContent.trim();
+    const tool = TOOLS.find(t => t.title === title);
+    if (!tool) return;
+    // کمی تأخیر تا hash ست بشه
+    setTimeout(() => {
+      if (location.hash === '#' + tool.id) track();
+    }, 150);
+  }, true);
+})();
+
   
 </script>
   
