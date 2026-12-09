@@ -7658,6 +7658,12 @@ renderGrid('all');
 
   start();
 })();
+
+/* ═══════ حذف تاخیر انیمیشن (رفع بی‌نظمی) ═══════ */
+const __animFix = document.createElement('style');
+__animFix.textContent = '#toolsGrid .card { animation-delay: 0s !important; }';
+document.head.appendChild(__animFix);
+  
 </script>
   
 </body>
