@@ -206,14 +206,38 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-footer{padding:1.8rem 1rem;border-top:1px solid var(--stroke);background:rgba(0,13,24,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;font-size:.72rem;color:var(--muted);display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
 
 /* About overlay */
-.about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
+/*.about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
 .about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
 .about-overlay iframe{width:100%;height:100%;border:0;display:block}
 .about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:140;transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
 .about-overlay.open .about-close{opacity:1;visibility:visible;pointer-events:auto}
+.about-close:hover{background:var(--gold);color:#001830}*/
+
+
+/* About overlay — z-index 100 */
+.about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
+.about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
+.about-overlay iframe{width:100%;height:100%;border:0;display:block}
+
+/* همه FABها بالای about (z-index 150) */
+.to-top,
+.wb-fab-note,
+.music-btn,
+.about-close {
+  z-index: 150;
+}
+
+.about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
+.about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
 .about-close:hover{background:var(--gold);color:#001830}
 
+
+
+
+
+  
 /* Settings panel */
 .wb-settings{position:fixed;inset:0;z-index:145;background:rgba(0,6,12,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.4s var(--ease)}
 .wb-settings.open{opacity:1;visibility:visible;pointer-events:auto}
@@ -797,6 +821,10 @@ if (eG) eG.textContent = gr;
 })();
 
 /* ─── About Overlay ─── */
+
+
+
+  /* ─── About Overlay ─── */
 (function(){
   const overlay = $('#aboutOverlay');
   const iframe = $('#aboutIframe');
@@ -810,11 +838,21 @@ if (eG) eG.textContent = gr;
     if (!loaded) { iframe.src = 'about.html?embed=1'; loaded = true; }
     overlay.classList.add('open');
     document.body.classList.add('lock');
+    if (closeBtn) {
+      closeBtn.style.opacity = '1';
+      closeBtn.style.visibility = 'visible';
+      closeBtn.style.pointerEvents = 'auto';
+    }
     if (location.hash !== '#about') history.pushState(null, '', '#about');
   }
   function close() {
     overlay.classList.remove('open');
     document.body.classList.remove('lock');
+    if (closeBtn) {
+      closeBtn.style.opacity = '0';
+      closeBtn.style.visibility = 'hidden';
+      closeBtn.style.pointerEvents = 'none';
+    }
     if (location.hash === '#about') history.pushState(null, '', location.pathname);
   }
   openers.forEach(b => b && b.addEventListener('click', e => { e.preventDefault(); open(); }));
@@ -832,6 +870,9 @@ if (eG) eG.textContent = gr;
     else if (overlay && overlay.classList.contains('open')) close();
   });
 })();
+
+
+  
 
 /* ─── Settings (Font Size + Focus) ─── */
 (function(){
