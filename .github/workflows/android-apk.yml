@@ -1,0 +1,48 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [android-webview-apk]
+    paths-ignore:
+      - 'artifacts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: android-webview-apk
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Build debug APK
+        working-directory: android-webview
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publish APK into this branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          cp android-webview/app/build/outputs/apk/debug/app-debug.apk artifacts/mahdi-mojtahed.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/mahdi-mojtahed.apk
+          git commit -m "Publish Android APK"
+          git push origin HEAD:android-webview-apk
