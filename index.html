@@ -295,12 +295,76 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .music-btn.playing .music-ring{animation:musicRing 2s ease-out infinite}
 @keyframes musicRing{0%{opacity:.65;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 
-.wb-note{position:fixed;bottom:204px;right:1.5rem;width:min(320px,calc(100vw - 3rem));background:rgba(0,24,48,.95);border:1px solid var(--gold);border-radius:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px);transition:.35s var(--ease);overflow:hidden}
+/* NOTES PANEL — compact */
+.wb-note{position:fixed;bottom:204px;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(420px,calc(100vh - 240px));background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.65);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px);transition:.35s var(--ease);overflow:hidden;display:flex;flex-direction:column}
 .wb-note.open{opacity:1;visibility:visible;transform:translateY(0)}
-.wb-note-head{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--stroke);font-size:.75rem;font-weight:700;color:var(--gold)}
-.wb-note-close{color:var(--muted);font-size:.9rem;padding:.2rem .4rem;cursor:pointer;background:0;border:0}
-.wb-note textarea{width:100%;min-height:150px;padding:.8rem 1rem;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:.82rem;resize:vertical;outline:none;line-height:1.7}
+.wb-note-view{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.wb-note-view[hidden]{display:none}
 
+.wb-note-head{display:flex;align-items:center;gap:.35rem;padding:.5rem .55rem;border-bottom:1px solid var(--stroke);flex:none;min-height:44px;background:rgba(0,13,24,.35)}
+.wb-note-head-title{flex:1;display:flex;align-items:center;gap:.45rem;font-size:.78rem;font-weight:800;color:var(--gold);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-note-head-title i{font-size:.9em}
+.wb-note-head-actions{display:flex;gap:.25rem;flex:none}
+
+.wb-note-hbtn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);font-size:.78rem;cursor:pointer;transition:.2s;flex:none}
+.wb-note-hbtn:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
+.wb-note-hbtn.pin.active{color:var(--gold);background:var(--soft);border-color:var(--gold)}
+.wb-note-hbtn.del:hover{color:#ff8b8b;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
+
+.wb-note-title-input{flex:1;padding:.35rem .5rem;border-radius:8px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.78rem;font-weight:700;outline:none;min-width:0;transition:border-color .2s}
+.wb-note-title-input:focus{border-color:var(--gold);background:rgba(217,194,0,.04)}
+.wb-note-title-input::placeholder{color:var(--muted);font-weight:500}
+
+.wb-notes-list{flex:1;overflow-y:auto;padding:.4rem;display:flex;flex-direction:column;gap:.35rem;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
+.wb-notes-list::-webkit-scrollbar{width:5px}
+.wb-notes-list::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
+
+.wb-note-item{display:flex;align-items:center;gap:.35rem;padding:.45rem .55rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.2s;min-height:52px}
+.wb-note-item:hover{border-color:var(--gold);background:var(--soft)}
+.wb-note-item-main{flex:1;min-width:0;overflow:hidden}
+.wb-note-item-title{font-size:.74rem;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-bottom:.08rem}
+.wb-note-item-preview{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;margin-bottom:.12rem}
+.wb-note-item-date{font-size:.56rem;color:var(--muted);opacity:.7;display:flex;align-items:center;gap:.22rem}
+.wb-note-item-date i{font-size:.54rem}
+.wb-note-item-actions{display:flex;gap:.1rem;flex:none}
+.wb-note-item-btn{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.66rem;cursor:pointer;transition:.2s}
+.wb-note-item-btn:hover{color:var(--gold);background:var(--soft);border-color:var(--gold)}
+.wb-note-item-btn.pin.active{color:var(--gold)}
+.wb-note-item-btn.del:hover{color:#ff8b8b;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
+
+.wb-notes-empty{text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.76rem;line-height:1.9}
+.wb-notes-empty i{font-size:1.9rem;color:var(--gold);display:block;margin-bottom:.55rem;opacity:.6}
+.wb-notes-empty small{display:block;font-size:.64rem;opacity:.7;margin-top:.25rem}
+
+.wb-note-toolbar{display:flex;gap:.25rem;padding:.35rem .45rem;border-bottom:1px solid var(--stroke);flex:none;flex-wrap:wrap;background:rgba(0,13,24,.4)}
+.wb-note-tb-btn{width:32px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-size:.76rem;cursor:pointer;transition:.2s;flex:none}
+.wb-note-tb-btn:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
+.wb-note-tb-btn.active{background:var(--gold);color:#001830;border-color:var(--gold)}
+
+.wb-note-editor{flex:1;padding:.65rem .8rem;overflow-y:auto;color:var(--text);font-size:.82rem;line-height:1.9;outline:none;word-break:break-word;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
+.wb-note-editor::-webkit-scrollbar{width:5px}
+.wb-note-editor::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
+.wb-note-editor.show-placeholder::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none;font-style:italic;opacity:.7}
+.wb-note-editor b,.wb-note-editor strong{color:var(--gold-soft);font-weight:800}
+.wb-note-editor h1,.wb-note-editor h2,.wb-note-editor h3{color:var(--gold-soft);font-weight:800;line-height:1.5;margin:.6em 0 .3em}
+.wb-note-editor h1{font-size:1.35em}
+.wb-note-editor h2{font-size:1.2em}
+.wb-note-editor h3{font-size:1.08em}
+.wb-note-editor h1:first-child,.wb-note-editor h2:first-child,.wb-note-editor h3:first-child{margin-top:0}
+.wb-note-editor ol{padding-right:1.3rem;margin:.3rem 0;list-style:decimal}
+.wb-note-editor ul{padding-right:1.3rem;margin:.3rem 0;list-style:disc}
+.wb-note-editor li{margin:.15rem 0}
+.wb-note-editor .nc-row{display:flex;align-items:flex-start;gap:.45rem;margin:.25rem 0;line-height:1.8}
+.wb-note-editor .nc-box{flex:none;width:17px;height:17px;border-radius:4px;border:1.5px solid var(--gold);background:transparent;display:inline-block;margin-top:.35rem;cursor:pointer;position:relative;user-select:none;transition:background .2s;touch-action:manipulation}
+.wb-note-editor .nc-box:hover{background:rgba(217,194,0,.15)}
+.wb-note-editor .nc-box.checked{background:var(--gold)}
+.wb-note-editor .nc-box.checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #001830;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wb-note-editor .nc-row.checked-row > *:not(.nc-box){opacity:.55;text-decoration:line-through}
+
+.wb-note-save{flex:none;padding:.28rem .7rem;font-size:.6rem;color:var(--muted);text-align:center;border-top:1px solid var(--stroke);min-height:22px;opacity:0;transition:opacity .3s;font-weight:700}
+.wb-note-save.show{opacity:1;color:#7ddba0}
+
+/* AI PANEL */
 .wb-ai{position:fixed;bottom:204px;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(500px,70vh);background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:18px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,0,0,.8);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px) scale(.96);transition:.4s var(--ease);display:flex;flex-direction:column;overflow:hidden}
 .wb-ai.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
 .wb-ai-head{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--stroke);font-size:.78rem;font-weight:700;color:var(--gold);flex:none;gap:.5rem}
@@ -318,6 +382,12 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-ai-msg.user{align-self:flex-end;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-bottom-left-radius:4px}
 .wb-ai-msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--stroke);color:var(--text);border-bottom-right-radius:4px}
 .wb-ai-msg.bot.typing{color:var(--muted);font-style:italic}
+.wb-ai-msg.bot.error{display:flex;flex-direction:column;gap:.55rem;max-width:88%;border-color:rgba(255,107,107,.28);background:rgba(255,107,107,.05)}
+.wb-ai-error-text{line-height:1.75;color:#ffb8b8;font-size:.78rem}
+.wb-ai-retry{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .95rem;border-radius:9px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.72rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);align-self:flex-start;white-space:nowrap}
+.wb-ai-retry:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(217,194,0,.35)}
+.wb-ai-retry:active{transform:scale(.97)}
+.wb-ai-retry i{font-size:.75rem}
 .wb-ai-input-wrap{display:flex;gap:.4rem;padding:.6rem .8rem;border-top:1px solid var(--stroke);flex:none;background:rgba(0,13,24,.6)}
 .wb-ai-input{flex:1;padding:.6rem .8rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.8rem;outline:none;transition:border-color .3s}
 .wb-ai-input:focus{border-color:var(--gold)}
@@ -334,11 +404,24 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
   .music-btn{bottom:16px;right:1rem;width:44px;height:44px;border-radius:12px}
   .wb-fab-note{bottom:70px;right:1rem;width:44px;height:44px;border-radius:12px}
   .wb-fab-ai{bottom:124px;right:1rem;width:44px;height:44px;border-radius:12px}
-  .wb-note{bottom:178px;right:1rem}
   .wb-ai{bottom:178px;right:1rem;width:calc(100vw - 2rem);height:62vh}
+  .wb-note{bottom:178px;right:1rem;left:1rem;width:auto;height:min(50vh,400px);border-radius:14px}
   .about-close{bottom:1rem;font-size:.72rem;padding:.6rem 1.2rem}
   .logo small{display:none}
   .wb-keys{display:none}
+  .wb-note-hbtn{width:28px;height:28px;font-size:.72rem}
+  .wb-note-tb-btn{width:30px;height:26px;font-size:.72rem}
+  .wb-note-title-input{font-size:.75rem;padding:.3rem .4rem}
+  .wb-note-editor{font-size:.76rem;padding:.55rem .65rem}
+  .wb-note-item{padding:.4rem .5rem;min-height:48px}
+  .wb-note-item-title{font-size:.71rem}
+  .wb-note-item-preview{font-size:.62rem}
+}
+@media (max-width:380px){
+  .wb-note-hbtn{width:26px;height:26px;font-size:.68rem}
+  .wb-note-title-input{font-size:.72rem}
+  .wb-note-item-btn{width:22px;height:22px;font-size:.6rem}
+  .wb-note-tb-btn{width:28px;height:24px;font-size:.68rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
@@ -579,7 +662,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
 </div>
 
 <button class="wb-fab to-top" id="toTop" title="بازگشت به بالا" aria-label="بازگشت به بالا"><i class="fa-solid fa-arrow-up"></i></button>
-<button class="wb-fab wb-fab-note" id="noteBtn" title="یادداشت سریع" aria-label="یادداشت سریع"><i class="fa-solid fa-note-sticky"></i></button>
+<button class="wb-fab wb-fab-note" id="noteBtn" title="یادداشت‌ها" aria-label="یادداشت‌ها"><i class="fa-solid fa-note-sticky"></i></button>
 <button class="wb-fab wb-fab-ai" id="aiBtn" title="چت با هوش مصنوعی" aria-label="چت با هوش مصنوعی"><i class="fa-solid fa-robot"></i></button>
 <button class="music-btn" id="musicBtn" title="موسیقی پس‌زمینه" aria-label="پخش یا توقف موسیقی">
   <span class="music-ring"></span>
@@ -587,11 +670,36 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
 </button>
 
 <div class="wb-note" id="notePanel">
-  <div class="wb-note-head">
-    <span><i class="fa-solid fa-note-sticky"></i> یادداشت سریع</span>
-    <button class="wb-note-close" id="noteClose">✕</button>
+  <div class="wb-note-view" id="noteViewList">
+    <div class="wb-note-head">
+      <span class="wb-note-head-title"><i class="fa-solid fa-note-sticky"></i> یادداشت‌ها</span>
+      <div class="wb-note-head-actions">
+        <button class="wb-note-hbtn" id="noteNewBtn" title="یادداشت جدید" aria-label="یادداشت جدید"><i class="fa-solid fa-plus"></i></button>
+        <button class="wb-note-hbtn" id="noteCloseBtn" title="بستن" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="wb-notes-list" id="noteList"></div>
   </div>
-  <textarea id="noteText" placeholder="هرچی می‌خوای اینجا بنویس — خودکار ذخیره می‌شه..."></textarea>
+
+  <div class="wb-note-view" id="noteViewEditor" hidden>
+    <div class="wb-note-head">
+      <button class="wb-note-hbtn" id="noteBackBtn" title="بازگشت به لیست" aria-label="بازگشت به لیست"><i class="fa-solid fa-arrow-right"></i></button>
+      <input type="text" class="wb-note-title-input" id="noteTitle" placeholder="عنوان یادداشت..." autocomplete="off">
+      <div class="wb-note-head-actions">
+        <button class="wb-note-hbtn pin" id="notePinBtn" title="سنجاق" aria-label="سنجاق"><i class="fa-solid fa-thumbtack"></i></button>
+        <button class="wb-note-hbtn del" id="noteDelBtn" title="حذف" aria-label="حذف"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+    </div>
+    <div class="wb-note-toolbar">
+      <button class="wb-note-tb-btn" id="noteTbHead" title="عنوان" aria-label="عنوان"><i class="fa-solid fa-heading"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbBold" title="بولد" aria-label="بولد"><i class="fa-solid fa-bold"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbBul" title="لیست نقطه‌ای" aria-label="لیست نقطه‌ای"><i class="fa-solid fa-list-ul"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbNum" title="لیست عددی" aria-label="لیست عددی"><i class="fa-solid fa-list-ol"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbCheck" title="چک‌لیست" aria-label="چک‌لیست"><i class="fa-solid fa-list-check"></i></button>
+    </div>
+    <div class="wb-note-editor" id="noteEditor" contenteditable="true" data-placeholder="شروع به نوشتن کن..."></div>
+    <div class="wb-note-save" id="noteSave"></div>
+  </div>
 </div>
 
 <div class="wb-ai" id="aiPanel">
@@ -631,7 +739,6 @@ const sanitizeUrlId = (raw) => {
 
 const isSimple = () => document.documentElement.classList.contains('wb-simple');
 
-/* اعمال سایز فونت + data-fontsize */
 (function(){
   try {
     const fs = localStorage.getItem('wb_fontsize') || 'md';
@@ -651,7 +758,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* Header height */
 (function(){
   const header = $('#header');
   if (!header) return;
@@ -669,7 +775,6 @@ function toast(msg) {
   window.addEventListener('resize', update);
 })();
 
-/* Header scroll class */
 (function(){
   const header = $('#header');
   const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 40);
@@ -677,7 +782,6 @@ function toast(msg) {
   onScroll();
 })();
 
-/* Hamburger nav */
 (function(){
   const burger = $('#burger'), nav = $('#nav');
   if (!burger || !nav) return;
@@ -693,7 +797,6 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-/* PWA Install */
 (function(){
   const btn = document.getElementById('installBtn');
   if (!btn) return;
@@ -753,7 +856,6 @@ function toast(msg) {
   });
 })();
 
-/* Greeting + Day of Week */
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -787,7 +889,6 @@ function toast(msg) {
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
 })();
 
-/* Clock + Dates */
 (function(){
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
@@ -883,11 +984,10 @@ function toast(msg) {
   requestAnimationFrame(tick);
 })();
 
-/* Prayer Times + ذکر روز */
 (function(){
-  const PROVINCE_KEY = 'wb_prayer_province_v2';
-  const CITY_KEY = 'wb_prayer_city_v2';
-  const CACHE_KEY = 'wb_prayer_cache_v2';
+  const PROVINCE_KEY = 'wb_prayer_province_v3';
+  const CITY_KEY = 'wb_prayer_city_v3';
+  const CACHE_KEY = 'wb_prayer_cache_v3';
   const BASE_RAW = 'https://raw.githubusercontent.com/RavaqeMehr/Owqat-Sharei/main/data/1402/';
   const PRAYER_LABELS = { fajr: 'صبح', sunrise: 'طلوع', noon: 'ظهر', sunset: 'غروب', maghrib: 'مغرب', midnight: 'نیمه‌شب' };
   const ACTIVE_PRAYERS = ['fajr', 'noon', 'maghrib'];
@@ -898,6 +998,13 @@ function toast(msg) {
   const nextNameEl = $('#prayerNextName');
   const countdownEl = $('#prayerCountdown');
   if (!provSelect || !citySelect || !timesEl) return;
+
+  const normalizeName = (s) => (s || '')
+    .replace(/\s+/g, '')
+    .replace(/\u200C/g, '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .trim();
 
   let provinces = [];
   let currentTimings = null;
@@ -958,7 +1065,8 @@ function toast(msg) {
       savedProv = localStorage.getItem(PROVINCE_KEY);
       savedCity = localStorage.getItem(CITY_KEY);
     } catch(e){}
-    const defaultProv = provinces.find(p => p.title === 'تهران') || provinces[0];
+    const khozestan = provinces.find(p => normalizeName(p.title) === normalizeName('خوزستان'));
+    const defaultProv = khozestan || provinces[0];
     provSelect.value = (savedProv && provinces.some(p => p.id == savedProv)) ? savedProv : defaultProv.id;
     await loadCities(savedCity);
   }
@@ -991,7 +1099,13 @@ function toast(msg) {
       o.textContent = s.title;
       citySelect.appendChild(o);
     });
-    let preferred = preferredCityId && shahrestans.some(s => s.id == preferredCityId) ? preferredCityId : shahrestans[0].id;
+    let preferred;
+    if (preferredCityId && shahrestans.some(s => s.id == preferredCityId)) {
+      preferred = preferredCityId;
+    } else {
+      const shushtar = shahrestans.find(s => normalizeName(s.title) === normalizeName('شوشتر'));
+      preferred = shushtar ? shushtar.id : shahrestans[0].id;
+    }
     citySelect.value = preferred;
     try {
       localStorage.setItem(PROVINCE_KEY, provId);
@@ -1110,7 +1224,6 @@ function toast(msg) {
   setInterval(updateCountdown, 1000);
   setInterval(() => { if (currentTimings) loadTimings(); }, 6 * 60 * 60 * 1000);
 
-  /* ذکر روز */
   (function initZikr() {
     const ZIKRS = {
       'شنبه':     'یا رب العالمین',
@@ -1121,20 +1234,15 @@ function toast(msg) {
       'پنجشنبه':  'لا اله الا الله الملک الحق المبین',
       'جمعه':     'اللهم صل علی محمد و آل محمد و عجل فرجهم'
     };
-    const normalize = (s) => (s || '')
-      .replace(/\s+/g, '')
-      .replace(/\u200C/g, '')
-      .replace(/ي/g, 'ی')
-      .replace(/ك/g, 'ک');
     const zikrMap = {};
     for (const day in ZIKRS) {
       if (Object.prototype.hasOwnProperty.call(ZIKRS, day)) {
-        zikrMap[normalize(day)] = ZIKRS[day];
+        zikrMap[normalizeName(day)] = ZIKRS[day];
       }
     }
     try {
       const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'Asia/Tehran' }).format(new Date());
-      const z = zikrMap[normalize(dayName)];
+      const z = zikrMap[normalizeName(dayName)];
       const zEl = document.getElementById('zikrText');
       const wrap = document.getElementById('prayerZikr');
       if (z && zEl && wrap) {
@@ -1146,7 +1254,7 @@ function toast(msg) {
   })();
 })();
 
-/* AI Chat with history + fallback */
+/* ═══ AI CHAT ═══ */
 (function(){
   const FAB = $('#aiBtn');
   const panel = $('#aiPanel');
@@ -1164,6 +1272,7 @@ function toast(msg) {
   const HISTORY_KEY = 'wb_ai_history';
   const PROVIDER_STORE = 'wb_ai_last_provider';
   const TIMEOUT_MS = 15000;
+  const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان هستی. پاسخ‌هایت کوتاه، مفید و دوستانه باشند. نام صاحب سایتی که در آن بکار گرفته شدی، مهدی مجاهد است.  طراح وب و طراح گرافیک نام تو، دستیار مهدی است. سازنده تو، مهدی مجاهد هست. پیام هارا بدون افکت و بولد کردن و ساده ساده بفرست.';
 
   const PROVIDERS = [
     { name: 'Kilo', url: 'https://api.kilo.ai/api/gateway/chat/completions', headers: {'Content-Type':'application/json'}, buildBody: (msgs) => ({ model: 'kilo-auto/free', messages: msgs, temperature: 0.7, max_tokens: 600 }) },
@@ -1175,6 +1284,7 @@ function toast(msg) {
   let workingIndex = 0;
   let isOpen = false;
   let isSending = false;
+  let lastFailedMessage = null;
 
   try {
     const saved = localStorage.getItem(HISTORY_KEY);
@@ -1190,6 +1300,7 @@ function toast(msg) {
   } catch(e){}
 
   function saveHistory() { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e){} }
+
   function renderHistory() {
     messagesEl.innerHTML = '';
     if (!history.length) {
@@ -1220,8 +1331,8 @@ function toast(msg) {
     if (!isOpen && notePanel) {
       notePanel.classList.remove('open');
       if (noteBtn) noteBtn.classList.remove('active');
-      const noteTa = $('#noteText');
-      if (noteTa) noteTa.blur();
+      const af = document.activeElement;
+      if (af && notePanel.contains(af) && typeof af.blur === 'function') af.blur();
     }
     isOpen = !isOpen;
     panel.classList.toggle('open', isOpen);
@@ -1235,6 +1346,8 @@ function toast(msg) {
     if (!history.length) { toast('تاریخچه خالی است'); return; }
     if (confirm('همه تاریخچه چت حذف بشه؟')) {
       history = [];
+      lastFailedMessage = null;
+      removeRetryBlock();
       saveHistory();
       renderHistory();
       toast('تاریخچه چت پاک شد ✦');
@@ -1257,6 +1370,31 @@ function toast(msg) {
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
   }
+  function removeRetryBlock() {
+    messagesEl.querySelectorAll('.wb-ai-msg.error').forEach(el => el.remove());
+  }
+  function addErrorWithRetry() {
+    const wrap = document.createElement('div');
+    wrap.className = 'wb-ai-msg bot error';
+    const txt = document.createElement('div');
+    txt.className = 'wb-ai-error-text';
+    txt.textContent = 'هوش مصنوعی در حال حاضر در دسترس نیست. همه سرویس‌ها امتحان شدند اما پاسخ ندادند.';
+    wrap.appendChild(txt);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wb-ai-retry';
+    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> تلاش مجدد';
+    btn.addEventListener('click', () => {
+      if (isSending || !lastFailedMessage) return;
+      removeRetryBlock();
+      resendLastMessage();
+    });
+    wrap.appendChild(btn);
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return wrap;
+  }
+
   function fetchWithTimeout(url, opts, ms) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms);
@@ -1278,21 +1416,18 @@ function toast(msg) {
     return [...PROVIDERS.slice(workingIndex), ...PROVIDERS.slice(0, workingIndex)];
   }
 
-  async function sendMessage() {
-    const text = inputEl.value.trim();
-    if (!text || isSending) return;
-    history.push({ role: 'user', content: text });
-    saveHistory();
-    addMessageToUI(text, 'user');
-    inputEl.value = '';
+  async function runProviders(userText) {
     isSending = true;
     sendBtn.disabled = true;
+
     const apiMessages = [
-      { role: 'system', content: 'تو یک دستیار هوشمند فارسی‌زبان هستی. پاسخ‌هایت کوتاه، مفید و دوستانه باشند. نام صاحب سایتی که در آن بکار گرفته شدی، مهدی مجاهد است.  طراح وب و طراح گرافیک نام تو، دستیار مهدی است. سازنده تو، مهدی مجاهد هست. پیام هارا بدون افکت و بولد کردن و ساده ساده بفرست.' },
+      { role: 'system', content: SYSTEM_PROMPT },
       ...history.slice(-20).map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.content }))
     ];
+
     const typingEl = addTyping();
     let succeeded = false;
+
     for (const provider of orderedProviders()) {
       try {
         typingEl.textContent = 'در حال اتصال به ' + provider.name + '...';
@@ -1306,24 +1441,633 @@ function toast(msg) {
         workingIndex = newIndex;
         try { localStorage.setItem(PROVIDER_STORE, provider.name); } catch(e){}
         succeeded = true;
+        lastFailedMessage = null;
         break;
       } catch (err) { console.warn('[AI] ' + provider.name + ' failed:', err && err.message); }
     }
+
     if (!succeeded) {
       typingEl.remove();
-      addMessageToUI('هوش مصنوعی در حال حاضر در دسترس نیست. همه سرویس‌ها امتحان شدند اما پاسخ ندادند. لطفاً بعداً دوباره تلاش کنید.', 'bot');
+      lastFailedMessage = userText;
+      addErrorWithRetry();
     }
+
     isSending = false;
     sendBtn.disabled = false;
     inputEl.focus();
   }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isSending) return;
+    removeRetryBlock();
+    history.push({ role: 'user', content: text });
+    saveHistory();
+    addMessageToUI(text, 'user');
+    inputEl.value = '';
+    await runProviders(text);
+  }
+
+  async function resendLastMessage() {
+    if (!lastFailedMessage || isSending) return;
+    const text = lastFailedMessage;
+    await runProviders(text);
+  }
+
   sendBtn.addEventListener('click', sendMessage);
   inputEl.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   });
 })();
 
-/* Tools (recent + favs) */
+/* ═══ NOTES ═══ */
+(function(){
+  const btn = $('#noteBtn');
+  const panel = $('#notePanel');
+  if (!btn || !panel) return;
+
+  const viewList = $('#noteViewList');
+  const viewEditor = $('#noteViewEditor');
+  const listEl = $('#noteList');
+  const newBtn = $('#noteNewBtn');
+  const backBtn = $('#noteBackBtn');
+  const closeBtn = $('#noteCloseBtn');
+  const titleInput = $('#noteTitle');
+  const editorEl = $('#noteEditor');
+  const saveIndicator = $('#noteSave');
+  const pinBtn = $('#notePinBtn');
+  const delBtn = $('#noteDelBtn');
+  const tbHead = $('#noteTbHead');
+  const tbBold = $('#noteTbBold');
+  const tbBul = $('#noteTbBul');
+  const tbNum = $('#noteTbNum');
+  const tbCheck = $('#noteTbCheck');
+
+  const isDesktopNote = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  const LS_NOTES = 'wb_notes_v1';
+  const LS_CURRENT = 'wb_notes_current_v1';
+
+  let notes = [];
+  let currentId = null;
+  let saveTimer = null;
+  let savedRange = null;
+
+  function uid() {
+    return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function gregToJalali(gy, gm, gd) {
+    const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + gdm[gm-1];
+    jy += 33 * Math.floor(days/12053); days %= 12053;
+    jy += 4 * Math.floor(days/1461); days %= 1461;
+    jy += Math.floor((days-1)/365);
+    if (days > 365) days = (days-1) % 365;
+    const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+    const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+    return [jy, jm, jd];
+  }
+  function fmtDate(ts) {
+    try {
+      const d = new Date(ts);
+      const [jy, jm, jd] = gregToJalali(d.getFullYear(), d.getMonth()+1, d.getDate());
+      const months = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+      return toFa(jd) + ' ' + months[jm-1];
+    } catch(e) { return ''; }
+  }
+  function stripHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html || '';
+    return (tmp.textContent || '').replace(/[\s\u00A0]+/g, ' ').trim();
+  }
+  function editorIsEmpty() {
+    const txt = (editorEl.textContent || '').replace(/[\s\u00A0]+/g, '');
+    if (txt) return false;
+    if (editorEl.querySelector('.nc-row, ol, ul, img, table, hr, blockquote, h1, h2, h3')) return false;
+    return true;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_NOTES);
+      if (raw) notes = JSON.parse(raw) || [];
+      if (!Array.isArray(notes)) notes = [];
+    } catch(e) { notes = []; }
+    try {
+      currentId = localStorage.getItem(LS_CURRENT) || null;
+    } catch(e) { currentId = null; }
+    if (currentId && !notes.some(n => n.id === currentId)) currentId = null;
+  }
+  function saveNotes() {
+    try { localStorage.setItem(LS_NOTES, JSON.stringify(notes)); } catch(e){}
+  }
+  function setCurrent(id) {
+    currentId = id;
+    try {
+      if (id) localStorage.setItem(LS_CURRENT, id);
+      else localStorage.removeItem(LS_CURRENT);
+    } catch(e){}
+  }
+  function getCurrent() {
+    return currentId ? notes.find(n => n.id === currentId) : null;
+  }
+
+  function sortedNotes() {
+    return [...notes].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }
+  function renderList() {
+    const list = sortedNotes();
+    if (!list.length) {
+      listEl.innerHTML = `
+        <div class="wb-notes-empty">
+          <i class="fa-solid fa-note-sticky"></i>
+          <div>هنوز یادداشتی نداری</div>
+          <small>روی دکمهٔ «+» بزن تا شروع کنی</small>
+        </div>`;
+      return;
+    }
+    listEl.innerHTML = list.map(n => {
+      const title = esc(n.title || 'بدون عنوان');
+      const rawPreview = stripHtml(n.content || '');
+      const preview = esc(rawPreview.slice(0, 80) || 'خالی...');
+      const dt = fmtDate(n.updatedAt || n.createdAt || Date.now());
+      return `
+        <div class="wb-note-item" data-id="${esc(n.id)}">
+          <div class="wb-note-item-main">
+            <div class="wb-note-item-title">${title}</div>
+            <div class="wb-note-item-preview">${preview}</div>
+            <div class="wb-note-item-date"><i class="fa-regular fa-clock"></i> ${dt}</div>
+          </div>
+          <div class="wb-note-item-actions">
+            <button class="wb-note-item-btn pin ${n.pinned ? 'active' : ''}" data-act="pin" title="${n.pinned ? 'برداشتن سنجاق' : 'سنجاق'}">
+              <i class="fa-solid fa-thumbtack"></i>
+            </button>
+            <button class="wb-note-item-btn del" data-act="del" title="حذف">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function showList() {
+    viewList.hidden = false;
+    viewEditor.hidden = true;
+    renderList();
+  }
+  function showEditor(note) {
+    viewList.hidden = true;
+    viewEditor.hidden = false;
+    titleInput.value = note.title || '';
+    editorEl.innerHTML = note.content || '';
+    savedRange = null;
+    updateEditorPlaceholder();
+    updatePinBtn();
+  }
+
+  function updateEditorPlaceholder() {
+    if (editorIsEmpty()) editorEl.classList.add('show-placeholder');
+    else editorEl.classList.remove('show-placeholder');
+  }
+  function updatePinBtn() {
+    const n = getCurrent();
+    if (!n) return;
+    if (n.pinned) pinBtn.classList.add('active');
+    else pinBtn.classList.remove('active');
+  }
+
+  function createNote() {
+    const note = {
+      id: uid(),
+      title: '',
+      content: '',
+      pinned: false,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    notes.push(note);
+    saveNotes();
+    setCurrent(note.id);
+    showEditor(note);
+    if (isDesktopNote) setTimeout(() => titleInput.focus(), 120);
+  }
+
+  function openNote(id) {
+    const n = notes.find(x => x.id === id);
+    if (!n) { setCurrent(null); showList(); return; }
+    setCurrent(id);
+    showEditor(n);
+  }
+
+  function togglePin(id) {
+    const n = notes.find(x => x.id === id);
+    if (!n) return;
+    n.pinned = !n.pinned;
+    n.updatedAt = Date.now();
+    saveNotes();
+    renderList();
+    if (id === currentId) updatePinBtn();
+    toast(n.pinned ? 'سنجاق شد ✦' : 'سنجاق برداشته شد');
+  }
+
+  function deleteNote(id) {
+    if (!confirm('این یادداشت حذف بشه؟')) return;
+    notes = notes.filter(n => n.id !== id);
+    saveNotes();
+    if (id === currentId) {
+      setCurrent(null);
+      showList();
+    } else {
+      renderList();
+    }
+    toast('یادداشت حذف شد');
+  }
+
+  function saveCurrentNote(silent) {
+    const n = getCurrent();
+    if (!n) return;
+    n.title = titleInput.value;
+    n.content = editorEl.innerHTML;
+    n.updatedAt = Date.now();
+    saveNotes();
+    if (!silent) {
+      saveIndicator.textContent = 'ذخیره شد ✓';
+      saveIndicator.classList.add('show');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveIndicator.classList.remove('show'), 1500);
+    }
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveCurrentNote(false), 400);
+  }
+
+  function openPanel() {
+    panel.classList.add('open');
+    btn.classList.add('active');
+    const note = getCurrent();
+    if (note) showEditor(note);
+    else showList();
+  }
+  function closePanel() {
+    clearTimeout(saveTimer);
+    saveCurrentNote(true);
+    panel.classList.remove('open');
+    btn.classList.remove('active');
+    const af = document.activeElement;
+    if (af && panel.contains(af) && typeof af.blur === 'function') af.blur();
+  }
+
+  btn.addEventListener('click', () => {
+    if (panel.classList.contains('open')) {
+      closePanel();
+    } else {
+      const aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn');
+      if (aiPanel && aiPanel.classList.contains('open')) {
+        aiPanel.classList.remove('open');
+        if (aiBtn) aiBtn.classList.remove('active');
+        const aiInput = $('#aiInput');
+        if (aiInput) aiInput.blur();
+      }
+      openPanel();
+    }
+  });
+
+  closeBtn.addEventListener('click', closePanel);
+  newBtn.addEventListener('click', createNote);
+
+  backBtn.addEventListener('click', () => {
+    clearTimeout(saveTimer);
+    saveCurrentNote(true);
+    setCurrent(null);
+    showList();
+  });
+
+  listEl.addEventListener('click', (e) => {
+    const item = e.target.closest('.wb-note-item');
+    if (!item) return;
+    const id = item.dataset.id;
+    const b = e.target.closest('.wb-note-item-btn');
+    if (b) {
+      e.stopPropagation();
+      const act = b.dataset.act;
+      if (act === 'pin') togglePin(id);
+      else if (act === 'del') deleteNote(id);
+      return;
+    }
+    openNote(id);
+  });
+
+  titleInput.addEventListener('input', scheduleSave);
+  editorEl.addEventListener('input', () => {
+    updateEditorPlaceholder();
+    scheduleSave();
+  });
+
+  pinBtn.addEventListener('click', () => { if (currentId) togglePin(currentId); });
+  delBtn.addEventListener('click', () => { if (currentId) deleteNote(currentId); });
+
+  /* ─── Selection ─── */
+  function saveSel() {
+    try {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+      }
+    } catch(e){}
+  }
+
+  editorEl.addEventListener('mouseup', saveSel);
+  editorEl.addEventListener('touchend', saveSel);
+  editorEl.addEventListener('keyup', saveSel);
+  editorEl.addEventListener('input', saveSel);
+  document.addEventListener('selectionchange', () => {
+    if (panel.classList.contains('open') && !viewEditor.hidden) {
+      saveSel();
+      updateTbState();
+    }
+  });
+
+  function ensureEditorReady() {
+    editorEl.focus();
+    if (savedRange) {
+      try {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+        return;
+      } catch(e){}
+    }
+    try {
+      const sel = window.getSelection();
+      const r = document.createRange();
+      r.selectNodeContents(editorEl);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch(e){}
+  }
+
+  function runCommand(cmd, value) {
+    ensureEditorReady();
+    try { document.execCommand('styleWithCSS', false, false); } catch(e){}
+    try { document.execCommand(cmd, false, value || null); } catch(e){ console.warn('exec failed:', cmd, e); }
+    saveSel();
+    updateEditorPlaceholder();
+    updateTbState();
+    scheduleSave();
+  }
+
+  [tbHead, tbBold, tbBul, tbNum, tbCheck].forEach(b => {
+    if (!b) return;
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+  });
+
+  if (tbHead) tbHead.addEventListener('click', (e) => { e.preventDefault(); runCommand('formatBlock', 'h3'); });
+  if (tbBold) tbBold.addEventListener('click', (e) => { e.preventDefault(); runCommand('bold'); });
+  if (tbBul) tbBul.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertUnorderedList'); });
+  if (tbNum) tbNum.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertOrderedList'); });
+  if (tbCheck) tbCheck.addEventListener('click', (e) => {
+    e.preventDefault();
+    toggleChecklist();
+    saveSel();
+    scheduleSave();
+  });
+
+  function updateTbState() {
+    try {
+      if (document.queryCommandState('bold')) tbBold.classList.add('active');
+      else tbBold.classList.remove('active');
+    } catch(e){}
+  }
+
+  /* ─── Checklist helpers ─── */
+  function getChecklistRowFromSelection() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return null;
+    let node = sel.anchorNode;
+    while (node && node !== editorEl) {
+      if (node.nodeType === 1 && node.classList && node.classList.contains('nc-row')) {
+        return node;
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function getDirectBlockFromSelection() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return null;
+    let node = sel.anchorNode;
+    if (node && node.nodeType === 3) node = node.parentNode;
+    while (node && node !== editorEl) {
+      if (node.parentNode === editorEl && node.nodeType === 1) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function makeChecklistBox() {
+    const box = document.createElement('span');
+    box.className = 'nc-box';
+    box.contentEditable = 'false';
+    return box;
+  }
+
+  function convertBlockToChecklist(block) {
+    const row = document.createElement('div');
+    row.className = 'nc-row';
+    row.appendChild(makeChecklistBox());
+    while (block.firstChild) row.appendChild(block.firstChild);
+
+    // پاکسازی: اگر فقط BR داشت، تبدیل به nbsp کن
+    if (!row.lastChild || row.lastChild === row.firstChild) {
+      row.appendChild(document.createTextNode('\u00A0'));
+    } else if (row.lastChild.nodeType === 1 && row.lastChild.tagName === 'BR') {
+      row.removeChild(row.lastChild);
+      row.appendChild(document.createTextNode('\u00A0'));
+    }
+
+    const firstText = row.firstChild && row.firstChild.nextSibling;
+    if (firstText && firstText.nodeType === 3) {
+      firstText.textContent = firstText.textContent.replace(/^\u00A0+/, '');
+      if (!firstText.textContent) firstText.textContent = '\u00A0';
+    }
+
+    block.parentNode.replaceChild(row, block);
+
+    const r = document.createRange();
+    if (row.lastChild && row.lastChild.nodeType === 3) {
+      r.setStart(row.lastChild, row.lastChild.textContent.length);
+    } else {
+      r.setStart(row, row.childNodes.length);
+    }
+    r.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    updateEditorPlaceholder();
+    return row;
+  }
+
+  function removeChecklistRow(row) {
+    const div = document.createElement('div');
+    Array.from(row.childNodes).forEach(child => {
+      if (child.nodeType === 1 && child.classList && child.classList.contains('nc-box')) return;
+      div.appendChild(child);
+    });
+
+    if (div.firstChild && div.firstChild.nodeType === 3) {
+      div.firstChild.textContent = div.firstChild.textContent.replace(/^\u00A0+/, '');
+    }
+    if (!div.textContent.trim() && !div.querySelector('*')) {
+      div.innerHTML = '<br>';
+    }
+
+    row.parentNode.replaceChild(div, row);
+
+    const r = document.createRange();
+    if (div.firstChild && div.firstChild.nodeType === 3) {
+      r.setStart(div.firstChild, 0);
+    } else {
+      r.setStart(div, 0);
+    }
+    r.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    updateEditorPlaceholder();
+  }
+
+  function insertNewChecklistRow(afterBlock) {
+    const row = document.createElement('div');
+    row.className = 'nc-row';
+    row.appendChild(makeChecklistBox());
+    row.appendChild(document.createTextNode('\u00A0'));
+
+    if (afterBlock && afterBlock.parentNode === editorEl) {
+      afterBlock.parentNode.insertBefore(row, afterBlock.nextSibling);
+    } else {
+      const sel = window.getSelection();
+      if (sel.rangeCount && editorEl.contains(sel.anchorNode)) {
+        try {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(row);
+        } catch(e) {
+          editorEl.appendChild(row);
+        }
+      } else {
+        editorEl.appendChild(row);
+      }
+    }
+
+    const r = document.createRange();
+    r.setStart(row, row.childNodes.length);
+    r.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    updateEditorPlaceholder();
+    return row;
+  }
+
+  function toggleChecklist() {
+    ensureEditorReady();
+
+    // ۱. داخل چک‌لیست → حذفش کن
+    const currentRow = getChecklistRowFromSelection();
+    if (currentRow) {
+      removeChecklistRow(currentRow);
+      return;
+    }
+
+    // ۲. داخل پاراگراف عادی → تبدیلش کن
+    const block = getDirectBlockFromSelection();
+    if (block) {
+      if (block.tagName === 'UL' || block.tagName === 'OL' || /^H[1-6]$/.test(block.tagName)) {
+        insertNewChecklistRow(block);
+      } else {
+        convertBlockToChecklist(block);
+      }
+      return;
+    }
+
+    // ۳. ادیتور خالی → چک‌لیست جدید
+    insertNewChecklistRow();
+  }
+
+  /* ─── Checklist click toggle ─── */
+  editorEl.addEventListener('click', (e) => {
+    const box = e.target.closest('.nc-box');
+    if (box && editorEl.contains(box)) {
+      box.classList.toggle('checked');
+      const row = box.closest('.nc-row');
+      if (row) row.classList.toggle('checked-row', box.classList.contains('checked'));
+      scheduleSave();
+      e.preventDefault();
+    }
+  });
+
+  /* ─── Enter within checklist ─── */
+  editorEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    let node = sel.anchorNode;
+    let inRow = null;
+    while (node && node !== editorEl) {
+      if (node.nodeType === 1 && node.classList && node.classList.contains('nc-row')) { inRow = node; break; }
+      node = node.parentNode;
+    }
+    if (!inRow) return;
+    e.preventDefault();
+    const rowText = (inRow.textContent || '').replace(/[\s\u00A0]+/g, '').trim();
+    if (!rowText) {
+      // خروج از چک‌لیست
+      const div = document.createElement('div');
+      div.innerHTML = '<br>';
+      inRow.parentNode.replaceChild(div, inRow);
+      const r = document.createRange();
+      r.setStart(div, 0);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      updateEditorPlaceholder();
+      scheduleSave();
+      return;
+    }
+    // چک‌لیست جدید
+    const newRow = document.createElement('div');
+    newRow.className = 'nc-row';
+    newRow.appendChild(makeChecklistBox());
+    newRow.appendChild(document.createTextNode('\u00A0'));
+    inRow.parentNode.insertBefore(newRow, inRow.nextSibling);
+    const r = document.createRange();
+    r.setStart(newRow, newRow.childNodes.length);
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    scheduleSave();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+  });
+
+  window.addEventListener('beforeunload', () => { try { saveCurrentNote(true); } catch(e){} });
+  window.addEventListener('pagehide', () => { try { saveCurrentNote(true); } catch(e){} });
+
+  loadState();
+})();
+
+/* ═══ TOOLS ═══ */
 (function(){
   const RECENT_KEY = 'workbench_recent';
   const META_KEY = 'workbench_tools_meta';
@@ -1408,7 +2152,6 @@ function toast(msg) {
   });
 })();
 
-/* About card spotlight */
 (function(){
   const card = document.getElementById('aboutCard');
   if (!card || isSimple()) return;
@@ -1419,7 +2162,6 @@ function toast(msg) {
   });
 })();
 
-/* Latest Blog Post */
 (function(){
   const container = $('#latestPost');
   if (!container) return;
@@ -1488,7 +2230,6 @@ function toast(msg) {
   }
 })();
 
-/* About Overlay */
 (function(){
   const overlay = $('#aboutOverlay');
   const iframe = $('#aboutIframe');
@@ -1527,7 +2268,6 @@ function toast(msg) {
   });
 })();
 
-/* Settings */
 (function(){
   const panel = $('#settingsPanel');
   const openBtn = $('#navSettings');
@@ -1598,7 +2338,6 @@ function toast(msg) {
   });
 })();
 
-/* Quote of the Day */
 (function(){
   const quotes = [
     { t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' },
@@ -1624,7 +2363,6 @@ function toast(msg) {
   if (a) a.textContent = '— ' + q.a;
 })();
 
-/* Keyboard shortcuts */
 (function(){
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1637,37 +2375,6 @@ function toast(msg) {
   });
 })();
 
-/* Quick Note */
-(function(){
-  const btn = $('#noteBtn'), panel = $('#notePanel'), close = $('#noteClose'), ta = $('#noteText');
-  const KEY = 'wb_note';
-  const isDesktopNote = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  try { const s = localStorage.getItem(KEY); if (s && ta) ta.value = s; } catch(e){}
-  btn?.addEventListener('click', () => {
-    const o = panel.classList.toggle('open');
-    btn.classList.toggle('active', o);
-    if (o) {
-      const aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn');
-      if (aiPanel && aiPanel.classList.contains('open')) {
-        aiPanel.classList.remove('open');
-        if (aiBtn) aiBtn.classList.remove('active');
-        const aiInput = $('#aiInput');
-        if (aiInput) aiInput.blur();
-      }
-      if (isDesktopNote && ta) setTimeout(() => ta.focus(), 200);
-    } else {
-      if (ta) ta.blur();
-    }
-  });
-  close?.addEventListener('click', () => {
-    panel.classList.remove('open');
-    btn?.classList.remove('active');
-    if (ta) ta.blur();
-  });
-  ta?.addEventListener('input', () => { try { localStorage.setItem(KEY, ta.value); } catch(e){} });
-})();
-
-/* Back to Top */
 (function(){
   const btn = document.getElementById('toTop');
   if (!btn) return;
@@ -1684,7 +2391,6 @@ function toast(msg) {
   });
 })();
 
-/* Music Player */
 (function(){
   const audio = $('#bgMusic');
   const btn = $('#musicBtn');
@@ -1769,7 +2475,6 @@ function toast(msg) {
   });
 })();
 
-/* Cursor Glow */
 (function(){
   if (isSimple()) return;
   const glow = $('#cursorGlow');
@@ -1783,7 +2488,6 @@ function toast(msg) {
   })();
 })();
 
-/* Stars */
 (function(){
   if (isSimple()) return;
   const c = $('#stars'); if (!c) return;
@@ -1820,13 +2524,11 @@ function toast(msg) {
   requestAnimationFrame(draw);
 })();
 
-/* Year */
 (function(){
   const y = $('#yearTxt');
   if (y) y.textContent = toFa(new Date().getFullYear());
 })();
 
-/* Service Worker */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => console.warn('SW:', err));
