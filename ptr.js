@@ -1,26 +1,31 @@
 /* ═══════════════════════════════════════════════════════════════
  * ptr.js — Pull-to-Refresh + Link beautifier + Simple Mode
- * نسخه: 3.0.0
+ * نسخه: 3.1.0
  * ═══════════════════════════════════════════════════════════════ */
 
-/* ─────────── 1) حالت ساده: کلاس + CSS را فوری اعمال کن ─────────── */
+/* ─────────── 1) حالت ساده ─────────── */
 (function () {
     var isSimple = false;
     try { isSimple = localStorage.getItem('wb_simple_mode') === '1'; } catch (e) {}
-
-    if (isSimple) {
-        document.documentElement.classList.add('wb-simple');
-    }
-
-    // CSS فقط وقتی حالت ساده روشن باشد تزریق می‌شود
+    if (isSimple) document.documentElement.classList.add('wb-simple');
     if (!isSimple) return;
 
     var css = [
-        'html.wb-simple{scroll-behavior:auto!important}',
+        /* ── متغیرها: جامد و قابل مشاهده ── */
+        'html.wb-simple{',
+          'scroll-behavior:auto!important;',
+          '--panel:#0d1f33;',
+          '--panel2:#051525;',
+          '--panel-2:#051525;',
+          '--stroke:rgba(217,194,0,0.25);',
+          '--soft:rgba(217,194,0,0.15);',
+        '}',
 
-        /* حذف تزئینات سنگین */
+        /* ── حذف تزئینات سنگین ── */
         'html.wb-simple .aurora,',
+        'html.wb-simple .au,',
         'html.wb-simple #stars,',
+        'html.wb-simple .bg,',
         'html.wb-simple .grain,',
         'html.wb-simple .cursor-glow,',
         'html.wb-simple .wb-tool-card::before,',
@@ -30,20 +35,39 @@
         'html.wb-simple .wb-prayer-next::before,',
         'html.wb-simple .wb-about-ring{display:none!important}',
 
-        /* توقف انیمیشن، ترنزیشن، بلور و سایه */
+        /* ── توقف انیمیشن/ترنزیشن/بلور/سایه ── */
         'html.wb-simple *,',
         'html.wb-simple *::before,',
-        'html.wb-simple *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important}',
+        'html.wb-simple *::after{',
+          'animation:none!important;',
+          'transition:none!important;',
+          'backdrop-filter:none!important;',
+          '-webkit-backdrop-filter:none!important;',
+          'filter:none!important;',
+          'box-shadow:none!important;',
+          'text-shadow:none!important',
+        '}',
 
-        /* نمایش بخش‌هایی که با fade-up مخفی بودند */
+        /* ═══════════════════════════════════════════
+         * ★ کلیدی: نجات عناصری که با animation مخفی شده‌اند
+         * ═══════════════════════════════════════════ */
+        'html.wb-simple .card,',
+        'html.wb-simple .tool-card,',
+        'html.wb-simple .post-card,',
         'html.wb-simple .wb-section,',
         'html.wb-simple .wb-hero,',
         'html.wb-simple .wb-cta,',
         'html.wb-simple .wb-quote-section,',
-        'html.wb-simple .wb-keys{opacity:1!important;transform:none!important}',
+        'html.wb-simple .wb-keys,',
+        'html.wb-simple .quiz-cta,',
+        'html.wb-simple .wb-tool-card,',
+        'html.wb-simple .wb-post{',
+          'opacity:1!important;',
+          'transform:none!important;',
+          'animation:none!important',
+        '}',
 
-        /* پس‌زمینه‌های بلوردار → ساده */
-        'html.wb-simple .header.scrolled,',
+        /* ── پس‌زمینه‌های بلوردار → جامد ── */
         'html.wb-simple .wb-hero-card,',
         'html.wb-simple .wb-prayer-card,',
         'html.wb-simple .wb-tool-card,',
@@ -55,24 +79,83 @@
         'html.wb-simple .wb-fab,',
         'html.wb-simple .music-btn,',
         'html.wb-simple .about-close,',
+        'html.wb-simple .wb-quote,',
+        'html.wb-simple .card,',
+        'html.wb-simple .mbtn,',
+        'html.wb-simple .back,',
+        'html.wb-simple .filter,',
+        'html.wb-simple .toolbar-sticky,',
+        'html.wb-simple .moda,',
+        'html.wb-simple .mbox,',
+        'html.wb-simple header{background:#0d1f33!important}',
+
         'html.wb-simple .nav,',
-        'html.wb-simple .wb-quote{background:#001830!important}',
+        'html.wb-simple .header.scrolled,',
+        'html.wb-simple .sticky-toolbar,',
+        'html.wb-simple .mback{background:rgba(0,13,24,0.97)!important}',
 
-        /* متن سلام گرادیانی → طلایی ساده */
+        /* ── کارت‌های ابزار در tools.html ── */
+        'html.wb-simple .card{border-color:rgba(217,194,0,0.28)!important}',
+        'html.wb-simple .card h3{color:#f1f5f7!important}',
+        'html.wb-simple .card p{color:#8b9ba6!important}',
+        'html.wb-simple .card .tag{',
+          'background:rgba(217,194,0,0.15)!important;',
+          'color:#D9C200!important;',
+          'border-color:rgba(217,194,0,0.35)!important',
+        '}',
+        'html.wb-simple .card .arrow{',
+          'background:#0d1f33!important;',
+          'border-color:rgba(217,194,0,0.35)!important;',
+          'color:#D9C200!important',
+        '}',
+        'html.wb-simple .cicon{',
+          'background:linear-gradient(140deg,#D9C200,#8a7a00)!important;',
+        '}',
+        'html.wb-simple .cicon,',
+        'html.wb-simple .cicon i{color:#001830!important}',
+
+        /* ── آیکون‌های عمومی ابزار ── */
+        'html.wb-simple [class*="tool-icon"]{color:#D9C200!important}',
+        'html.wb-simple [class*="tool-icon"] i{color:#D9C200!important}',
+
+        /* ── متن سلام ── */
         'html.wb-simple .wb-greet-text,',
-        'html.wb-simple .wb-greet-text *{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--gold,#D9C200)!important;-webkit-text-fill-color:var(--gold,#D9C200)!important}',
+        'html.wb-simple .wb-greet-text *,',
+        'html.wb-simple h1 em{',
+          'background:none!important;',
+          '-webkit-background-clip:initial!important;',
+          'background-clip:initial!important;',
+          'color:#D9C200!important;',
+          '-webkit-text-fill-color:#D9C200!important',
+        '}',
 
-        /* بدون بلند شدن روی hover */
+        /* ── بدون بلند شدن روی hover ── */
         'html.wb-simple .wb-tool-card:hover,',
+        'html.wb-simple .card:hover,',
         'html.wb-simple .icon-btn:hover,',
         'html.wb-simple .wb-fab:hover,',
         'html.wb-simple .music-btn:hover,',
         'html.wb-simple .wb-about-card:hover,',
         'html.wb-simple .wb-cta-btn:hover,',
-        'html.wb-simple .burger:hover{transform:none!important}',
+        'html.wb-simple .burger:hover,',
+        'html.wb-simple .filter:hover{transform:none!important}',
 
-        /* چرخش آیکون ابزار حفظ شود */
-        'html.wb-simple .wb-tool-card:hover .wb-tool-icon{transform:scale(1.1) rotate(-5deg)!important}'
+        /* ═══════════════════════════════════════════
+         * ★ دکمه هوش مصنوعی — بکگراند طلایی + آیکون تیره
+         * ═══════════════════════════════════════════ */
+        'html.wb-simple .wb-fab-ai{',
+          'background:#D9C200!important;',
+          'background-color:#D9C200!important;',
+          'border-color:#D9C200!important',
+        '}',
+        'html.wb-simple .wb-fab-ai i{',
+          'color:#001830!important;',
+          '-webkit-text-fill-color:#001830!important',
+        '}',
+
+        /* ── دکمه موسیقی tools.html ── */
+        'html.wb-simple .mbtn{color:#D9C200!important}',
+        'html.wb-simple .mbtn i{color:#D9C200!important}'
     ].join('');
 
     var st = document.createElement('style');
@@ -81,7 +164,7 @@
     document.head.appendChild(st);
 })();
 
-/* ─────────── 2) Pull-to-Refresh (در حالت ساده غیرفعال) ─────────── */
+/* ─────────── 2) Pull-to-Refresh ─────────── */
 (function () {
     if (document.documentElement.classList.contains('wb-simple')) return;
 
@@ -213,7 +296,7 @@
     });
 })();
 
-/* ─────────── 3) حذف .html از لینک‌ها (بدون تکرار # یا ?id=) ─────────── */
+/* ─────────── 3) حذف .html از لینک‌ها ─────────── */
 document.addEventListener('click', function (e) {
     var link = e.target.closest('a');
     if (!link) return;
@@ -221,7 +304,6 @@ document.addEventListener('click', function (e) {
     var rawHref = link.getAttribute('href');
     if (!rawHref || rawHref.indexOf('.html') === -1) return;
 
-    // رد کردن لینک‌های غیرمرتبط
     if (/^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
     if (/^#/.test(rawHref)) return;
     if (/^(https?:)?\/\//i.test(rawHref)) {
@@ -235,13 +317,10 @@ document.addEventListener('click', function (e) {
     e.preventDefault();
     try {
         var u = new URL(rawHref, location.href);
-        // .html از انتهای pathname حذف می‌شود (فقط یک بار)
         var path = u.pathname.replace(/\.html$/i, '').replace(/\/index$/i, '/');
         if (!path) path = '/';
-        // search و hash هر کدام فقط یک بار اضافه می‌شوند
         window.location.href = path + u.search + u.hash;
     } catch (err) {
-        // fallback ساده
         window.location.href = rawHref.replace(/\.html/i, '');
     }
 });
