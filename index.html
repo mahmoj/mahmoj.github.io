@@ -35,7 +35,6 @@ img{max-width:100%;display:block}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--navy));border-radius:99px}
 
-/* Background */
 .bg-layer{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
 .aurora{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;will-change:transform}
 .aurora.a{width:min(58vw,520px);height:min(58vw,520px);background:var(--gold);top:-14vw;right:-14vw;animation:f1 22s ease-in-out infinite}
@@ -52,7 +51,6 @@ body.has-cursor .cursor-glow{opacity:1}
 @media (hover:none),(pointer:coarse){.cursor-glow{display:none!important}}
 body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .cursor-glow{opacity:0!important}
 
-/* Header */
 .header{position:fixed;top:0;right:0;left:0;z-index:130;display:flex;align-items:center;justify-content:space-between;padding:.9rem clamp(1rem,4vw,3rem);transition:padding .4s var(--ease),background .4s var(--ease)}
 .header.scrolled{padding:.55rem clamp(1rem,4vw,3rem);background:rgba(0,13,24,.86);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--stroke)}
 .logo{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:.95rem;letter-spacing:-.02em;min-width:0}
@@ -73,7 +71,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .burger.open i:nth-child(2){opacity:0;transform:scaleX(0)}
 .burger.open i:nth-child(3){transform:rotate(-45deg)}
 
-/* Nav */
 .nav{position:fixed;inset:0;z-index:110;background:rgba(0,13,24,.92);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);opacity:0;visibility:hidden;transform:translateY(-20px);transition:opacity .4s var(--ease),visibility .4s,transform .5s var(--ease);pointer-events:none;display:flex;flex-direction:column;justify-content:center;padding:clamp(2rem,7vw,5rem)}
 .nav.open{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
 .nav-list{list-style:none;display:flex;flex-direction:column;gap:.15rem;width:100%}
@@ -89,7 +86,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .nav-list a:hover,.nav-list button:hover{color:var(--gold)}
 .nav-list a:hover::before,.nav-list button:hover::before{width:clamp(22px,5vw,50px)}
 
-/* Main + Reveal */
 .wb-main{padding-top:calc(var(--header-h) + 1rem);overflow-x:clip}
 .wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);max-width:1200px;margin:0 auto}
 @keyframes wbFadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
@@ -100,7 +96,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-quote-section{animation-delay:.4s}
 .wb-keys{animation-delay:.45s}
 
-/* Hero / Clock */
 .wb-hero-card{padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(255,255,255,.02));border:1px solid var(--stroke);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative;overflow:hidden}
 .wb-hero-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(217,194,0,.5),transparent 40%,transparent 60%,rgba(217,194,0,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .wb-greet{text-align:center;margin-bottom:1.5rem}
@@ -123,7 +118,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .clock-center-dot{fill:#001830}
 .wb-digital-wrap{display:flex;flex-direction:column;gap:.8rem;align-items:center}
 
-/* Digital clock */
 .wb-digital{
   display:inline-flex;
   align-items:center;
@@ -167,177 +161,46 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-date-lbl{color:var(--muted);font-weight:700;font-size:.72rem;text-align:right;white-space:nowrap}
 .wb-date-day,.wb-date-month,.wb-date-year{color:var(--gold);font-weight:700;text-align:center;min-width:0;overflow-wrap:break-word;line-height:1.4;display:block}
 
-/* Prayer times widget */
-.wb-prayer-card{
-  padding:clamp(1.2rem,3vw,1.8rem);
-  border-radius:22px;
-  background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));
-  border:1px solid var(--stroke);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  box-shadow:0 20px 50px rgba(0,0,0,.35);
-  position:relative;
-  overflow:hidden;
-}
-.wb-prayer-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:.8rem;
-  flex-wrap:wrap;
-  margin-bottom:1rem;
-}
-.wb-prayer-head h2{
-  font-size:clamp(1rem,2.5vw,1.25rem);
-  font-weight:900;
-  letter-spacing:-.02em;
-  display:flex;
-  align-items:center;
-  gap:.5rem;
-}
+.wb-prayer-card{padding:clamp(1.2rem,3vw,1.8rem);border-radius:22px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.wb-prayer-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+.wb-prayer-head h2{font-size:clamp(1rem,2.5vw,1.25rem);font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
 .wb-prayer-head h2 i{color:var(--gold);font-size:.95em}
 .wb-prayer-location{display:flex;gap:.4rem;flex-wrap:wrap}
-.wb-prayer-location select{
-  padding:.45rem 1.6rem .45rem .7rem;
-  border-radius:10px;
-  background:var(--panel);
-  border:1px solid var(--stroke);
-  color:var(--text);
-  font-family:inherit;
-  font-size:.75rem;
-  font-weight:700;
-  cursor:pointer;
-  outline:none;
-  transition:border-color .3s,background .3s;
-  appearance:none;
-  -webkit-appearance:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:left .5rem center;
-  background-size:10px;
-}
-.wb-prayer-location select:hover,
-.wb-prayer-location select:focus{border-color:var(--gold);background-color:rgba(217,194,0,.06)}
+.wb-prayer-location select{padding:.45rem 1.6rem .45rem .7rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer;outline:none;transition:border-color .3s,background .3s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left .5rem center;background-size:10px}
+.wb-prayer-location select:hover,.wb-prayer-location select:focus{border-color:var(--gold);background-color:rgba(217,194,0,.06)}
 .wb-prayer-location select option{background:#001830;color:var(--text)}
-
-.wb-prayer-next{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:.65rem 1rem;
-  margin-bottom:.85rem;
-  border-radius:14px;
-  background:rgba(217,194,0,.1);
-  border:1px solid rgba(217,194,0,.28);
-  font-size:.8rem;
-  flex-wrap:wrap;
-  gap:.4rem;
-  position:relative;
-  overflow:hidden;
-}
-.wb-prayer-next::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(90deg,transparent,rgba(255,246,176,.08),transparent);
-  animation:prayerShine 3.5s ease-in-out infinite;
-}
+.wb-prayer-next{display:flex;justify-content:space-between;align-items:center;padding:.65rem 1rem;margin-bottom:.85rem;border-radius:14px;background:rgba(217,194,0,.1);border:1px solid rgba(217,194,0,.28);font-size:.8rem;flex-wrap:wrap;gap:.4rem;position:relative;overflow:hidden}
+.wb-prayer-next::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,246,176,.08),transparent);animation:prayerShine 3.5s ease-in-out infinite}
 @keyframes prayerShine{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
 .wb-prayer-next > *{position:relative;z-index:1}
 .wb-prayer-next-lbl{color:var(--text);font-weight:700;display:flex;align-items:center;gap:.4rem}
 .wb-prayer-next-lbl i{color:var(--gold);font-size:.85em}
 .wb-prayer-next-lbl strong{color:var(--gold);font-weight:900;font-size:.95rem}
-.wb-prayer-countdown{
-  font-family:"Readex Pro","Space Grotesk",monospace;
-  font-size:.95rem;
-  font-weight:700;
-  color:var(--gold);
-  letter-spacing:.03em;
-  text-shadow:0 0 14px rgba(217,194,0,.5);
-  font-variant-numeric:tabular-nums;
-  direction:ltr;
-}
-
-.wb-prayer-times{
-  display:grid;
-  grid-template-columns:repeat(6,1fr);
-  gap:.4rem;
-}
+.wb-prayer-countdown{font-family:"Readex Pro","Space Grotesk",monospace;font-size:.95rem;font-weight:700;color:var(--gold);letter-spacing:.03em;text-shadow:0 0 14px rgba(217,194,0,.5);font-variant-numeric:tabular-nums;direction:ltr}
+.wb-prayer-times{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
 @media (max-width:640px){.wb-prayer-times{grid-template-columns:repeat(3,1fr)}}
-.wb-prayer-time{
-  text-align:center;
-  padding:.55rem .3rem;
-  background:var(--panel);
-  border:1px solid var(--stroke);
-  border-radius:10px;
-  transition:border-color .4s var(--ease),background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease-2);
-}
-.wb-prayer-time.is-next{
-  border-color:var(--gold);
-  background:rgba(217,194,0,.13);
-  box-shadow:0 0 20px rgba(217,194,0,.25);
-  transform:translateY(-2px);
-}
-.wb-prayer-time-lbl{
-  display:block;
-  font-size:.62rem;
-  color:var(--muted);
-  font-weight:700;
-  margin-bottom:.15rem;
-}
+.wb-prayer-time{text-align:center;padding:.55rem .3rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;transition:border-color .4s var(--ease),background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease-2)}
+.wb-prayer-time.is-next{border-color:var(--gold);background:rgba(217,194,0,.13);box-shadow:0 0 20px rgba(217,194,0,.25);transform:translateY(-2px)}
+.wb-prayer-time-lbl{display:block;font-size:.62rem;color:var(--muted);font-weight:700;margin-bottom:.15rem}
 .wb-prayer-time.is-next .wb-prayer-time-lbl{color:var(--gold-soft)}
-.wb-prayer-time-val{
-  display:block;
-  font-family:"Readex Pro","Space Grotesk",monospace;
-  font-size:.88rem;
-  font-weight:700;
-  color:var(--gold);
-  direction:ltr;
-  font-variant-numeric:tabular-nums;
-}
-.wb-prayer-loading{
-  grid-column:1/-1;
-  text-align:center;
-  padding:1.2rem .5rem;
-  color:var(--muted);
-  font-size:.78rem;
-}
+.wb-prayer-time-val{display:block;font-family:"Readex Pro","Space Grotesk",monospace;font-size:.88rem;font-weight:700;color:var(--gold);direction:ltr;font-variant-numeric:tabular-nums}
+.wb-prayer-loading{grid-column:1/-1;text-align:center;padding:1.2rem .5rem;color:var(--muted);font-size:.78rem}
 .wb-prayer-loading i{color:var(--gold);margin-left:.4rem}
 
-/* Section head */
 .wb-section-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
 .wb-section-head h2{font-size:clamp(1rem,2.5vw,1.3rem);font-weight:900;letter-spacing:-.025em;display:flex;align-items:center;gap:.5rem}
 .wb-section-head h2 i{color:var(--gold);font-size:.95em}
 .wb-section-more{font-size:.75rem;font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:.35rem;transition:gap .3s}
 .wb-section-more:hover{gap:.55rem}
 
-/* Horizontal scroll */
-.wb-hscroll{
-  display:flex;
-  gap:.65rem;
-  overflow-x:auto;
-  overflow-y:hidden;
-  padding:.25rem .15rem .85rem;
-  scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:rgba(217,194,0,.45) transparent;
-  scroll-behavior:smooth;
-}
+.wb-hscroll{display:flex;gap:.65rem;overflow-x:auto;overflow-y:hidden;padding:.25rem .15rem .85rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.45) transparent;scroll-behavior:smooth}
 .wb-hscroll::-webkit-scrollbar{height:5px}
 .wb-hscroll::-webkit-scrollbar-track{background:transparent}
 .wb-hscroll::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px;transition:background .3s}
 .wb-hscroll::-webkit-scrollbar-thumb:hover{background:rgba(217,194,0,.7)}
-.wb-hscroll > *{
-  flex:0 0 auto;
-  scroll-snap-align:start;
-  width:118px;
-}
-@media (max-width:640px){
-  .wb-hscroll > *{width:102px}
-}
+.wb-hscroll > *{flex:0 0 auto;scroll-snap-align:start;width:118px}
+@media (max-width:640px){.wb-hscroll > *{width:102px}}
 
-/* Tools */
 .wb-tool-card{position:relative;padding:1rem .8rem;border-radius:16px;background:var(--panel);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s,background .3s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;overflow:hidden}
 .wb-tool-card::before{content:"";position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.15),transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none}
 .wb-tool-card:hover{transform:translateY(-6px);border-color:rgba(217,194,0,.55);box-shadow:0 0 40px rgba(217,194,0,.2);background:rgba(255,255,255,.06)}
@@ -351,12 +214,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-empty i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.6rem;opacity:.6}
 .wb-empty a{color:var(--gold);font-weight:700;text-decoration:underline}
 
-/* CTA */
 .wb-cta{text-align:center}
 .wb-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;padding:1rem 2rem;border-radius:99px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-weight:800;font-size:.9rem;transition:.35s var(--ease);box-shadow:0 10px 30px rgba(217,194,0,.3);min-width:min(320px,100%)}
 .wb-cta-btn:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(217,194,0,.5);gap:1rem}
 
-/* Post */
 .wb-post{display:grid;grid-template-columns:200px 1fr;gap:1rem;padding:1rem;border-radius:18px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.35s var(--ease);align-items:center}
 .wb-post:hover{border-color:rgba(217,194,0,.5);box-shadow:0 10px 30px rgba(217,194,0,.12)}
 .wb-post-thumb{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0a1526;flex:none}
@@ -368,60 +229,13 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-post-date{font-size:.68rem;color:var(--muted)}
 @media (max-width:640px){.wb-post{grid-template-columns:1fr}.wb-post-thumb{aspect-ratio:16/9}}
 
-/* About card */
-.wb-about-card{
-  position:relative;
-  display:grid;
-  grid-template-columns:1.3fr .7fr;
-  gap:1.5rem;
-  padding:clamp(1.5rem,4vw,2.5rem);
-  border-radius:26px;
-  background:linear-gradient(140deg,rgba(217,194,0,.07),rgba(0,24,48,.65));
-  border:1px solid rgba(217,194,0,.28);
-  overflow:hidden;
-  cursor:pointer;
-  isolation:isolate;
-  align-items:center;
-  transition:transform .5s var(--ease),border-color .4s var(--ease),box-shadow .5s var(--ease);
-}
-.wb-about-card::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.16),rgba(217,194,0,.04) 30%,transparent 55%);
-  opacity:0;
-  transition:opacity .5s var(--ease);
-  pointer-events:none;
-  z-index:0;
-}
+.wb-about-card{position:relative;display:grid;grid-template-columns:1.3fr .7fr;gap:1.5rem;padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.07),rgba(0,24,48,.65));border:1px solid rgba(217,194,0,.28);overflow:hidden;cursor:pointer;isolation:isolate;align-items:center;transition:transform .5s var(--ease),border-color .4s var(--ease),box-shadow .5s var(--ease)}
+.wb-about-card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.16),rgba(217,194,0,.04) 30%,transparent 55%);opacity:0;transition:opacity .5s var(--ease);pointer-events:none;z-index:0}
 .wb-about-card:hover::before{opacity:1}
-.wb-about-card::after{
-  content:"";
-  position:absolute;
-  top:-10%;
-  left:-160%;
-  width:70%;
-  height:120%;
-  background:linear-gradient(105deg,transparent 30%,rgba(255,246,176,.14) 50%,rgba(217,194,0,.08) 60%,transparent 80%);
-  transform:skewX(-22deg);
-  pointer-events:none;
-  z-index:1;
-  opacity:0;
-}
-.wb-about-card:hover::after{
-  animation:shimmerSweep 1.4s var(--ease) forwards;
-}
-@keyframes shimmerSweep{
-  0%{left:-160%;opacity:0}
-  20%{opacity:1}
-  100%{left:160%;opacity:0}
-}
-.wb-about-card:hover{
-  transform:translateY(-4px);
-  border-color:rgba(217,194,0,.6);
-  box-shadow:0 22px 60px rgba(217,194,0,.22),inset 0 0 0 1px rgba(217,194,0,.1);
-}
+.wb-about-card::after{content:"";position:absolute;top:-10%;left:-160%;width:70%;height:120%;background:linear-gradient(105deg,transparent 30%,rgba(255,246,176,.14) 50%,rgba(217,194,0,.08) 60%,transparent 80%);transform:skewX(-22deg);pointer-events:none;z-index:1;opacity:0}
+.wb-about-card:hover::after{animation:shimmerSweep 1.4s var(--ease) forwards}
+@keyframes shimmerSweep{0%{left:-160%;opacity:0}20%{opacity:1}100%{left:160%;opacity:0}}
+.wb-about-card:hover{transform:translateY(-4px);border-color:rgba(217,194,0,.6);box-shadow:0 22px 60px rgba(217,194,0,.22),inset 0 0 0 1px rgba(217,194,0,.1)}
 .wb-about-card > *{position:relative;z-index:2}
 .wb-about-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;display:inline-block;margin-bottom:.5rem}
 .wb-about-content h2{font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:900;letter-spacing:-.03em;margin-bottom:.6rem}
@@ -432,21 +246,17 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-about-visual img{position:absolute;inset:15%;width:70%;height:70%;object-fit:contain}
 @media (max-width:640px){.wb-about-card{grid-template-columns:1fr;text-align:center}.wb-about-visual{max-width:130px}.wb-about-content p{margin-inline:auto}}
 
-/* Quote */
 .wb-quote{text-align:center;padding:clamp(1.5rem,4vw,2.5rem);border-radius:22px;background:var(--panel);border:1px solid var(--stroke)}
 .wb-quote > i{font-size:1.8rem;color:var(--gold);opacity:.4;margin-bottom:.8rem;display:inline-block}
 .wb-quote p{font-size:clamp(.95rem,2vw,1.15rem);font-weight:600;line-height:1.9;margin-bottom:.8rem;color:var(--text)}
 .wb-quote cite{font-size:.78rem;color:var(--muted);font-style:normal}
 
-/* Keys */
 .wb-keys{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding-bottom:2rem}
 .wb-key{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.7rem;color:var(--muted)}
 .wb-key kbd{font-family:"Space Grotesk",monospace;padding:.1rem .4rem;background:rgba(255,255,255,.1);border-radius:5px;font-size:.68rem;color:var(--gold);border:1px solid var(--stroke)}
 
-/* Footer */
 .wb-footer{padding:1.8rem 1rem;border-top:1px solid var(--stroke);background:rgba(0,13,24,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;font-size:.72rem;color:var(--muted);display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
 
-/* About overlay */
 .about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
 .about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
@@ -458,7 +268,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
 .about-close:hover{background:var(--gold);color:#001830}
 
-/* Settings panel */
 .wb-settings{position:fixed;inset:0;z-index:145;background:rgba(0,6,12,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.4s var(--ease)}
 .wb-settings.open{opacity:1;visibility:visible;pointer-events:auto}
 .wb-settings-modal{width:100%;max-width:420px;background:rgba(0,24,48,.9);border:1px solid rgba(217,194,0,.3);border-radius:22px;padding:1.5rem;position:relative;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.94);transition:transform .4s var(--ease-2)}
@@ -477,7 +286,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-toggle.on{background:var(--gold);border-color:var(--gold)}
 .wb-toggle.on::after{right:calc(100% - 22px);background:#001830}
 
-/* FABs */
 .wb-fab{position:fixed;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,24,48,.85);border:1px solid var(--stroke);color:var(--gold);font-size:1rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;z-index:95;box-shadow:0 8px 22px rgba(0,0,0,.4)}
 .wb-fab:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-3px)}
 .wb-fab.active{background:var(--gold);color:#001830}
@@ -494,127 +302,34 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .music-btn.playing .music-ring{animation:musicRing 2s ease-out infinite}
 @keyframes musicRing{0%{opacity:.65;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 
-/* Note panel */
 .wb-note{position:fixed;bottom:8.5rem;right:1.5rem;width:min(320px,calc(100vw - 3rem));background:rgba(0,24,48,.95);border:1px solid var(--gold);border-radius:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:96;opacity:0;visibility:hidden;transform:translateY(20px);transition:.35s var(--ease);overflow:hidden}
 .wb-note.open{opacity:1;visibility:visible;transform:translateY(0)}
 .wb-note-head{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--stroke);font-size:.75rem;font-weight:700;color:var(--gold)}
 .wb-note-close{color:var(--muted);font-size:.9rem;padding:.2rem .4rem;cursor:pointer;background:0;border:0}
 .wb-note textarea{width:100%;min-height:150px;padding:.8rem 1rem;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:.82rem;resize:vertical;outline:none;line-height:1.7}
 
-/* AI chat panel */
-.wb-ai{
-  position:fixed;
-  bottom:8.5rem;
-  right:1.5rem;
-  width:min(380px,calc(100vw - 3rem));
-  height:min(500px,70vh);
-  background:rgba(0,24,48,.97);
-  border:1px solid var(--gold);
-  border-radius:18px;
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
-  box-shadow:0 30px 80px rgba(0,0,0,.8);
-  z-index:155;
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(20px) scale(.96);
-  transition:.4s var(--ease);
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-}
+.wb-ai{position:fixed;bottom:8.5rem;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(500px,70vh);background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:18px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,0,0,.8);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px) scale(.96);transition:.4s var(--ease);display:flex;flex-direction:column;overflow:hidden}
 .wb-ai.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
-.wb-ai-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:.75rem 1rem;
-  border-bottom:1px solid var(--stroke);
-  font-size:.78rem;
-  font-weight:700;
-  color:var(--gold);
-  flex:none;
-}
+.wb-ai-head{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--stroke);font-size:.78rem;font-weight:700;color:var(--gold);flex:none}
 .wb-ai-head i.fa-robot{margin-left:.4rem}
 .wb-ai-close{color:var(--muted);font-size:.9rem;padding:.2rem .4rem;cursor:pointer;background:0;border:0;border-radius:6px;transition:.2s}
 .wb-ai-close:hover{color:var(--gold);background:rgba(217,194,0,.1)}
-.wb-ai-messages{
-  flex:1;
-  overflow-y:auto;
-  padding:.8rem;
-  display:flex;
-  flex-direction:column;
-  gap:.6rem;
-  scrollbar-width:thin;
-  scrollbar-color:rgba(217,194,0,.4) transparent;
-}
+.wb-ai-messages{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.6rem;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
 .wb-ai-messages::-webkit-scrollbar{width:5px}
 .wb-ai-messages::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
-.wb-ai-msg{
-  max-width:88%;
-  padding:.55rem .8rem;
-  border-radius:12px;
-  font-size:.8rem;
-  line-height:1.7;
-  white-space:pre-wrap;
-  word-break:break-word;
-  animation:msgIn .35s var(--ease);
-}
+.wb-ai-msg{max-width:88%;padding:.55rem .8rem;border-radius:12px;font-size:.8rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;animation:msgIn .35s var(--ease)}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.wb-ai-msg.user{
-  align-self:flex-end;
-  background:linear-gradient(140deg,var(--gold),#8a7a00);
-  color:#001830;
-  border-bottom-left-radius:4px;
-}
-.wb-ai-msg.bot{
-  align-self:flex-start;
-  background:var(--panel);
-  border:1px solid var(--stroke);
-  color:var(--text);
-  border-bottom-right-radius:4px;
-}
+.wb-ai-msg.user{align-self:flex-end;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-bottom-left-radius:4px}
+.wb-ai-msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--stroke);color:var(--text);border-bottom-right-radius:4px}
 .wb-ai-msg.bot.typing{color:var(--muted);font-style:italic}
-.wb-ai-input-wrap{
-  display:flex;
-  gap:.4rem;
-  padding:.6rem .8rem;
-  border-top:1px solid var(--stroke);
-  flex:none;
-  background:rgba(0,13,24,.6);
-}
-.wb-ai-input{
-  flex:1;
-  padding:.6rem .8rem;
-  border-radius:10px;
-  background:var(--panel);
-  border:1px solid var(--stroke);
-  color:var(--text);
-  font-family:inherit;
-  font-size:.8rem;
-  outline:none;
-  transition:border-color .3s;
-}
+.wb-ai-input-wrap{display:flex;gap:.4rem;padding:.6rem .8rem;border-top:1px solid var(--stroke);flex:none;background:rgba(0,13,24,.6)}
+.wb-ai-input{flex:1;padding:.6rem .8rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.8rem;outline:none;transition:border-color .3s}
 .wb-ai-input:focus{border-color:var(--gold)}
 .wb-ai-input::placeholder{color:var(--muted);font-size:.75rem}
-.wb-ai-send{
-  width:40px;
-  height:40px;
-  border-radius:10px;
-  background:linear-gradient(140deg,var(--gold),#8a7a00);
-  color:#001830;
-  display:grid;
-  place-items:center;
-  font-size:.9rem;
-  flex:none;
-  transition:.3s;
-  border:0;
-  cursor:pointer;
-}
+.wb-ai-send{width:40px;height:40px;border-radius:10px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;display:grid;place-items:center;font-size:.9rem;flex:none;transition:.3s;border:0;cursor:pointer}
 .wb-ai-send:hover{transform:scale(1.06)}
 .wb-ai-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
-/* Toast */
 .wb-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(40px);padding:.65rem 1.2rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-size:.78rem;font-weight:700;backdrop-filter:blur(16px);z-index:2000;opacity:0;pointer-events:none;transition:.5s;max-width:90vw;text-align:center}
 .wb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -740,7 +455,6 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <!-- Prayer Times Widget -->
   <section class="wb-section">
     <div class="wb-prayer-card">
       <div class="wb-prayer-head">
@@ -876,7 +590,6 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
   <textarea id="noteText" placeholder="هرچی می‌خوای اینجا بنویس — خودکار ذخیره می‌شه..."></textarea>
 </div>
 
-<!-- AI Chat Panel -->
 <div class="wb-ai" id="aiPanel">
   <div class="wb-ai-head">
     <span><i class="fa-solid fa-robot"></i> دستیار هوشمند</span>
@@ -918,7 +631,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* Header height */
 (function(){
   const header = $('#header');
   if (!header) return;
@@ -936,7 +648,6 @@ function toast(msg) {
   window.addEventListener('resize', update);
 })();
 
-/* Header scroll class */
 (function(){
   const header = $('#header');
   const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 40);
@@ -944,7 +655,6 @@ function toast(msg) {
   onScroll();
 })();
 
-/* Hamburger nav */
 (function(){
   const burger = $('#burger'), nav = $('#nav');
   if (!burger || !nav) return;
@@ -960,7 +670,6 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-/* PWA Install */
 (function(){
   const btn = document.getElementById('installBtn');
   if (!btn) return;
@@ -1030,7 +739,6 @@ function toast(msg) {
   });
 })();
 
-/* Greeting + Visit */
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -1060,7 +768,6 @@ function toast(msg) {
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
 })();
 
-/* Clock + Dates + Digit animation */
 (function(){
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
@@ -1165,14 +872,12 @@ function toast(msg) {
   requestAnimationFrame(tick);
 })();
 
-/* ─── Prayer Times (Official University of Tehran Data) ─── */
+/* Prayer Times */
 (function(){
   const PROVINCE_KEY = 'wb_prayer_province_v2';
   const CITY_KEY = 'wb_prayer_city_v2';
   const CACHE_KEY = 'wb_prayer_cache_v2';
-
   const BASE_RAW = 'https://raw.githubusercontent.com/RavaqeMehr/Owqat-Sharei/main/data/1402/';
-
   const PRAYER_LABELS = { fajr: 'فجر', sunrise: 'طلوع', noon: 'ظهر', sunset: 'غروب', maghrib: 'مغرب', midnight: 'نیمه‌شب' };
   const ACTIVE_PRAYERS = ['fajr', 'noon', 'maghrib'];
 
@@ -1223,7 +928,6 @@ function toast(msg) {
       provinces = await fetchJSON(BASE_RAW + 'Ostan.json');
       try { localStorage.setItem(CACHE_KEY + '_provinces', JSON.stringify(provinces)); } catch(e){}
     } catch (err) {
-      console.warn('[Prayer] province fetch failed, trying cache:', err);
       try {
         const cached = localStorage.getItem(CACHE_KEY + '_provinces');
         if (cached) provinces = JSON.parse(cached);
@@ -1239,7 +943,7 @@ function toast(msg) {
     provinces.forEach(p => {
       const o = document.createElement('option');
       o.value = p.id;
-      o.textContent = p.title; // ← اصلاح: title به جای name
+      o.textContent = p.title;
       provSelect.appendChild(o);
     });
 
@@ -1266,7 +970,6 @@ function toast(msg) {
       shahrestans = all.filter(s => s.ostan == provId);
       try { localStorage.setItem(CACHE_KEY + '_sh_' + provId, JSON.stringify(shahrestans)); } catch(e){}
     } catch (err) {
-      console.warn('[Prayer] shahrestan fetch failed:', err);
       try {
         const cached = localStorage.getItem(CACHE_KEY + '_sh_' + provId);
         if (cached) shahrestans = JSON.parse(cached);
@@ -1283,7 +986,7 @@ function toast(msg) {
     shahrestans.forEach(s => {
       const o = document.createElement('option');
       o.value = s.id;
-      o.textContent = s.title; // ← اصلاح: title به جای name
+      o.textContent = s.title;
       citySelect.appendChild(o);
     });
 
@@ -1327,9 +1030,7 @@ function toast(msg) {
       try {
         const allD = await fetchJSON(BASE_RAW + 'ShahrDehestan.json');
         dehestans = allD.filter(d => d.shahrestan == shId);
-      } catch(e) {
-        console.warn('[Prayer] dehestan fetch failed:', e);
-      }
+      } catch(e){}
 
       if (!dehestans.length) throw new Error('No dehestan found');
 
@@ -1353,7 +1054,6 @@ function toast(msg) {
       } catch(e){}
       renderTimings();
     } catch (err) {
-      console.warn('[Prayer] timings fetch failed:', err);
       if (!cachedTimings) {
         timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
         nextNameEl.textContent = '—';
@@ -1434,7 +1134,7 @@ function toast(msg) {
   setInterval(() => { if (currentTimings) loadTimings(); }, 6 * 60 * 60 * 1000);
 })();
 
-/* AI Chat (uncloseai — accessible from Iran, no key required) */
+/* ───────── AI Chat with automatic fallback ───────── */
 (function(){
   const FAB = $('#aiBtn');
   const panel = $('#aiPanel');
@@ -1444,9 +1144,57 @@ function toast(msg) {
   const sendBtn = $('#aiSend');
   if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
 
-  const API_URL = 'https://hermes.ai.unturf.com/v1/chat/completions';
-  const API_KEY = 'unused'; // uncloseai کلید نمی‌خواهد
-  const MODEL = 'adamo1139/Hermes-3-Llama-3.1-8B-FP8-Dynamic';
+  // Provider list — tried in order, first to succeed wins.
+  const PROVIDERS = [
+    {
+      name: 'Kilo',
+      url: 'https://api.kilo.ai/api/gateway/chat/completions',
+      headers: { 'Content-Type': 'application/json' },
+      buildBody: (msgs) => ({
+        model: 'kilo-auto/free',
+        messages: msgs,
+        temperature: 0.7,
+        max_tokens: 600
+      })
+    },
+    {
+      name: 'Pollinations',
+      url: 'https://text.pollinations.ai/openai',
+      headers: { 'Content-Type': 'application/json' },
+      buildBody: (msgs) => ({
+        model: 'openai',
+        messages: msgs
+      })
+    },
+    {
+      name: 'OVHcloud',
+      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
+      headers: { 'Content-Type': 'application/json' },
+      buildBody: (msgs) => ({
+        model: 'Meta-Llama-3_3-70B-Instruct',
+        messages: msgs,
+        max_tokens: 600
+      })
+    }
+  ];
+
+  const PROVIDER_STORE = 'wb_ai_last_provider';
+  const TIMEOUT_MS = 15000;
+
+  // Try last-working provider first next time
+  let workingIndex = 0;
+  try {
+    const saved = localStorage.getItem(PROVIDER_STORE);
+    if (saved) {
+      const idx = PROVIDERS.findIndex(p => p.name === saved);
+      if (idx >= 0) workingIndex = idx;
+    }
+  } catch(e){}
+
+  function orderedProviders() {
+    if (workingIndex === 0) return PROVIDERS.slice();
+    return [...PROVIDERS.slice(workingIndex), ...PROVIDERS.slice(0, workingIndex)];
+  }
 
   let isOpen = false;
   let isSending = false;
@@ -1455,9 +1203,7 @@ function toast(msg) {
     isOpen = force !== undefined ? force : !isOpen;
     panel.classList.toggle('open', isOpen);
     FAB.classList.toggle('active', isOpen);
-    if (isOpen) {
-      setTimeout(() => inputEl.focus(), 300);
-    }
+    if (isOpen) setTimeout(() => inputEl.focus(), 300);
   }
 
   FAB.addEventListener('click', () => togglePanel());
@@ -1472,13 +1218,37 @@ function toast(msg) {
     return div;
   }
 
-  function addTyping() {
+  function addTyping(text) {
     const div = document.createElement('div');
     div.className = 'wb-ai-msg bot typing';
-    div.textContent = 'در حال فکر کردن...';
+    div.textContent = text || 'در حال فکر کردن...';
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    return fetch(url, { ...opts, signal: ctrl.signal })
+      .finally(() => clearTimeout(t));
+  }
+
+  async function tryProvider(provider, messages) {
+    const res = await fetchWithTimeout(provider.url, {
+      method: 'POST',
+      headers: provider.headers,
+      body: JSON.stringify(provider.buildBody(messages))
+    }, TIMEOUT_MS);
+
+    if (!res.ok) throw new Error(provider.name + ' HTTP ' + res.status);
+
+    const data = await res.json();
+    const content = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+                  || (data.choices && data.choices[0] && data.choices[0].text)
+                  || null;
+    if (!content) throw new Error(provider.name + ' empty response');
+    return content;
   }
 
   async function sendMessage() {
@@ -1490,46 +1260,46 @@ function toast(msg) {
     isSending = true;
     sendBtn.disabled = true;
 
+    const messages = [
+      { role: 'system', content: 'تو یک دستیار هوشمند فارسی‌زبان هستی. پاسخ‌هایت کوتاه، مفید و دوستانه باشند.' },
+      { role: 'user', content: text }
+    ];
+
     const typingEl = addTyping();
+    let succeeded = false;
 
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + API_KEY
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages: [
-            { role: 'system', content: 'تو یک دستیار هوشمند فارسی‌زبان هستی که در میزکار شخصی مهدی مجاهد قرار داری. پاسخ‌هایت کوتاه، مفید و دوستانه باشند.' },
-            { role: 'user', content: text }
-          ],
-          temperature: 0.7,
-          max_tokens: 600
-        })
-      });
+    for (const provider of orderedProviders()) {
+      try {
+        typingEl.textContent = 'در حال اتصال به ' + provider.name + '...';
+        const reply = await tryProvider(provider, messages);
 
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        throw new Error('HTTP ' + res.status + ' ' + errText);
+        typingEl.remove();
+        addMessage(reply, 'bot');
+
+        const newIndex = PROVIDERS.findIndex(p => p.name === provider.name);
+        if (newIndex !== workingIndex) {
+          // switched to a different provider
+          toast('سوییچ به ' + provider.name + ' ✦');
+        }
+        workingIndex = newIndex;
+        try { localStorage.setItem(PROVIDER_STORE, provider.name); } catch(e){}
+
+        succeeded = true;
+        break;
+      } catch (err) {
+        console.warn('[AI] ' + provider.name + ' failed:', err && err.message);
+        // try next provider
       }
-
-      const data = await res.json();
-      const reply = data.choices && data.choices[0] && data.choices[0].message
-        ? data.choices[0].message.content
-        : 'پاسخی دریافت نشد.';
-      typingEl.remove();
-      addMessage(reply, 'bot');
-    } catch (err) {
-      console.warn('[AI] error:', err);
-      typingEl.remove();
-      addMessage('خطا در ارتباط با هوش مصنوعی. لطفاً اتصال اینترنت خود را بررسی کنید.', 'bot');
-    } finally {
-      isSending = false;
-      sendBtn.disabled = false;
-      inputEl.focus();
     }
+
+    if (!succeeded) {
+      typingEl.remove();
+      addMessage('هوش مصنوعی در حال حاضر در دسترس نیست. همه سرویس‌ها امتحان شدند اما پاسخ ندادند. لطفاً بعداً دوباره تلاش کنید.', 'bot');
+    }
+
+    isSending = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
   }
 
   sendBtn.addEventListener('click', sendMessage);
@@ -1597,7 +1367,6 @@ function toast(msg) {
   });
 })();
 
-/* About card mouse-tracking spotlight */
 (function(){
   const card = document.getElementById('aboutCard');
   if (!card) return;
@@ -1608,7 +1377,6 @@ function toast(msg) {
   });
 })();
 
-/* Latest Blog Post */
 (function(){
   const container = $('#latestPost');
   if (!container) return;
@@ -1638,7 +1406,6 @@ function toast(msg) {
         </div>
       </a>`;
     } catch (err) {
-      console.error('[Workbench] posts load error:', err);
       container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-triangle-exclamation"></i>خطا در بارگذاری پست‌ها</div>';
     }
   };
@@ -1663,7 +1430,6 @@ function toast(msg) {
   }
 })();
 
-/* About Overlay */
 (function(){
   const overlay = $('#aboutOverlay');
   const iframe = $('#aboutIframe');
@@ -1711,7 +1477,6 @@ function toast(msg) {
   });
 })();
 
-/* Settings */
 (function(){
   const panel = $('#settingsPanel');
   const openBtn = $('#navSettings');
@@ -1766,7 +1531,6 @@ function toast(msg) {
   });
 })();
 
-/* Quote of the Day */
 (function(){
   const quotes = [
     { t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' },
@@ -1802,7 +1566,6 @@ function toast(msg) {
   if (a) a.textContent = '— ' + q.a;
 })();
 
-/* Keyboard shortcuts */
 (function(){
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1815,7 +1578,6 @@ function toast(msg) {
   });
 })();
 
-/* Quick Note */
 (function(){
   const btn = $('#noteBtn'), panel = $('#notePanel'), close = $('#noteClose'), ta = $('#noteText');
   const KEY = 'wb_note';
@@ -1829,7 +1591,6 @@ function toast(msg) {
   ta?.addEventListener('input', () => { try { localStorage.setItem(KEY, ta.value); } catch(e){} });
 })();
 
-/* Back to Top */
 (function(){
   const btn = document.getElementById('toTop');
   if (!btn) return;
@@ -1846,7 +1607,6 @@ function toast(msg) {
   });
 })();
 
-/* Music Player */
 (function(){
   const audio = $('#bgMusic');
   const btn = $('#musicBtn');
@@ -1957,7 +1717,6 @@ function toast(msg) {
   });
 })();
 
-/* Cursor Glow */
 (function(){
   const glow = $('#cursorGlow');
   if (!glow || window.matchMedia('(pointer: coarse)').matches) return;
@@ -1970,7 +1729,6 @@ function toast(msg) {
   })();
 })();
 
-/* Stars */
 (function(){
   const c = $('#stars'); if (!c) return;
   const ctx = c.getContext('2d');
@@ -2006,13 +1764,11 @@ function toast(msg) {
   requestAnimationFrame(draw);
 })();
 
-/* Year */
 (function(){
   const y = $('#yearTxt');
   if (y) y.textContent = toFa(new Date().getFullYear());
 })();
 
-/* SW */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => console.warn('SW:', err));
