@@ -100,31 +100,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-quote-section{animation-delay:.4s}
 .wb-keys{animation-delay:.45s}
 
-/* ─── Top row (desktop: clock + favorites) ─── */
-.wb-top-row{display:block}
-@media (min-width:901px){
-  .wb-top-row{
-    display:grid;
-    grid-template-columns:1fr 1.15fr;
-    gap:1.2rem;
-    max-width:1200px;
-    margin:0 auto;
-    padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);
-    align-items:start;
-  }
-  .wb-top-row > .wb-hero,
-  .wb-top-row > .wb-section{padding:0;max-width:none;margin:0;width:auto}
-  .wb-top-row .wb-hero-card{padding:1rem 1.15rem}
-  .wb-top-row .wb-greet{margin-bottom:.85rem}
-  .wb-top-row .wb-greet-text{font-size:clamp(.95rem,1.5vw,1.15rem)}
-  .wb-top-row .wb-visit-text{font-size:.68rem}
-  .wb-top-row #analogClock{width:min(140px,20vw)}
-  .wb-top-row .wb-clock-row{grid-template-columns:1fr 1.4fr;gap:1rem}
-  .wb-top-row .wb-digital{font-size:clamp(1.6rem,2.2vw,2.3rem)}
-  .wb-top-row .wb-date-row{font-size:.68rem;padding:.3rem .5rem;grid-template-columns:3.4rem 1fr 1.5fr 1fr;gap:.2rem}
-  .wb-top-row .wb-date-lbl{font-size:.64rem}
-}
-
 /* Hero / Clock */
 .wb-hero-card{padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(255,255,255,.02));border:1px solid var(--stroke);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative;overflow:hidden}
 .wb-hero-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(217,194,0,.5),transparent 40%,transparent 60%,rgba(217,194,0,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
@@ -148,7 +123,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .clock-center-dot{fill:#001830}
 .wb-digital-wrap{display:flex;flex-direction:column;gap:.8rem;align-items:center}
 
-/* ─── Digital clock ─── */
+/* Digital clock */
 .wb-digital{
   display:inline-flex;
   align-items:center;
@@ -188,10 +163,146 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 @keyframes sepBlink{50%{opacity:.9;text-shadow:0 0 24px rgba(217,194,0,.9)}}
 
 .wb-dates{display:flex;flex-direction:column;gap:.35rem;width:100%}
-/* ── جدول تاریخ ── */
 .wb-date-row{display:grid;grid-template-columns:4.2rem 1fr 1.6fr 1fr;gap:.25rem;align-items:center;padding:.4rem .6rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.75rem}
 .wb-date-lbl{color:var(--muted);font-weight:700;font-size:.72rem;text-align:right;white-space:nowrap}
 .wb-date-day,.wb-date-month,.wb-date-year{color:var(--gold);font-weight:700;text-align:center;min-width:0;overflow-wrap:break-word;line-height:1.4;display:block}
+
+/* Prayer times widget */
+.wb-prayer-card{
+  padding:clamp(1.2rem,3vw,1.8rem);
+  border-radius:22px;
+  background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));
+  border:1px solid var(--stroke);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+  position:relative;
+  overflow:hidden;
+}
+.wb-prayer-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.8rem;
+  flex-wrap:wrap;
+  margin-bottom:1rem;
+}
+.wb-prayer-head h2{
+  font-size:clamp(1rem,2.5vw,1.25rem);
+  font-weight:900;
+  letter-spacing:-.02em;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+.wb-prayer-head h2 i{color:var(--gold);font-size:.95em}
+.wb-prayer-location{display:flex;gap:.4rem;flex-wrap:wrap}
+.wb-prayer-location select{
+  padding:.45rem 1.6rem .45rem .7rem;
+  border-radius:10px;
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  color:var(--text);
+  font-family:inherit;
+  font-size:.75rem;
+  font-weight:700;
+  cursor:pointer;
+  outline:none;
+  transition:border-color .3s,background .3s;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:left .5rem center;
+  background-size:10px;
+}
+.wb-prayer-location select:hover,
+.wb-prayer-location select:focus{border-color:var(--gold);background-color:rgba(217,194,0,.06)}
+.wb-prayer-location select option{background:#001830;color:var(--text)}
+
+.wb-prayer-next{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.65rem 1rem;
+  margin-bottom:.85rem;
+  border-radius:14px;
+  background:rgba(217,194,0,.1);
+  border:1px solid rgba(217,194,0,.28);
+  font-size:.8rem;
+  flex-wrap:wrap;
+  gap:.4rem;
+  position:relative;
+  overflow:hidden;
+}
+.wb-prayer-next::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,246,176,.08),transparent);
+  animation:prayerShine 3.5s ease-in-out infinite;
+}
+@keyframes prayerShine{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+.wb-prayer-next > *{position:relative;z-index:1}
+.wb-prayer-next-lbl{color:var(--text);font-weight:700;display:flex;align-items:center;gap:.4rem}
+.wb-prayer-next-lbl i{color:var(--gold);font-size:.85em}
+.wb-prayer-next-lbl strong{color:var(--gold);font-weight:900;font-size:.95rem}
+.wb-prayer-countdown{
+  font-family:"Readex Pro","Space Grotesk",monospace;
+  font-size:.95rem;
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:.03em;
+  text-shadow:0 0 14px rgba(217,194,0,.5);
+  font-variant-numeric:tabular-nums;
+  direction:ltr;
+}
+
+.wb-prayer-times{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:.4rem;
+}
+@media (max-width:640px){.wb-prayer-times{grid-template-columns:repeat(3,1fr)}}
+.wb-prayer-time{
+  text-align:center;
+  padding:.55rem .3rem;
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  border-radius:10px;
+  transition:border-color .4s var(--ease),background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease-2);
+}
+.wb-prayer-time.is-next{
+  border-color:var(--gold);
+  background:rgba(217,194,0,.13);
+  box-shadow:0 0 20px rgba(217,194,0,.25);
+  transform:translateY(-2px);
+}
+.wb-prayer-time-lbl{
+  display:block;
+  font-size:.62rem;
+  color:var(--muted);
+  font-weight:700;
+  margin-bottom:.15rem;
+}
+.wb-prayer-time.is-next .wb-prayer-time-lbl{color:var(--gold-soft)}
+.wb-prayer-time-val{
+  display:block;
+  font-family:"Readex Pro","Space Grotesk",monospace;
+  font-size:.88rem;
+  font-weight:700;
+  color:var(--gold);
+  direction:ltr;
+  font-variant-numeric:tabular-nums;
+}
+.wb-prayer-loading{
+  grid-column:1/-1;
+  text-align:center;
+  padding:1.2rem .5rem;
+  color:var(--muted);
+  font-size:.78rem;
+}
+.wb-prayer-loading i{color:var(--gold);margin-left:.4rem}
 
 /* Section head */
 .wb-section-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
@@ -200,7 +311,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-section-more{font-size:.75rem;font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:.35rem;transition:gap .3s}
 .wb-section-more:hover{gap:.55rem}
 
-/* ─── Horizontal scroll ─── */
+/* Horizontal scroll */
 .wb-hscroll{
   display:flex;
   gap:.65rem;
@@ -226,8 +337,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
   .wb-hscroll > *{width:102px}
 }
 
-/* Tools grid (legacy - unused) */
-.wb-tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+/* Tools */
 .wb-tool-card{position:relative;padding:1rem .8rem;border-radius:16px;background:var(--panel);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s,background .3s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;overflow:hidden}
 .wb-tool-card::before{content:"";position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.15),transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none}
 .wb-tool-card:hover{transform:translateY(-6px);border-color:rgba(217,194,0,.55);box-shadow:0 0 40px rgba(217,194,0,.2);background:rgba(255,255,255,.06)}
@@ -258,7 +368,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-post-date{font-size:.68rem;color:var(--muted)}
 @media (max-width:640px){.wb-post{grid-template-columns:1fr}.wb-post-thumb{aspect-ratio:16/9}}
 
-/* ─── About card (premium effect) ─── */
+/* About card */
 .wb-about-card{
   position:relative;
   display:grid;
@@ -342,7 +452,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
 .about-overlay iframe{width:100%;height:100%;border:0;display:block}
 
-.to-top,.wb-fab-note,.music-btn,.about-close{z-index:150}
+.to-top,.wb-fab-note,.music-btn,.about-close,.wb-fab-ai{z-index:150}
 
 .about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
 .about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
@@ -374,6 +484,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .to-top{bottom:1.5rem;left:1.5rem;opacity:0;transform:translateY(15px);pointer-events:none}
 .to-top.show{opacity:1;transform:none;pointer-events:auto}
 .wb-fab-note{bottom:5rem;right:1.5rem}
+.wb-fab-ai{bottom:8.5rem;right:1.5rem;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-color:var(--gold)}
 .music-btn{bottom:1.5rem;right:1.5rem;position:fixed;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(0,24,48,.85);border:1px solid var(--stroke);color:var(--gold);cursor:pointer;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);transition:.4s var(--ease-2);box-shadow:0 8px 26px rgba(0,0,0,.4);z-index:95;overflow:visible}
 .music-btn:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-3px)}
 .music-btn i{font-size:1.05rem;position:relative;z-index:2;transition:transform .35s var(--ease-2)}
@@ -390,6 +501,119 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-note-close{color:var(--muted);font-size:.9rem;padding:.2rem .4rem;cursor:pointer;background:0;border:0}
 .wb-note textarea{width:100%;min-height:150px;padding:.8rem 1rem;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:.82rem;resize:vertical;outline:none;line-height:1.7}
 
+/* AI chat panel */
+.wb-ai{
+  position:fixed;
+  bottom:8.5rem;
+  right:1.5rem;
+  width:min(380px,calc(100vw - 3rem));
+  height:min(500px,70vh);
+  background:rgba(0,24,48,.97);
+  border:1px solid var(--gold);
+  border-radius:18px;
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  box-shadow:0 30px 80px rgba(0,0,0,.8);
+  z-index:155;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(20px) scale(.96);
+  transition:.4s var(--ease);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.wb-ai.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.wb-ai-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:.75rem 1rem;
+  border-bottom:1px solid var(--stroke);
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--gold);
+  flex:none;
+}
+.wb-ai-head i.fa-robot{margin-left:.4rem}
+.wb-ai-close{color:var(--muted);font-size:.9rem;padding:.2rem .4rem;cursor:pointer;background:0;border:0;border-radius:6px;transition:.2s}
+.wb-ai-close:hover{color:var(--gold);background:rgba(217,194,0,.1)}
+.wb-ai-messages{
+  flex:1;
+  overflow-y:auto;
+  padding:.8rem;
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(217,194,0,.4) transparent;
+}
+.wb-ai-messages::-webkit-scrollbar{width:5px}
+.wb-ai-messages::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
+.wb-ai-msg{
+  max-width:88%;
+  padding:.55rem .8rem;
+  border-radius:12px;
+  font-size:.8rem;
+  line-height:1.7;
+  white-space:pre-wrap;
+  word-break:break-word;
+  animation:msgIn .35s var(--ease);
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wb-ai-msg.user{
+  align-self:flex-end;
+  background:linear-gradient(140deg,var(--gold),#8a7a00);
+  color:#001830;
+  border-bottom-left-radius:4px;
+}
+.wb-ai-msg.bot{
+  align-self:flex-start;
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  color:var(--text);
+  border-bottom-right-radius:4px;
+}
+.wb-ai-msg.bot.typing{color:var(--muted);font-style:italic}
+.wb-ai-input-wrap{
+  display:flex;
+  gap:.4rem;
+  padding:.6rem .8rem;
+  border-top:1px solid var(--stroke);
+  flex:none;
+  background:rgba(0,13,24,.6);
+}
+.wb-ai-input{
+  flex:1;
+  padding:.6rem .8rem;
+  border-radius:10px;
+  background:var(--panel);
+  border:1px solid var(--stroke);
+  color:var(--text);
+  font-family:inherit;
+  font-size:.8rem;
+  outline:none;
+  transition:border-color .3s;
+}
+.wb-ai-input:focus{border-color:var(--gold)}
+.wb-ai-input::placeholder{color:var(--muted);font-size:.75rem}
+.wb-ai-send{
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:linear-gradient(140deg,var(--gold),#8a7a00);
+  color:#001830;
+  display:grid;
+  place-items:center;
+  font-size:.9rem;
+  flex:none;
+  transition:.3s;
+  border:0;
+  cursor:pointer;
+}
+.wb-ai-send:hover{transform:scale(1.06)}
+.wb-ai-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
 /* Toast */
 .wb-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(40px);padding:.65rem 1.2rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-size:.78rem;font-weight:700;backdrop-filter:blur(16px);z-index:2000;opacity:0;pointer-events:none;transition:.5s;max-width:90vw;text-align:center}
 .wb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -397,8 +621,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 @media (max-width:640px){
   .to-top{bottom:1rem;left:1rem;width:44px;height:44px}
   .wb-fab-note{bottom:4.5rem;right:1rem;width:44px;height:44px}
+  .wb-fab-ai{bottom:7.5rem;right:1rem;width:44px;height:44px}
   .music-btn{bottom:1rem;right:1rem;width:46px;height:46px;border-radius:14px}
   .wb-note{bottom:7rem;right:1rem}
+  .wb-ai{bottom:7rem;right:1rem;width:calc(100vw - 2rem);height:65vh}
   .about-close{bottom:1rem;font-size:.72rem;padding:.6rem 1.2rem}
   .logo small{display:none}
   .wb-keys{display:none}
@@ -408,7 +634,8 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 body.about-open .to-top,
 body.about-open .wb-fab-note,
 body.about-open .music-btn,
-body.about-open .about-close{z-index:200!important;pointer-events:auto!important}
+body.about-open .about-close,
+body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
 body.about-open .to-top{opacity:1!important;transform:none!important}
 </style>
 </head>
@@ -453,84 +680,100 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
 
 <main class="wb-main">
 
-  <!-- ─── Top row: clock + favorites side by side on desktop ─── -->
-  <div class="wb-top-row">
-    <section class="wb-hero">
-      <div class="wb-hero-card">
-        <div class="wb-greet">
-          <span class="wb-greet-text" id="greetText">سلام</span>
-          <span class="wb-visit-text" id="visitText"></span>
+  <section class="wb-hero">
+    <div class="wb-hero-card">
+      <div class="wb-greet">
+        <span class="wb-greet-text" id="greetText">سلام</span>
+        <span class="wb-visit-text" id="visitText"></span>
+      </div>
+      <div class="wb-clock-row">
+        <div class="wb-analog-wrap">
+          <svg id="analogClock" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D9C200"/>
+                <stop offset="50%" stop-color="#fff6b0"/>
+                <stop offset="100%" stop-color="#D9C200"/>
+              </linearGradient>
+            </defs>
+            <circle class="clock-ring" cx="100" cy="100" r="98"/>
+            <circle class="clock-face" cx="100" cy="100" r="90"/>
+            <g class="hour-ticks"></g>
+            <g class="minute-ticks"></g>
+            <line class="hand hour" id="hrHand" x1="100" y1="100" x2="100" y2="48"/>
+            <line class="hand min" id="minHand" x1="100" y1="100" x2="100" y2="30"/>
+            <line class="hand sec" id="secHand" x1="100" y1="100" x2="100" y2="18"/>
+            <circle class="clock-center" cx="100" cy="100" r="5"/>
+            <circle class="clock-center-dot" cx="100" cy="100" r="2"/>
+          </svg>
         </div>
-        <div class="wb-clock-row">
-          <div class="wb-analog-wrap">
-            <svg id="analogClock" viewBox="0 0 200 200">
-              <defs>
-                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#D9C200"/>
-                  <stop offset="50%" stop-color="#fff6b0"/>
-                  <stop offset="100%" stop-color="#D9C200"/>
-                </linearGradient>
-              </defs>
-              <circle class="clock-ring" cx="100" cy="100" r="98"/>
-              <circle class="clock-face" cx="100" cy="100" r="90"/>
-              <g class="hour-ticks"></g>
-              <g class="minute-ticks"></g>
-              <line class="hand hour" id="hrHand" x1="100" y1="100" x2="100" y2="48"/>
-              <line class="hand min" id="minHand" x1="100" y1="100" x2="100" y2="30"/>
-              <line class="hand sec" id="secHand" x1="100" y1="100" x2="100" y2="18"/>
-              <circle class="clock-center" cx="100" cy="100" r="5"/>
-              <circle class="clock-center-dot" cx="100" cy="100" r="2"/>
-            </svg>
+        <div class="wb-digital-wrap">
+          <div class="wb-digital" id="digitalTime">
+            <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
+            <span class="wb-sep">:</span>
+            <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
+            <span class="wb-sep">:</span>
+            <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
           </div>
-          <div class="wb-digital-wrap">
-            <div class="wb-digital" id="digitalTime">
-              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
-              <span class="wb-sep">:</span>
-              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
-              <span class="wb-sep">:</span>
-              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
+          <div class="wb-dates">
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">شمسی</span>
+              <span class="wb-date-day" id="dayShamsi">—</span>
+              <span class="wb-date-month" id="monthShamsi">—</span>
+              <span class="wb-date-year" id="yearShamsi">—</span>
             </div>
-            <div class="wb-dates">
-              <div class="wb-date-row">
-                <span class="wb-date-lbl">شمسی</span>
-                <span class="wb-date-day" id="dayShamsi">—</span>
-                <span class="wb-date-month" id="monthShamsi">—</span>
-                <span class="wb-date-year" id="yearShamsi">—</span>
-              </div>
-              <div class="wb-date-row">
-                <span class="wb-date-lbl">قمری</span>
-                <span class="wb-date-day" id="dayHijri">—</span>
-                <span class="wb-date-month" id="monthHijri">—</span>
-                <span class="wb-date-year" id="yearHijri">—</span>
-              </div>
-              <div class="wb-date-row">
-                <span class="wb-date-lbl">میلادی</span>
-                <span class="wb-date-day" id="dayGreg">—</span>
-                <span class="wb-date-month" id="monthGreg">—</span>
-                <span class="wb-date-year" id="yearGreg">—</span>
-              </div>
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">قمری</span>
+              <span class="wb-date-day" id="dayHijri">—</span>
+              <span class="wb-date-month" id="monthHijri">—</span>
+              <span class="wb-date-year" id="yearHijri">—</span>
+            </div>
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">میلادی</span>
+              <span class="wb-date-day" id="dayGreg">—</span>
+              <span class="wb-date-month" id="monthGreg">—</span>
+              <span class="wb-date-year" id="yearGreg">—</span>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="wb-section">
-      <div class="wb-section-head">
-        <h2><i class="fa-solid fa-star"></i> مورد علاقه‌ها</h2>
-        <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
+  <!-- Prayer Times Widget -->
+  <section class="wb-section">
+    <div class="wb-prayer-card">
+      <div class="wb-prayer-head">
+        <h2><i class="fa-solid fa-mosque"></i> اوقات شرعی</h2>
+        <div class="wb-prayer-location">
+          <select id="provinceSelect" aria-label="استان"></select>
+          <select id="citySelect" aria-label="شهرستان"></select>
+        </div>
       </div>
-      <div class="wb-hscroll" id="favGrid"></div>
-    </section>
-  </div>
+      <div class="wb-prayer-next">
+        <span class="wb-prayer-next-lbl"><i class="fa-solid fa-bell"></i> اذان بعدی: <strong id="prayerNextName">—</strong></span>
+        <span class="wb-prayer-countdown" id="prayerCountdown">— — : — — : — —</span>
+      </div>
+      <div class="wb-prayer-times" id="prayerTimes">
+        <div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت اوقات شرعی...</div>
+      </div>
+    </div>
+  </section>
 
-  <!-- ─── Recent tools ─── -->
   <section class="wb-section">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-clock-rotate-left"></i> ابزارهای اخیر</h2>
       <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
     </div>
     <div class="wb-hscroll" id="recentGrid"></div>
+  </section>
+
+  <section class="wb-section">
+    <div class="wb-section-head">
+      <h2><i class="fa-solid fa-star"></i> مورد علاقه‌ها</h2>
+      <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
+    </div>
+    <div class="wb-hscroll" id="favGrid"></div>
   </section>
 
   <section class="wb-cta">
@@ -619,6 +862,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
 
 <button class="wb-fab to-top" id="toTop" title="بازگشت به بالا" aria-label="بازگشت به بالا"><i class="fa-solid fa-arrow-up"></i></button>
 <button class="wb-fab wb-fab-note" id="noteBtn" title="یادداشت سریع" aria-label="یادداشت سریع"><i class="fa-solid fa-note-sticky"></i></button>
+<button class="wb-fab wb-fab-ai" id="aiBtn" title="چت با هوش مصنوعی" aria-label="چت با هوش مصنوعی"><i class="fa-solid fa-robot"></i></button>
 <button class="music-btn" id="musicBtn" title="موسیقی پس‌زمینه" aria-label="پخش یا توقف موسیقی">
   <span class="music-ring"></span>
   <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
@@ -630,6 +874,21 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     <button class="wb-note-close" id="noteClose">✕</button>
   </div>
   <textarea id="noteText" placeholder="هرچی می‌خوای اینجا بنویس — خودکار ذخیره می‌شه..."></textarea>
+</div>
+
+<!-- AI Chat Panel -->
+<div class="wb-ai" id="aiPanel">
+  <div class="wb-ai-head">
+    <span><i class="fa-solid fa-robot"></i> دستیار هوشمند</span>
+    <button class="wb-ai-close" id="aiClose">✕</button>
+  </div>
+  <div class="wb-ai-messages" id="aiMessages">
+    <div class="wb-ai-msg bot">سلام! من دستیار هوشمند میزکارم. چطور می‌تونم کمکت کنم؟</div>
+  </div>
+  <div class="wb-ai-input-wrap">
+    <input type="text" class="wb-ai-input" id="aiInput" placeholder="پیامت رو بنویس..." autocomplete="off">
+    <button class="wb-ai-send" id="aiSend" aria-label="ارسال"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
 </div>
 
 <div class="wb-toast" id="wbToast"></div>
@@ -701,7 +960,7 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-/* ─── PWA Install (persistent) ─── */
+/* PWA Install */
 (function(){
   const btn = document.getElementById('installBtn');
   if (!btn) return;
@@ -716,10 +975,7 @@ function toast(msg) {
   let wasInstalled = false;
   try { wasInstalled = localStorage.getItem(INSTALL_KEY) === '1'; } catch(e){}
 
-  if (isStandalone || wasInstalled) {
-    btn.style.display = 'none';
-    return;
-  }
+  if (isStandalone || wasInstalled) { btn.style.display = 'none'; return; }
 
   let deferredPrompt = null;
   let installMode = 'none';
@@ -733,11 +989,7 @@ function toast(msg) {
     btn.title = 'نصب ابزار روی دستگاه';
   });
 
-  if (isIOS) {
-    installMode = 'ios';
-    btn.style.display = '';
-    btn.title = 'نصب روی آیفون';
-  }
+  if (isIOS) { installMode = 'ios'; btn.style.display = ''; btn.title = 'نصب روی آیفون'; }
 
   if ('getInstalledRelatedApps' in navigator) {
     navigator.getInstalledRelatedApps().then(apps => {
@@ -808,7 +1060,7 @@ function toast(msg) {
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
 })();
 
-/* ─── Clock + Dates + Digit animation ─── */
+/* Clock + Dates + Digit animation */
 (function(){
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
@@ -913,7 +1165,400 @@ function toast(msg) {
   requestAnimationFrame(tick);
 })();
 
-/* Tools (recent + favs) — horizontal scroll */
+/* ─── Prayer Times (Official University of Tehran Data) ─── */
+(function(){
+  const PROVINCE_KEY = 'wb_prayer_province_v2';
+  const CITY_KEY = 'wb_prayer_city_v2';
+  const CACHE_KEY = 'wb_prayer_cache_v2';
+
+  const BASE_RAW = 'https://raw.githubusercontent.com/RavaqeMehr/Owqat-Sharei/main/data/1402/';
+
+  const PRAYER_LABELS = { fajr: 'فجر', sunrise: 'طلوع', noon: 'ظهر', sunset: 'غروب', maghrib: 'مغرب', midnight: 'نیمه‌شب' };
+  const ACTIVE_PRAYERS = ['fajr', 'noon', 'maghrib']; // اذان‌های اصلی برای شمارش معکوس
+
+  const provSelect = $('#provinceSelect');
+  const citySelect = $('#citySelect');
+  const timesEl = $('#prayerTimes');
+  const nextNameEl = $('#prayerNextName');
+  const countdownEl = $('#prayerCountdown');
+  if (!provSelect || !citySelect || !timesEl) return;
+
+  let provinces = [];
+  let currentTimings = null;
+  let currentNext = null;
+  let currentDayIndex = null;
+
+  function todayIndex() {
+    // محاسبه شماره روز از ابتدای سال شمسی (تقریبی، برای ۶ ماه اول ۳۱ روزه)
+    const now = new Date();
+    const [jy, jm, jd] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    let idx = 0;
+    for (let m = 1; m < jm; m++) idx += (m <= 6 ? 31 : 30);
+    idx += jd - 1;
+    return Math.min(idx, 364);
+  }
+
+  function gregToJalali(gy, gm, gd) {
+    const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + gdm[gm-1];
+    jy += 33 * Math.floor(days/12053); days %= 12053;
+    jy += 4 * Math.floor(days/1461); days %= 1461;
+    jy += Math.floor((days-1)/365);
+    if (days > 365) days = (days-1) % 365;
+    const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+    const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+    return [jy, jm, jd];
+  }
+
+  async function fetchJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function initProvinces() {
+    timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت لیست استان‌ها...</div>';
+    try {
+      provinces = await fetchJSON(BASE_RAW + 'Ostan.json');
+      // ذخیره در کش
+      try { localStorage.setItem(CACHE_KEY + '_provinces', JSON.stringify(provinces)); } catch(e){}
+    } catch (err) {
+      console.warn('[Prayer] province fetch failed, trying cache:', err);
+      try {
+        const cached = localStorage.getItem(CACHE_KEY + '_provinces');
+        if (cached) provinces = JSON.parse(cached);
+      } catch(e){}
+    }
+
+    if (!provinces.length) {
+      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
+      return;
+    }
+
+    provSelect.innerHTML = '';
+    provinces.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name;
+      o.dataset.name = p.name;
+      provSelect.appendChild(o);
+    });
+
+    let savedProv = null, savedCity = null;
+    try {
+      savedProv = localStorage.getItem(PROVINCE_KEY);
+      savedCity = localStorage.getItem(CITY_KEY);
+    } catch(e){}
+    const defaultProv = provinces.find(p => p.name === 'تهران') || provinces[0];
+    provSelect.value = (savedProv && provinces.some(p => p.id == savedProv)) ? savedProv : defaultProv.id;
+
+    await loadCities(savedCity);
+  }
+
+  async function loadCities(preferredCityId) {
+    const provId = provSelect.value;
+    if (!provId) return;
+    citySelect.innerHTML = '<option>در حال بارگذاری...</option>';
+    timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت شهرستان‌ها...</div>';
+
+    let shahrestans = [];
+    try {
+      const all = await fetchJSON(BASE_RAW + 'Shahrestan.json');
+      shahrestans = all.filter(s => s.ostan == provId);
+      try { localStorage.setItem(CACHE_KEY + '_sh_' + provId, JSON.stringify(shahrestans)); } catch(e){}
+    } catch (err) {
+      console.warn('[Prayer] shahrestan fetch failed:', err);
+      try {
+        const cached = localStorage.getItem(CACHE_KEY + '_sh_' + provId);
+        if (cached) shahrestans = JSON.parse(cached);
+      } catch(e){}
+    }
+
+    if (!shahrestans.length) {
+      citySelect.innerHTML = '<option>خطا در بارگذاری</option>';
+      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
+      return;
+    }
+
+    citySelect.innerHTML = '';
+    shahrestans.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = s.name;
+      o.dataset.name = s.name;
+      citySelect.appendChild(o);
+    });
+
+    let preferred = preferredCityId && shahrestans.some(s => s.id == preferredCityId)
+      ? preferredCityId
+      : shahrestans[0].id;
+    citySelect.value = preferred;
+
+    try {
+      localStorage.setItem(PROVINCE_KEY, provId);
+      localStorage.setItem(CITY_KEY, preferred);
+    } catch(e){}
+
+    await loadTimings();
+  }
+
+  async function loadTimings() {
+    const provId = provSelect.value;
+    const shId = citySelect.value;
+    if (!provId || !shId) return;
+
+    timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت اوقات شرعی...</div>';
+    nextNameEl.textContent = '—';
+    countdownEl.textContent = '— — : — — : — —';
+
+    const dayIdx = todayIndex();
+    currentDayIndex = dayIdx;
+
+    // ابتدا کش را بررسی کن
+    const cacheKey = CACHE_KEY + `_${provId}_${shId}`;
+    let cachedTimings = null;
+    try {
+      const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (c && c.day === dayIdx) cachedTimings = c.timings;
+    } catch(e){}
+
+    if (cachedTimings) {
+      currentTimings = cachedTimings;
+      renderTimings();
+    }
+
+    try {
+      // ساخت آدرس فایل: data/1402/{ostanId}/{shahrestanId}-{shahrDehestanId}.json
+      // برای سادگی، از اولین shahrDehestan موجود استفاده می‌کنیم. اما برای دقت، باید لیست ShahrDehestan را بگیریم.
+      // در اینجا فرض می‌کنیم فایل به صورت {shId}-{firstDehestanId}.json است. برای سادگی، از shId استفاده می‌کنیم.
+      // در واقع فایل‌ها به صورت {shahrestanId}-{shahrDehestanId}.json هستند.
+      // ما نیاز به shahrDehestan.json داریم.
+      let dehestans = [];
+      try {
+        const allD = await fetchJSON(BASE_RAW + 'ShahrDehestan.json');
+        dehestans = allD.filter(d => d.shahrestan == shId);
+      } catch(e) {
+        console.warn('[Prayer] dehestan fetch failed:', e);
+      }
+
+      if (!dehestans.length) throw new Error('No dehestan found');
+
+      // انتخاب اولین دهستان (مرکز شهرستان)
+      const dId = dehestans[0].id;
+      const url = BASE_RAW + `${provId}/${shId}-${dId}.json`;
+      const data = await fetchJSON(url);
+
+      // data یک آرایه به طول 365 است. هر آیتم آرایه‌ای از ۶ زمان.
+      if (!Array.isArray(data) || !data[dayIdx]) throw new Error('Invalid timings data');
+      const dayTimings = data[dayIdx]; // [fajr, sunrise, noon, sunset, maghrib, midnight]
+      const timings = {
+        fajr: dayTimings[0],
+        sunrise: dayTimings[1],
+        noon: dayTimings[2],
+        sunset: dayTimings[3],
+        maghrib: dayTimings[4],
+        midnight: dayTimings[5]
+      };
+      currentTimings = timings;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ day: dayIdx, timings }));
+      } catch(e){}
+      renderTimings();
+    } catch (err) {
+      console.warn('[Prayer] timings fetch failed:', err);
+      if (!cachedTimings) {
+        timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
+        nextNameEl.textContent = '—';
+        countdownEl.textContent = '— — : — — : — —';
+      } else {
+        toast('اوقات شرعی از حافظه نمایش داده می‌شود');
+      }
+    }
+  }
+
+  function renderTimings() {
+    if (!currentTimings) return;
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    let nextName = null, nextMin = null, bestDiff = Infinity;
+    ACTIVE_PRAYERS.forEach(k => {
+      const t = currentTimings[k];
+      if (!t) return;
+      const [hh, mm] = t.split(':').map(Number);
+      const total = hh * 60 + mm;
+      const diff = total - nowMin;
+      if (diff > 0 && diff < bestDiff) { bestDiff = diff; nextName = k; nextMin = total; }
+    });
+    if (!nextName) {
+      const [hh, mm] = (currentTimings.fajr || '05:00').split(':').map(Number);
+      nextName = 'fajr';
+      nextMin = hh * 60 + mm + 24 * 60;
+    }
+    currentNext = { name: nextName, totalMin: nextMin };
+
+    const order = ['fajr', 'sunrise', 'noon', 'sunset', 'maghrib', 'midnight'];
+    timesEl.innerHTML = order.map(k => {
+      const t = currentTimings[k];
+      if (!t) return '';
+      const isNext = k === nextName;
+      return `<div class="wb-prayer-time ${isNext ? 'is-next' : ''}">
+        <span class="wb-prayer-time-lbl">${PRAYER_LABELS[k]}</span>
+        <span class="wb-prayer-time-val">${toFa(t)}</span>
+      </div>`;
+    }).join('');
+
+    nextNameEl.textContent = PRAYER_LABELS[nextName];
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    if (!currentNext || !countdownEl) return;
+    const now = new Date();
+    const nowSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+    let diff = currentNext.totalMin * 60 - nowSec;
+    if (diff < 0) diff += 86400;
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    countdownEl.textContent = toFa(pad2(h)) + ':' + toFa(pad2(m)) + ':' + toFa(pad2(s));
+  }
+
+  provSelect.addEventListener('change', () => {
+    const provId = provSelect.value;
+    try { localStorage.setItem(PROVINCE_KEY, provId); } catch(e){}
+    loadCities(null);
+  });
+
+  citySelect.addEventListener('change', () => {
+    const shId = citySelect.value;
+    try {
+      localStorage.setItem(PROVINCE_KEY, provSelect.value);
+      localStorage.setItem(CITY_KEY, shId);
+    } catch(e){}
+    currentTimings = null;
+    currentNext = null;
+    loadTimings();
+  });
+
+  // شروع
+  initProvinces();
+  setInterval(updateCountdown, 1000);
+  // هر ۶ ساعت به‌روزرسانی (احتیاط در تغییر روز)
+  setInterval(() => { if (currentTimings) loadTimings(); }, 6 * 60 * 60 * 1000);
+})();
+
+/* AI Chat (LLM7.io) */
+(function(){
+  const FAB = $('#aiBtn');
+  const panel = $('#aiPanel');
+  const closeBtn = $('#aiClose');
+  const messagesEl = $('#aiMessages');
+  const inputEl = $('#aiInput');
+  const sendBtn = $('#aiSend');
+  if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
+
+  const API_URL = 'https://api.llm7.io/v1/chat/completions';
+  const API_KEY = 'unused'; // کلید عمومی، بدون نیاز به ثبت‌نام
+  const MODEL = 'default'; // یا 'fast', 'pro'
+
+  let isOpen = false;
+  let isSending = false;
+
+  function togglePanel(force) {
+    isOpen = force !== undefined ? force : !isOpen;
+    panel.classList.toggle('open', isOpen);
+    FAB.classList.toggle('active', isOpen);
+    if (isOpen) {
+      setTimeout(() => inputEl.focus(), 300);
+    }
+  }
+
+  FAB.addEventListener('click', () => togglePanel());
+  closeBtn.addEventListener('click', () => togglePanel(false));
+
+  function addMessage(text, role) {
+    const div = document.createElement('div');
+    div.className = 'wb-ai-msg ' + role;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function addTyping() {
+    const div = document.createElement('div');
+    div.className = 'wb-ai-msg bot typing';
+    div.textContent = 'در حال فکر کردن...';
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isSending) return;
+
+    addMessage(text, 'user');
+    inputEl.value = '';
+    isSending = true;
+    sendBtn.disabled = true;
+
+    const typingEl = addTyping();
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + API_KEY
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          messages: [
+            { role: 'system', content: 'تو یک دستیار هوشمند فارسی‌زبان هستی که در میزکار شخصی مهدی مجاهد قرار داری. پاسخ‌هایت کوتاه، مفید و دوستانه باشند.' },
+            { role: 'user', content: text }
+          ],
+          temperature: 0.7,
+          max_tokens: 600
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error('HTTP ' + res.status + ' ' + errText);
+      }
+
+      const data = await res.json();
+      const reply = data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : 'پاسخی دریافت نشد.';
+      typingEl.remove();
+      addMessage(reply, 'bot');
+    } catch (err) {
+      console.warn('[AI] error:', err);
+      typingEl.remove();
+      addMessage('خطا در ارتباط با هوش مصنوعی. لطفاً اتصال اینترنت خود را بررسی کنید.', 'bot');
+    } finally {
+      isSending = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+})();
+
+/* Tools (recent + favs) */
 (function(){
   const RECENT_KEY = 'workbench_recent';
   const META_KEY = 'workbench_tools_meta';
@@ -969,7 +1614,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── About card mouse-tracking spotlight ─── */
+/* About card mouse-tracking spotlight */
 (function(){
   const card = document.getElementById('aboutCard');
   if (!card) return;
