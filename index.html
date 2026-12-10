@@ -1174,7 +1174,7 @@ function toast(msg) {
   const BASE_RAW = 'https://raw.githubusercontent.com/RavaqeMehr/Owqat-Sharei/main/data/1402/';
 
   const PRAYER_LABELS = { fajr: 'فجر', sunrise: 'طلوع', noon: 'ظهر', sunset: 'غروب', maghrib: 'مغرب', midnight: 'نیمه‌شب' };
-  const ACTIVE_PRAYERS = ['fajr', 'noon', 'maghrib']; // اذان‌های اصلی برای شمارش معکوس
+  const ACTIVE_PRAYERS = ['fajr', 'noon', 'maghrib'];
 
   const provSelect = $('#provinceSelect');
   const citySelect = $('#citySelect');
@@ -1186,10 +1186,8 @@ function toast(msg) {
   let provinces = [];
   let currentTimings = null;
   let currentNext = null;
-  let currentDayIndex = null;
 
   function todayIndex() {
-    // محاسبه شماره روز از ابتدای سال شمسی (تقریبی، برای ۶ ماه اول ۳۱ روزه)
     const now = new Date();
     const [jy, jm, jd] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
     let idx = 0;
@@ -1223,7 +1221,6 @@ function toast(msg) {
     timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت لیست استان‌ها...</div>';
     try {
       provinces = await fetchJSON(BASE_RAW + 'Ostan.json');
-      // ذخیره در کش
       try { localStorage.setItem(CACHE_KEY + '_provinces', JSON.stringify(provinces)); } catch(e){}
     } catch (err) {
       console.warn('[Prayer] province fetch failed, trying cache:', err);
@@ -1242,8 +1239,7 @@ function toast(msg) {
     provinces.forEach(p => {
       const o = document.createElement('option');
       o.value = p.id;
-      o.textContent = p.name;
-      o.dataset.name = p.name;
+      o.textContent = p.title; // ← اصلاح: title به جای name
       provSelect.appendChild(o);
     });
 
@@ -1252,7 +1248,7 @@ function toast(msg) {
       savedProv = localStorage.getItem(PROVINCE_KEY);
       savedCity = localStorage.getItem(CITY_KEY);
     } catch(e){}
-    const defaultProv = provinces.find(p => p.name === 'تهران') || provinces[0];
+    const defaultProv = provinces.find(p => p.title === 'تهران') || provinces[0];
     provSelect.value = (savedProv && provinces.some(p => p.id == savedProv)) ? savedProv : defaultProv.id;
 
     await loadCities(savedCity);
@@ -1287,8 +1283,7 @@ function toast(msg) {
     shahrestans.forEach(s => {
       const o = document.createElement('option');
       o.value = s.id;
-      o.textContent = s.name;
-      o.dataset.name = s.name;
+      o.textContent = s.title; // ← اصلاح: title به جای name
       citySelect.appendChild(o);
     });
 
@@ -1315,9 +1310,6 @@ function toast(msg) {
     countdownEl.textContent = '— — : — — : — —';
 
     const dayIdx = todayIndex();
-    currentDayIndex = dayIdx;
-
-    // ابتدا کش را بررسی کن
     const cacheKey = CACHE_KEY + `_${provId}_${shId}`;
     let cachedTimings = null;
     try {
@@ -1331,11 +1323,6 @@ function toast(msg) {
     }
 
     try {
-      // ساخت آدرس فایل: data/1402/{ostanId}/{shahrestanId}-{shahrDehestanId}.json
-      // برای سادگی، از اولین shahrDehestan موجود استفاده می‌کنیم. اما برای دقت، باید لیست ShahrDehestan را بگیریم.
-      // در اینجا فرض می‌کنیم فایل به صورت {shId}-{firstDehestanId}.json است. برای سادگی، از shId استفاده می‌کنیم.
-      // در واقع فایل‌ها به صورت {shahrestanId}-{shahrDehestanId}.json هستند.
-      // ما نیاز به shahrDehestan.json داریم.
       let dehestans = [];
       try {
         const allD = await fetchJSON(BASE_RAW + 'ShahrDehestan.json');
@@ -1346,14 +1333,12 @@ function toast(msg) {
 
       if (!dehestans.length) throw new Error('No dehestan found');
 
-      // انتخاب اولین دهستان (مرکز شهرستان)
       const dId = dehestans[0].id;
       const url = BASE_RAW + `${provId}/${shId}-${dId}.json`;
       const data = await fetchJSON(url);
 
-      // data یک آرایه به طول 365 است. هر آیتم آرایه‌ای از ۶ زمان.
       if (!Array.isArray(data) || !data[dayIdx]) throw new Error('Invalid timings data');
-      const dayTimings = data[dayIdx]; // [fajr, sunrise, noon, sunset, maghrib, midnight]
+      const dayTimings = data[dayIdx];
       const timings = {
         fajr: dayTimings[0],
         sunrise: dayTimings[1],
@@ -1444,14 +1429,12 @@ function toast(msg) {
     loadTimings();
   });
 
-  // شروع
   initProvinces();
   setInterval(updateCountdown, 1000);
-  // هر ۶ ساعت به‌روزرسانی (احتیاط در تغییر روز)
   setInterval(() => { if (currentTimings) loadTimings(); }, 6 * 60 * 60 * 1000);
 })();
 
-/* AI Chat (LLM7.io) */
+/* AI Chat (uncloseai — accessible from Iran, no key required) */
 (function(){
   const FAB = $('#aiBtn');
   const panel = $('#aiPanel');
@@ -1461,9 +1444,9 @@ function toast(msg) {
   const sendBtn = $('#aiSend');
   if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
 
-  const API_URL = 'https://api.llm7.io/v1/chat/completions';
-  const API_KEY = 'unused'; // کلید عمومی، بدون نیاز به ثبت‌نام
-  const MODEL = 'default'; // یا 'fast', 'pro'
+  const API_URL = 'https://hermes.ai.unturf.com/v1/chat/completions';
+  const API_KEY = 'unused'; // uncloseai کلید نمی‌خواهد
+  const MODEL = 'adamo1139/Hermes-3-Llama-3.1-8B-FP8-Dynamic';
 
   let isOpen = false;
   let isSending = false;
