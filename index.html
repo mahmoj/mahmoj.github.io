@@ -73,7 +73,7 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .burger.open i:nth-child(2){opacity:0;transform:scaleX(0)}
 .burger.open i:nth-child(3){transform:rotate(-45deg)}
 
-/* Nav (above about overlay) */
+/* Nav */
 .nav{position:fixed;inset:0;z-index:110;background:rgba(0,13,24,.92);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);opacity:0;visibility:hidden;transform:translateY(-20px);transition:opacity .4s var(--ease),visibility .4s,transform .5s var(--ease);pointer-events:none;display:flex;flex-direction:column;justify-content:center;padding:clamp(2rem,7vw,5rem)}
 .nav.open{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
 .nav-list{list-style:none;display:flex;flex-direction:column;gap:.15rem;width:100%}
@@ -91,11 +91,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 
 /* Main + Reveal */
 .wb-main{padding-top:calc(var(--header-h) + 1rem);overflow-x:clip}
-.wb-section,.wb-hero,.wb-search-section,.wb-cta,.wb-quote-section,.wb-keys{padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);max-width:1200px;margin:0 auto}
+.wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);max-width:1200px;margin:0 auto}
 @keyframes wbFadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 .wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{opacity:0;animation:wbFadeUp .8s var(--ease) forwards}
 .wb-hero{animation-delay:.05s}
-.wb-search-section{animation-delay:.1s}
 .wb-section{animation-delay:.15s}
 .wb-cta{animation-delay:.35s}
 .wb-quote-section{animation-delay:.4s}
@@ -125,15 +124,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-digital-wrap{display:flex;flex-direction:column;gap:.8rem;align-items:center}
 .wb-digital{font-family:"Space Grotesk",ui-monospace,monospace;font-size:clamp(2rem,6vw,3.5rem);font-weight:700;letter-spacing:.05em;color:var(--gold);text-shadow:0 0 30px rgba(217,194,0,.5);font-variant-numeric:tabular-nums;direction:ltr}
 .wb-dates{display:flex;flex-direction:column;gap:.35rem;width:100%}
-.wb-date-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.78rem;gap:.5rem}
-.wb-date-lbl{color:var(--muted);font-weight:700;flex:none}
-.wb-date-row span:last-child{color:var(--gold);font-weight:700;text-align:left;direction:ltr}
-
-/* Search */
-.wb-search{position:relative;max-width:520px;margin:0 auto}
-.wb-search i{position:absolute;top:50%;right:1rem;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:.9rem}
-.wb-search input{width:100%;padding:.85rem 2.8rem .85rem 1rem;border-radius:99px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-size:.85rem;transition:.3s;font-family:inherit}
-.wb-search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--soft)}
+/* ── جدول تاریخ ── */
+.wb-date-row{display:grid;grid-template-columns:4.2rem 1fr 1.6fr 1fr;gap:.25rem;align-items:center;padding:.4rem .6rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.75rem}
+.wb-date-lbl{color:var(--muted);font-weight:700;font-size:.72rem;text-align:right;white-space:nowrap}
+.wb-date-day,.wb-date-month,.wb-date-year{color:var(--gold);font-weight:700;text-align:center;min-width:0;overflow-wrap:break-word;line-height:1.4;display:block}
 
 /* Section head */
 .wb-section-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
@@ -205,16 +199,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 /* Footer */
 .wb-footer{padding:1.8rem 1rem;border-top:1px solid var(--stroke);background:rgba(0,13,24,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;font-size:.72rem;color:var(--muted);display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
 
-/* About overlay */
-/*.about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
-.about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
-.about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
-.about-overlay iframe{width:100%;height:100%;border:0;display:block}
-.about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:140;transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
-.about-overlay.open .about-close{opacity:1;visibility:visible;pointer-events:auto}
-.about-close:hover{background:var(--gold);color:#001830}*/
-
-
 /* About overlay — z-index 100 */
 .about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
 .about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
@@ -225,19 +209,12 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .to-top,
 .wb-fab-note,
 .music-btn,
-.about-close {
-  z-index: 150;
-}
+.about-close { z-index: 150; }
 
 .about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
 .about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
 .about-close:hover{background:var(--gold);color:#001830}
 
-
-
-
-
-  
 /* Settings panel */
 .wb-settings{position:fixed;inset:0;z-index:145;background:rgba(0,6,12,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.4s var(--ease)}
 .wb-settings.open{opacity:1;visibility:visible;pointer-events:auto}
@@ -291,9 +268,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
   .wb-note{bottom:7rem;right:1rem}
   .about-close{bottom:1rem;font-size:.72rem;padding:.6rem 1.2rem}
   .logo small{display:none}
+  /* کلیدهای میانبر در موبایل مخفی */
+  .wb-keys{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
 
 body.about-open .to-top,
 body.about-open .wb-fab-note,
@@ -306,8 +284,6 @@ body.about-open .to-top {
   opacity: 1 !important;
   transform: none !important;
 }
-                     
-
 </style>
 </head>
 <body>
@@ -333,6 +309,7 @@ body.about-open .to-top {
   <div class="header-actions">
     <a href="blog.html" class="icon-btn" title="وبلاگ" aria-label="وبلاگ"><i class="fa-solid fa-feather-pointed"></i></a>
     <a href="tools.html" class="icon-btn" title="جعبه ابزار" aria-label="جعبه ابزار"><i class="fa-solid fa-toolbox"></i></a>
+    <button class="icon-btn" id="installBtn" title="نصب ابزار" aria-label="نصب ابزار" style="display:none"><i class="fa-solid fa-download"></i></button>
     <button class="burger" id="burger" aria-label="منو" aria-expanded="false"><i></i><i></i><i></i></button>
   </div>
 </header>
@@ -380,19 +357,27 @@ body.about-open .to-top {
         <div class="wb-digital-wrap">
           <div class="wb-digital" id="digitalTime">۰۰:۰۰:۰۰</div>
           <div class="wb-dates">
-            <div class="wb-date-row"><span class="wb-date-lbl">شمسی</span><span id="dateShamsi">—</span></div>
-            <div class="wb-date-row"><span class="wb-date-lbl">قمری</span><span id="dateHijri">—</span></div>
-            <div class="wb-date-row"><span class="wb-date-lbl">میلادی</span><span id="dateGreg">—</span></div>
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">شمسی</span>
+              <span class="wb-date-day" id="dayShamsi">—</span>
+              <span class="wb-date-month" id="monthShamsi">—</span>
+              <span class="wb-date-year" id="yearShamsi">—</span>
+            </div>
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">قمری</span>
+              <span class="wb-date-day" id="dayHijri">—</span>
+              <span class="wb-date-month" id="monthHijri">—</span>
+              <span class="wb-date-year" id="yearHijri">—</span>
+            </div>
+            <div class="wb-date-row">
+              <span class="wb-date-lbl">میلادی</span>
+              <span class="wb-date-day" id="dayGreg">—</span>
+              <span class="wb-date-month" id="monthGreg">—</span>
+              <span class="wb-date-year" id="yearGreg">—</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="wb-search-section">
-    <div class="wb-search">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" id="wbSearch" placeholder="جستجوی سریع در ابزارها...">
     </div>
   </section>
 
@@ -460,7 +445,6 @@ body.about-open .to-top {
     <span class="wb-key"><kbd>T</kbd> ابزارها</span>
     <span class="wb-key"><kbd>B</kbd> وبلاگ</span>
     <span class="wb-key"><kbd>A</kbd> درباره</span>
-    <span class="wb-key"><kbd>/</kbd> جستجو</span>
     <span class="wb-key"><kbd>Esc</kbd> بستن</span>
   </section>
 
@@ -525,7 +509,7 @@ const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const pad2 = n => String(n).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ─── تنظیمات سایز فونت (اعمال زودهنگام برای جلوگیری از پرش) ─── */
+/* ─── تنظیمات سایز فونت (اعمال زودهنگام) ─── */
 (function(){
   try {
     const fs = localStorage.getItem('wb_fontsize') || 'md';
@@ -544,7 +528,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ─── Header height (dynamic for about overlay) ─── */
+/* ─── Header height ─── */
 (function(){
   const header = $('#header');
   if (!header) return;
@@ -570,7 +554,7 @@ function toast(msg) {
   onScroll();
 })();
 
-/* ─── Hamburger nav (works above about too) ─── */
+/* ─── Hamburger nav ─── */
 (function(){
   const burger = $('#burger'), nav = $('#nav');
   if (!burger || !nav) return;
@@ -584,6 +568,55 @@ function toast(msg) {
   burger.addEventListener('click', () => window.__toggleNav());
   $$('[data-nav]').forEach(a => a.addEventListener('click', () => window.__toggleNav(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
+})();
+
+/* ─── PWA Install Button ─── */
+(function(){
+  const btn = document.getElementById('installBtn');
+  if (!btn) return;
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) { btn.style.display = 'none'; return; }
+
+  let deferredPrompt = null;
+  let installMode = 'none';
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installMode = 'prompt';
+    btn.style.display = '';
+    btn.title = 'نصب ابزار روی دستگاه';
+  });
+
+  if (isIOS) {
+    installMode = 'ios';
+    btn.style.display = '';
+    btn.title = 'نصب روی آیفون';
+  }
+
+  btn.addEventListener('click', async () => {
+    if (installMode === 'prompt' && deferredPrompt) {
+      try {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') toast('ابزار نصب شد ✦');
+        deferredPrompt = null;
+        btn.style.display = 'none';
+      } catch(err) { console.warn('Install error:', err); }
+    } else if (installMode === 'ios') {
+      toast('برای نصب: دکمه Share ← Add to Home Screen');
+    } else {
+      toast('نصب از طریق منوی مرورگر انجام می‌شه');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    btn.style.display = 'none';
+    deferredPrompt = null;
+    toast('ابزار با موفقیت نصب شد ✦');
+  });
 })();
 
 /* ─── Greeting + Visit ─── */
@@ -616,16 +649,11 @@ function toast(msg) {
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
 })();
 
-/* ─── Clock ─── */
-
-
-
-/* ─── Clock ─── */
+/* ─── Clock + Dates ─── */
 (function(){
-  /* ─── عقربه‌های ساعت ─── */
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
-  
+
   if (hourTicks) {
     for (let i = 0; i < 12; i++) {
       const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -638,7 +666,7 @@ function toast(msg) {
       hourTicks.appendChild(l);
     }
   }
-  
+
   if (minuteTicks) {
     for (let i = 0; i < 60; i++) {
       if (i % 5 === 0) continue;
@@ -668,41 +696,48 @@ function toast(msg) {
   const baseMs = Date.now();
   const baseSec = h0 * 3600 + m0 * 60 + s0;
 
-  /* ─── تاریخ‌ها (با جداکننده /) ─── */
+  /* ─── تاریخ‌ها با ساختار جدولی ─── */
   const now = new Date();
-  
-  function fmtDate(locale, tz) {
+
+  function fmtDateParts(locale, tz) {
     try {
-      const parts = new Intl.DateTimeFormat(locale, {
+      const ps = new Intl.DateTimeFormat(locale, {
         timeZone: tz,
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       }).formatToParts(now);
-      const day = (parts.find(p => p.type === 'day') || {}).value || '';
-      const month = (parts.find(p => p.type === 'month') || {}).value || '';
-      const year = (parts.find(p => p.type === 'year') || {}).value || '';
-      return day + ' / ' + year + ' / ' + month;
+      return {
+        day: (ps.find(p => p.type === 'day') || {}).value || '—',
+        month: (ps.find(p => p.type === 'month') || {}).value || '—',
+        year: (ps.find(p => p.type === 'year') || {}).value || '—'
+      };
     } catch (e) {
-      return new Intl.DateTimeFormat(locale, {
-        timeZone: tz,
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(now);
+      return { day: '—', month: '—', year: '—' };
     }
   }
 
-  const sh = fmtDate('fa-IR', 'Asia/Tehran');
-  const hi = fmtDate('fa-IR-u-ca-islamic', 'Asia/Tehran');
-  const gr = fmtDate('en-GB', 'Asia/Tehran');
+  function renderDate(id, parts) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = parts.day;
+  }
 
-  const eS = document.getElementById('dateShamsi');
-  const eH = document.getElementById('dateHijri');
-  const eG = document.getElementById('dateGreg');
-  if (eS) eS.textContent = sh;
-  if (eH) eH.textContent = hi;
-  if (eG) eG.textContent = gr;
+  const sh = fmtDateParts('fa-IR', 'Asia/Tehran');
+  const hi = fmtDateParts('fa-IR-u-ca-islamic', 'Asia/Tehran');
+  const gr = fmtDateParts('en-GB', 'Asia/Tehran');
+
+  function setDateRow(prefix, p) {
+    const d = document.getElementById('day' + prefix);
+    const m = document.getElementById('month' + prefix);
+    const y = document.getElementById('year' + prefix);
+    if (d) d.textContent = p.day;
+    if (m) m.textContent = p.month;
+    if (y) y.textContent = p.year;
+  }
+  setDateRow('Shamsi', sh);
+  setDateRow('Hijri', hi);
+  setDateRow('Greg', gr);
 
   /* ─── حلقه‌ی انیمیشن ─── */
   const hrH = document.getElementById('hrHand');
@@ -716,27 +751,23 @@ function toast(msg) {
     const s = t % 60;
     const m = Math.floor(t / 60) % 60;
     const h = Math.floor(t / 3600) % 24;
-    
+
     if (dg) {
       dg.textContent = toFa(pad2(Math.floor(h))) + ':' + toFa(pad2(Math.floor(m))) + ':' + toFa(pad2(Math.floor(s)));
     }
-    
+
     const sD = (s / 60) * 360;
     const mD = ((m + s / 60) / 60) * 360;
     const hD = ((h % 12 + m / 60 + s / 3600) / 12) * 360;
-    
+
     if (scH) scH.style.transform = 'rotate(' + sD + 'deg)';
     if (mnH) mnH.style.transform = 'rotate(' + mD + 'deg)';
     if (hrH) hrH.style.transform = 'rotate(' + hD + 'deg)';
-    
+
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 })();
-
-
-
-  
 
 /* ─── Tools (recent + favs) ─── */
 (function(){
@@ -756,7 +787,7 @@ function toast(msg) {
   function card(info) {
     if (!info || !info.id) return '';
     const isFav = favs.includes(info.id);
-    return `<a href="tools.html#${esc(info.id)}" class="wb-tool-card" data-search="${esc((info.title + ' ' + (info.desc||'') + ' ' + (info.tag||'')).toLowerCase())}">
+    return `<a href="tools.html#${esc(info.id)}" class="wb-tool-card">
       ${isFav ? '<i class="fa-solid fa-star wb-tool-fav"></i>' : ''}
       <span class="wb-tool-icon"><i class="${esc(info.icon || 'fa-solid fa-toolbox')}"></i></span>
       <span class="wb-tool-title">${esc(info.title)}</span>
@@ -804,15 +835,6 @@ function toast(msg) {
       const r = c.getBoundingClientRect();
       c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
       c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-
-  const s = $('#wbSearch');
-  if (s) s.addEventListener('input', () => {
-    const q = s.value.trim().toLowerCase();
-    $$('.wb-tool-card').forEach(c => {
-      const str = c.dataset.search || '';
-      c.style.display = !q || str.includes(q) ? '' : 'none';
     });
   });
 })();
@@ -873,11 +895,7 @@ function toast(msg) {
   }
 })();
 
-/* ─── About Overlay ─── */
-
-
-
-  /* ─── About Overlay ─── */
+/* ─── About Overlay (اصلاح‌شده) ─── */
 (function(){
   const overlay = $('#aboutOverlay');
   const iframe = $('#aboutIframe');
@@ -889,8 +907,8 @@ function toast(msg) {
   function open() {
     if (!overlay) return;
     if (!loaded) { iframe.src = 'about.html?embed=1'; loaded = true; }
-    overlay.classList.add('about-open');
-    document.body.classList.add('lock');
+    overlay.classList.add('open');
+    document.body.classList.add('lock', 'about-open');
     if (closeBtn) {
       closeBtn.style.opacity = '1';
       closeBtn.style.visibility = 'visible';
@@ -899,8 +917,9 @@ function toast(msg) {
     if (location.hash !== '#about') history.pushState(null, '', '#about');
   }
   function close() {
-    overlay.classList.remove('about-open');
-    document.body.classList.remove('lock');
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    document.body.classList.remove('lock', 'about-open');
     if (closeBtn) {
       closeBtn.style.opacity = '0';
       closeBtn.style.visibility = 'hidden';
@@ -923,9 +942,6 @@ function toast(msg) {
     else if (overlay && overlay.classList.contains('open')) close();
   });
 })();
-
-
-  
 
 /* ─── Settings (Font Size + Focus) ─── */
 (function(){
@@ -954,7 +970,6 @@ function toast(msg) {
     if (e.key === 'Escape' && panel.classList.contains('open')) closeSettings();
   });
 
-  /* Font size */
   const KEY_FS = 'wb_fontsize';
   const sizes = { sm: '14px', md: '16px', lg: '18px' };
   let currentFs = 'md';
@@ -973,7 +988,6 @@ function toast(msg) {
     });
   }
 
-  /* Focus mode */
   const KEY_FOCUS = 'wb_focus';
   let focusOn = false;
   try { focusOn = localStorage.getItem(KEY_FOCUS) === '1'; } catch(e){}
@@ -1036,7 +1050,6 @@ function toast(msg) {
     if (k === 't') location.href = 'tools.html';
     else if (k === 'b') location.href = 'blog.html';
     else if (k === 'a') { e.preventDefault(); $('#aboutOpenBtn')?.click(); }
-    else if (k === '/') { e.preventDefault(); $('#wbSearch')?.focus(); }
   });
 })();
 
@@ -1055,8 +1068,6 @@ function toast(msg) {
 })();
 
 /* ─── Back to Top ─── */
-
-
 (function(){
   const btn = document.getElementById('toTop');
   if (!btn) return;
@@ -1073,9 +1084,7 @@ function toast(msg) {
   });
 })();
 
-  
-
-/* ─── Music Player (with fade) ─── */
+/* ─── Music Player ─── */
 (function(){
   const audio = $('#bgMusic');
   const btn = $('#musicBtn');
