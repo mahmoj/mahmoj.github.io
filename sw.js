@@ -5,7 +5,7 @@
  * ⚠️ هر بار فایل اصلی (HTML/JS) تغییر کرد، VERSION را یکی بالا ببر
  * ═══════════════════════════════════════════════════════════════ */
 
-const VERSION       = 'v2.1.0';
+const VERSION       = 'v2.1.1';
 const STATIC_CACHE  = 'static-'  + VERSION;
 const RUNTIME_CACHE = 'runtime-' + VERSION;
 const CDN_CACHE     = 'cdn-'     + VERSION;
