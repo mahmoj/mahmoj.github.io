@@ -2531,7 +2531,19 @@ function toast(msg) {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => console.warn('SW:', err));
+    const swUrl = 'sw.js?v=' + Date.now();
+    navigator.serviceWorker.register(swUrl, {
+      scope: './',
+      updateViaCache: 'none'
+    }).then(() => {
+      // وقتی SW جدید کنترل صفحه را به دست گرفت، یک بار صفحه را رفرش کن
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!sessionStorage.getItem('sw-reloaded')) {
+          sessionStorage.setItem('sw-reloaded', '1');
+          window.location.reload();
+        }
+      });
+    }).catch(err => console.warn('SW:', err));
   });
 }
 </script>
