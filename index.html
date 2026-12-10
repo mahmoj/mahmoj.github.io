@@ -1185,9 +1185,16 @@ function toast(msg) {
   const inputEl = $('#aiInput');
   const sendBtn = $('#aiSend');
   const noteBtn = $('#noteBtn');
-  const notePanel = $('#notePanel');
-  if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
+  
+const noteBtn = $('#noteBtn');
+const notePanel = $('#notePanel');
+if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
 
+const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+
+
+  
   const HISTORY_KEY = 'wb_ai_history';
   const PROVIDER_STORE = 'wb_ai_last_provider';
   const TIMEOUT_MS = 15000;
@@ -1664,9 +1671,13 @@ function toast(msg) {
 })();
 
 /* Quick Note */
+
+
+/* Quick Note */
 (function(){
   const btn = $('#noteBtn'), panel = $('#notePanel'), close = $('#noteClose'), ta = $('#noteText');
   const KEY = 'wb_note';
+  const isDesktopNote = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   try { const s = localStorage.getItem(KEY); if (s && ta) ta.value = s; } catch(e){}
   btn?.addEventListener('click', () => {
     const o = panel.classList.toggle('open');
@@ -1676,13 +1687,23 @@ function toast(msg) {
       if (aiPanel && aiPanel.classList.contains('open')) {
         aiPanel.classList.remove('open');
         if (aiBtn) aiBtn.classList.remove('active');
+        const aiInput = $('#aiInput');
+        if (aiInput) aiInput.blur();
       }
+      if (isDesktopNote && ta) setTimeout(() => ta.focus(), 200);
+    } else {
+      if (ta) ta.blur();
     }
-    if (o && ta) setTimeout(() => ta.focus(), 200);
   });
-  close?.addEventListener('click', () => { panel.classList.remove('open'); btn?.classList.remove('active'); });
+  close?.addEventListener('click', () => {
+    panel.classList.remove('open');
+    btn?.classList.remove('active');
+    if (ta) ta.blur();
+  });
   ta?.addEventListener('input', () => { try { localStorage.setItem(KEY, ta.value); } catch(e){} });
 })();
+  
+ 
 
 /* Back to Top */
 (function(){
