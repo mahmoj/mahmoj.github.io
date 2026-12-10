@@ -4,7 +4,7 @@
  *  باید عوض کنی (مثلاً v1.0.0 → v1.0.1)
  * ═══════════════════════════════════════════════════════ */
 
-const VERSION = 'v1.0.6';
+const VERSION = 'v1.0.7';
 const STATIC_CACHE = 'static-' + VERSION;
 const RUNTIME_CACHE = 'runtime-' + VERSION;
 
@@ -12,6 +12,7 @@ const RUNTIME_CACHE = 'runtime-' + VERSION;
 const PRECACHE = [
   './',
   './index.html',
+  './about.html',
   './tools.html',
   './blog.html',
   './portfolio.html',
