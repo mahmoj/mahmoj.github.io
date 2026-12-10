@@ -682,7 +682,7 @@ function toast(msg) {
       const day = (parts.find(p => p.type === 'day') || {}).value || '';
       const month = (parts.find(p => p.type === 'month') || {}).value || '';
       const year = (parts.find(p => p.type === 'year') || {}).value || '';
-      return day + ' / ' + month + ' / ' + year;
+      return day + ' / ' + year + ' / ' + month;
     } catch (e) {
       return new Intl.DateTimeFormat(locale, {
         timeZone: tz,
