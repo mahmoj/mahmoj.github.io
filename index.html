@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Space+Grotesk:wght@400;500;600;700&family=Readex+Pro:wght@200..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <style>
@@ -100,6 +100,31 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-quote-section{animation-delay:.4s}
 .wb-keys{animation-delay:.45s}
 
+/* ─── Top row (desktop: clock + favorites) ─── */
+.wb-top-row{display:block}
+@media (min-width:901px){
+  .wb-top-row{
+    display:grid;
+    grid-template-columns:1fr 1.15fr;
+    gap:1.2rem;
+    max-width:1200px;
+    margin:0 auto;
+    padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);
+    align-items:start;
+  }
+  .wb-top-row > .wb-hero,
+  .wb-top-row > .wb-section{padding:0;max-width:none;margin:0;width:auto}
+  .wb-top-row .wb-hero-card{padding:1rem 1.15rem}
+  .wb-top-row .wb-greet{margin-bottom:.85rem}
+  .wb-top-row .wb-greet-text{font-size:clamp(.95rem,1.5vw,1.15rem)}
+  .wb-top-row .wb-visit-text{font-size:.68rem}
+  .wb-top-row #analogClock{width:min(140px,20vw)}
+  .wb-top-row .wb-clock-row{grid-template-columns:1fr 1.4fr;gap:1rem}
+  .wb-top-row .wb-digital{font-size:clamp(1.6rem,2.2vw,2.3rem)}
+  .wb-top-row .wb-date-row{font-size:.68rem;padding:.3rem .5rem;grid-template-columns:3.4rem 1fr 1.5fr 1fr;gap:.2rem}
+  .wb-top-row .wb-date-lbl{font-size:.64rem}
+}
+
 /* Hero / Clock */
 .wb-hero-card{padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(255,255,255,.02));border:1px solid var(--stroke);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative;overflow:hidden}
 .wb-hero-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(217,194,0,.5),transparent 40%,transparent 60%,rgba(217,194,0,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
@@ -122,7 +147,46 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .clock-center{fill:var(--gold)}
 .clock-center-dot{fill:#001830}
 .wb-digital-wrap{display:flex;flex-direction:column;gap:.8rem;align-items:center}
-.wb-digital{font-family:"Space Grotesk",ui-monospace,monospace;font-size:clamp(2rem,6vw,3.5rem);font-weight:700;letter-spacing:.05em;color:var(--gold);text-shadow:0 0 30px rgba(217,194,0,.5);font-variant-numeric:tabular-nums;direction:ltr}
+
+/* ─── Digital clock ─── */
+.wb-digital{
+  display:inline-flex;
+  align-items:center;
+  gap:.02em;
+  font-family:"Readex Pro","Vazirmatn","Space Grotesk",ui-monospace,monospace;
+  font-size:clamp(2rem,6vw,3.5rem);
+  font-weight:600;
+  letter-spacing:.02em;
+  color:var(--gold);
+  text-shadow:0 0 22px rgba(217,194,0,.55),0 0 44px rgba(217,194,0,.28),0 0 70px rgba(217,194,0,.14);
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+  direction:ltr;
+  line-height:1.05;
+}
+.wb-dg{display:inline-flex;align-items:center}
+.wb-digit{
+  display:inline-block;
+  width:.62em;
+  text-align:center;
+  will-change:transform,filter,opacity;
+}
+.wb-digit.tick{
+  animation:digitTick .55s var(--ease);
+}
+@keyframes digitTick{
+  0%{opacity:0;filter:blur(6px);transform:translateY(9px) scale(1.18);color:#fff6b0;text-shadow:0 0 30px rgba(255,246,176,.9),0 0 60px rgba(217,194,0,.7)}
+  60%{opacity:1;filter:blur(0);transform:translateY(-1px) scale(1.03);color:#fff6b0;text-shadow:0 0 26px rgba(255,246,176,.8),0 0 50px rgba(217,194,0,.6)}
+  100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1);color:var(--gold);text-shadow:0 0 22px rgba(217,194,0,.55),0 0 44px rgba(217,194,0,.28),0 0 70px rgba(217,194,0,.14)}
+}
+.wb-sep{
+  display:inline-block;
+  opacity:.55;
+  animation:sepBlink 2s ease-in-out infinite;
+  padding:0 .04em;
+}
+@keyframes sepBlink{50%{opacity:.9;text-shadow:0 0 24px rgba(217,194,0,.9)}}
+
 .wb-dates{display:flex;flex-direction:column;gap:.35rem;width:100%}
 /* ── جدول تاریخ ── */
 .wb-date-row{display:grid;grid-template-columns:4.2rem 1fr 1.6fr 1fr;gap:.25rem;align-items:center;padding:.4rem .6rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.75rem}
@@ -136,9 +200,34 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-section-more{font-size:.75rem;font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:.35rem;transition:gap .3s}
 .wb-section-more:hover{gap:.55rem}
 
-/* Tools grid */
+/* ─── Horizontal scroll ─── */
+.wb-hscroll{
+  display:flex;
+  gap:.65rem;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:.25rem .15rem .85rem;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(217,194,0,.45) transparent;
+  scroll-behavior:smooth;
+}
+.wb-hscroll::-webkit-scrollbar{height:5px}
+.wb-hscroll::-webkit-scrollbar-track{background:transparent}
+.wb-hscroll::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px;transition:background .3s}
+.wb-hscroll::-webkit-scrollbar-thumb:hover{background:rgba(217,194,0,.7)}
+.wb-hscroll > *{
+  flex:0 0 auto;
+  scroll-snap-align:start;
+  width:118px;
+}
+@media (max-width:640px){
+  .wb-hscroll > *{width:102px}
+}
+
+/* Tools grid (legacy - unused) */
 .wb-tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
-@media (max-width:768px){.wb-tools-grid{grid-template-columns:repeat(2,1fr);gap:.55rem}}
 .wb-tool-card{position:relative;padding:1rem .8rem;border-radius:16px;background:var(--panel);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;transition:transform .35s var(--ease),border-color .35s,box-shadow .35s,background .3s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;overflow:hidden}
 .wb-tool-card::before{content:"";position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.15),transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none}
 .wb-tool-card:hover{transform:translateY(-6px);border-color:rgba(217,194,0,.55);box-shadow:0 0 40px rgba(217,194,0,.2);background:rgba(255,255,255,.06)}
@@ -148,11 +237,9 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-tool-title{font-size:.75rem;font-weight:800;line-height:1.4;min-height:2em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wb-tool-tag{font-size:.55rem;font-weight:700;color:var(--gold);background:var(--soft);padding:.15rem .5rem;border-radius:99px;border:1px solid rgba(217,194,0,.25)}
 .wb-tool-fav{position:absolute;top:.5rem;left:.5rem;font-size:.7rem;color:var(--gold)}
-.wb-empty{grid-column:1/-1;text-align:center;padding:2.2rem 1rem;color:var(--muted);font-size:.8rem;background:var(--panel);border:1px dashed var(--stroke);border-radius:16px;line-height:1.9}
+.wb-empty{grid-column:1/-1;flex:1 0 100%;width:auto!important;text-align:center;padding:2.2rem 1rem;color:var(--muted);font-size:.8rem;background:var(--panel);border:1px dashed var(--stroke);border-radius:16px;line-height:1.9;min-width:0}
 .wb-empty i{font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.6rem;opacity:.6}
 .wb-empty a{color:var(--gold);font-weight:700;text-decoration:underline}
-.wb-more-btn{display:block;margin:1rem auto 0;padding:.6rem 1.4rem;border-radius:99px;background:var(--panel);border:1px solid var(--stroke);color:var(--gold);font-size:.75rem;font-weight:700;cursor:pointer;transition:.3s}
-.wb-more-btn:hover{background:var(--soft);border-color:var(--gold)}
 
 /* CTA */
 .wb-cta{text-align:center}
@@ -171,17 +258,67 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-post-date{font-size:.68rem;color:var(--muted)}
 @media (max-width:640px){.wb-post{grid-template-columns:1fr}.wb-post-thumb{aspect-ratio:16/9}}
 
-/* About card */
-.wb-about-card{position:relative;display:grid;grid-template-columns:1.3fr .7fr;gap:1.5rem;padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.08),rgba(0,24,48,.6));border:1px solid rgba(217,194,0,.3);overflow:hidden;cursor:pointer;transition:.4s var(--ease);align-items:center}
-.wb-about-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(217,194,0,.2);border-color:var(--gold)}
-.wb-about-card::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,rgba(217,194,0,.15),transparent 30%);animation:spin 20s linear infinite;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.wb-about-card > *{position:relative;z-index:1}
+/* ─── About card (premium effect) ─── */
+.wb-about-card{
+  position:relative;
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  gap:1.5rem;
+  padding:clamp(1.5rem,4vw,2.5rem);
+  border-radius:26px;
+  background:linear-gradient(140deg,rgba(217,194,0,.07),rgba(0,24,48,.65));
+  border:1px solid rgba(217,194,0,.28);
+  overflow:hidden;
+  cursor:pointer;
+  isolation:isolate;
+  align-items:center;
+  transition:transform .5s var(--ease),border-color .4s var(--ease),box-shadow .5s var(--ease);
+}
+.wb-about-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.16),rgba(217,194,0,.04) 30%,transparent 55%);
+  opacity:0;
+  transition:opacity .5s var(--ease);
+  pointer-events:none;
+  z-index:0;
+}
+.wb-about-card:hover::before{opacity:1}
+.wb-about-card::after{
+  content:"";
+  position:absolute;
+  top:-10%;
+  left:-160%;
+  width:70%;
+  height:120%;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,246,176,.14) 50%,rgba(217,194,0,.08) 60%,transparent 80%);
+  transform:skewX(-22deg);
+  pointer-events:none;
+  z-index:1;
+  opacity:0;
+}
+.wb-about-card:hover::after{
+  animation:shimmerSweep 1.4s var(--ease) forwards;
+}
+@keyframes shimmerSweep{
+  0%{left:-160%;opacity:0}
+  20%{opacity:1}
+  100%{left:160%;opacity:0}
+}
+.wb-about-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(217,194,0,.6);
+  box-shadow:0 22px 60px rgba(217,194,0,.22),inset 0 0 0 1px rgba(217,194,0,.1);
+}
+.wb-about-card > *{position:relative;z-index:2}
 .wb-about-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;display:inline-block;margin-bottom:.5rem}
 .wb-about-content h2{font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:900;letter-spacing:-.03em;margin-bottom:.6rem}
 .wb-about-content p{color:var(--muted);font-size:.85rem;line-height:1.9;margin-bottom:1rem;max-width:44ch}
 .wb-about-visual{position:relative;aspect-ratio:1;max-width:180px;margin:0 auto}
 .wb-about-ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(217,194,0,.4);animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .wb-about-visual img{position:absolute;inset:15%;width:70%;height:70%;object-fit:contain}
 @media (max-width:640px){.wb-about-card{grid-template-columns:1fr;text-align:center}.wb-about-visual{max-width:130px}.wb-about-content p{margin-inline:auto}}
 
@@ -199,17 +336,13 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 /* Footer */
 .wb-footer{padding:1.8rem 1rem;border-top:1px solid var(--stroke);background:rgba(0,13,24,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;font-size:.72rem;color:var(--muted);display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
 
-/* About overlay — z-index 100 */
+/* About overlay */
 .about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
 .about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
 .about-overlay iframe{width:100%;height:100%;border:0;display:block}
 
-/* همه FABها بالای about (z-index 150) */
-.to-top,
-.wb-fab-note,
-.music-btn,
-.about-close { z-index: 150; }
+.to-top,.wb-fab-note,.music-btn,.about-close{z-index:150}
 
 .about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
 .about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
@@ -268,7 +401,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
   .wb-note{bottom:7rem;right:1rem}
   .about-close{bottom:1rem;font-size:.72rem;padding:.6rem 1.2rem}
   .logo small{display:none}
-  /* کلیدهای میانبر در موبایل مخفی */
   .wb-keys{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -276,14 +408,8 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 body.about-open .to-top,
 body.about-open .wb-fab-note,
 body.about-open .music-btn,
-body.about-open .about-close {
-  z-index: 200 !important;
-  pointer-events: auto !important;
-}
-body.about-open .to-top {
-  opacity: 1 !important;
-  transform: none !important;
-}
+body.about-open .about-close{z-index:200!important;pointer-events:auto!important}
+body.about-open .to-top{opacity:1!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -327,74 +453,84 @@ body.about-open .to-top {
 
 <main class="wb-main">
 
-  <section class="wb-hero">
-    <div class="wb-hero-card">
-      <div class="wb-greet">
-        <span class="wb-greet-text" id="greetText">سلام</span>
-        <span class="wb-visit-text" id="visitText"></span>
-      </div>
-      <div class="wb-clock-row">
-        <div class="wb-analog-wrap">
-          <svg id="analogClock" viewBox="0 0 200 200">
-            <defs>
-              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#D9C200"/>
-                <stop offset="50%" stop-color="#fff6b0"/>
-                <stop offset="100%" stop-color="#D9C200"/>
-              </linearGradient>
-            </defs>
-            <circle class="clock-ring" cx="100" cy="100" r="98"/>
-            <circle class="clock-face" cx="100" cy="100" r="90"/>
-            <g class="hour-ticks"></g>
-            <g class="minute-ticks"></g>
-            <line class="hand hour" id="hrHand" x1="100" y1="100" x2="100" y2="48"/>
-            <line class="hand min" id="minHand" x1="100" y1="100" x2="100" y2="30"/>
-            <line class="hand sec" id="secHand" x1="100" y1="100" x2="100" y2="18"/>
-            <circle class="clock-center" cx="100" cy="100" r="5"/>
-            <circle class="clock-center-dot" cx="100" cy="100" r="2"/>
-          </svg>
+  <!-- ─── Top row: clock + favorites side by side on desktop ─── -->
+  <div class="wb-top-row">
+    <section class="wb-hero">
+      <div class="wb-hero-card">
+        <div class="wb-greet">
+          <span class="wb-greet-text" id="greetText">سلام</span>
+          <span class="wb-visit-text" id="visitText"></span>
         </div>
-        <div class="wb-digital-wrap">
-          <div class="wb-digital" id="digitalTime">۰۰:۰۰:۰۰</div>
-          <div class="wb-dates">
-            <div class="wb-date-row">
-              <span class="wb-date-lbl">شمسی</span>
-              <span class="wb-date-day" id="dayShamsi">—</span>
-              <span class="wb-date-month" id="monthShamsi">—</span>
-              <span class="wb-date-year" id="yearShamsi">—</span>
+        <div class="wb-clock-row">
+          <div class="wb-analog-wrap">
+            <svg id="analogClock" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#D9C200"/>
+                  <stop offset="50%" stop-color="#fff6b0"/>
+                  <stop offset="100%" stop-color="#D9C200"/>
+                </linearGradient>
+              </defs>
+              <circle class="clock-ring" cx="100" cy="100" r="98"/>
+              <circle class="clock-face" cx="100" cy="100" r="90"/>
+              <g class="hour-ticks"></g>
+              <g class="minute-ticks"></g>
+              <line class="hand hour" id="hrHand" x1="100" y1="100" x2="100" y2="48"/>
+              <line class="hand min" id="minHand" x1="100" y1="100" x2="100" y2="30"/>
+              <line class="hand sec" id="secHand" x1="100" y1="100" x2="100" y2="18"/>
+              <circle class="clock-center" cx="100" cy="100" r="5"/>
+              <circle class="clock-center-dot" cx="100" cy="100" r="2"/>
+            </svg>
+          </div>
+          <div class="wb-digital-wrap">
+            <div class="wb-digital" id="digitalTime">
+              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
+              <span class="wb-sep">:</span>
+              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
+              <span class="wb-sep">:</span>
+              <span class="wb-dg"><span class="wb-digit">۰</span><span class="wb-digit">۰</span></span>
             </div>
-            <div class="wb-date-row">
-              <span class="wb-date-lbl">قمری</span>
-              <span class="wb-date-day" id="dayHijri">—</span>
-              <span class="wb-date-month" id="monthHijri">—</span>
-              <span class="wb-date-year" id="yearHijri">—</span>
-            </div>
-            <div class="wb-date-row">
-              <span class="wb-date-lbl">میلادی</span>
-              <span class="wb-date-day" id="dayGreg">—</span>
-              <span class="wb-date-month" id="monthGreg">—</span>
-              <span class="wb-date-year" id="yearGreg">—</span>
+            <div class="wb-dates">
+              <div class="wb-date-row">
+                <span class="wb-date-lbl">شمسی</span>
+                <span class="wb-date-day" id="dayShamsi">—</span>
+                <span class="wb-date-month" id="monthShamsi">—</span>
+                <span class="wb-date-year" id="yearShamsi">—</span>
+              </div>
+              <div class="wb-date-row">
+                <span class="wb-date-lbl">قمری</span>
+                <span class="wb-date-day" id="dayHijri">—</span>
+                <span class="wb-date-month" id="monthHijri">—</span>
+                <span class="wb-date-year" id="yearHijri">—</span>
+              </div>
+              <div class="wb-date-row">
+                <span class="wb-date-lbl">میلادی</span>
+                <span class="wb-date-day" id="dayGreg">—</span>
+                <span class="wb-date-month" id="monthGreg">—</span>
+                <span class="wb-date-year" id="yearGreg">—</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
+    <section class="wb-section">
+      <div class="wb-section-head">
+        <h2><i class="fa-solid fa-star"></i> مورد علاقه‌ها</h2>
+        <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
+      </div>
+      <div class="wb-hscroll" id="favGrid"></div>
+    </section>
+  </div>
+
+  <!-- ─── Recent tools ─── -->
   <section class="wb-section">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-clock-rotate-left"></i> ابزارهای اخیر</h2>
       <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
     </div>
-    <div class="wb-tools-grid" id="recentGrid"></div>
-  </section>
-
-  <section class="wb-section">
-    <div class="wb-section-head">
-      <h2><i class="fa-solid fa-star"></i> مورد علاقه‌ها</h2>
-    </div>
-    <div class="wb-tools-grid" id="favGrid"></div>
-    <button class="wb-more-btn" id="favMoreBtn" style="display:none">دیدن همه <i class="fa-solid fa-chevron-down"></i></button>
+    <div class="wb-hscroll" id="recentGrid"></div>
   </section>
 
   <section class="wb-cta">
@@ -455,7 +591,6 @@ body.about-open .to-top {
   <span>ساخته شده با ♥ — GitHub Pages</span>
 </footer>
 
-<!-- About Overlay -->
 <div class="about-overlay" id="aboutOverlay">
   <div class="about-overlay-inner">
     <iframe id="aboutIframe" src="about:blank" title="درباره من"></iframe>
@@ -463,7 +598,6 @@ body.about-open .to-top {
 </div>
 <button class="about-close" id="aboutCloseBtn"><i class="fa-solid fa-xmark"></i> بازگشت به میزکار</button>
 
-<!-- Settings Panel -->
 <div class="wb-settings" id="settingsPanel">
   <div class="wb-settings-modal">
     <button class="wb-settings-close" id="settingsClose">✕</button>
@@ -483,7 +617,6 @@ body.about-open .to-top {
   </div>
 </div>
 
-<!-- FABs -->
 <button class="wb-fab to-top" id="toTop" title="بازگشت به بالا" aria-label="بازگشت به بالا"><i class="fa-solid fa-arrow-up"></i></button>
 <button class="wb-fab wb-fab-note" id="noteBtn" title="یادداشت سریع" aria-label="یادداشت سریع"><i class="fa-solid fa-note-sticky"></i></button>
 <button class="music-btn" id="musicBtn" title="موسیقی پس‌زمینه" aria-label="پخش یا توقف موسیقی">
@@ -491,7 +624,6 @@ body.about-open .to-top {
   <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
 </button>
 
-<!-- Note Panel -->
 <div class="wb-note" id="notePanel">
   <div class="wb-note-head">
     <span><i class="fa-solid fa-note-sticky"></i> یادداشت سریع</span>
@@ -509,7 +641,6 @@ const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const pad2 = n => String(n).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ─── تنظیمات سایز فونت (اعمال زودهنگام) ─── */
 (function(){
   try {
     const fs = localStorage.getItem('wb_fontsize') || 'md';
@@ -528,7 +659,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ─── Header height ─── */
+/* Header height */
 (function(){
   const header = $('#header');
   if (!header) return;
@@ -546,7 +677,7 @@ function toast(msg) {
   window.addEventListener('resize', update);
 })();
 
-/* ─── Header scroll class ─── */
+/* Header scroll class */
 (function(){
   const header = $('#header');
   const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 40);
@@ -554,7 +685,7 @@ function toast(msg) {
   onScroll();
 })();
 
-/* ─── Hamburger nav ─── */
+/* Hamburger nav */
 (function(){
   const burger = $('#burger'), nav = $('#nav');
   if (!burger || !nav) return;
@@ -570,13 +701,25 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-/* ─── PWA Install Button ─── */
+/* ─── PWA Install (persistent) ─── */
 (function(){
   const btn = document.getElementById('installBtn');
   if (!btn) return;
 
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isStandalone) { btn.style.display = 'none'; return; }
+  const INSTALL_KEY = 'wb_pwa_installed';
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: minimal-ui)').matches
+    || window.navigator.standalone === true
+    || document.referrer.includes('android-app://');
+
+  let wasInstalled = false;
+  try { wasInstalled = localStorage.getItem(INSTALL_KEY) === '1'; } catch(e){}
+
+  if (isStandalone || wasInstalled) {
+    btn.style.display = 'none';
+    return;
+  }
 
   let deferredPrompt = null;
   let installMode = 'none';
@@ -586,7 +729,7 @@ function toast(msg) {
     e.preventDefault();
     deferredPrompt = e;
     installMode = 'prompt';
-    btn.style.display = '';
+    if (!wasInstalled) btn.style.display = '';
     btn.title = 'نصب ابزار روی دستگاه';
   });
 
@@ -596,14 +739,28 @@ function toast(msg) {
     btn.title = 'نصب روی آیفون';
   }
 
+  if ('getInstalledRelatedApps' in navigator) {
+    navigator.getInstalledRelatedApps().then(apps => {
+      if (apps && apps.length > 0) {
+        try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
+        btn.style.display = 'none';
+        wasInstalled = true;
+      }
+    }).catch(()=>{});
+  }
+
   btn.addEventListener('click', async () => {
     if (installMode === 'prompt' && deferredPrompt) {
       try {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') toast('ابزار نصب شد ✦');
+        if (outcome === 'accepted') {
+          try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
+          wasInstalled = true;
+          toast('ابزار نصب شد ✦');
+          btn.style.display = 'none';
+        }
         deferredPrompt = null;
-        btn.style.display = 'none';
       } catch(err) { console.warn('Install error:', err); }
     } else if (installMode === 'ios') {
       toast('برای نصب: دکمه Share ← Add to Home Screen');
@@ -613,13 +770,15 @@ function toast(msg) {
   });
 
   window.addEventListener('appinstalled', () => {
+    try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
+    wasInstalled = true;
     btn.style.display = 'none';
     deferredPrompt = null;
     toast('ابزار با موفقیت نصب شد ✦');
   });
 })();
 
-/* ─── Greeting + Visit ─── */
+/* Greeting + Visit */
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -649,7 +808,7 @@ function toast(msg) {
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
 })();
 
-/* ─── Clock + Dates ─── */
+/* ─── Clock + Dates + Digit animation ─── */
 (function(){
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
@@ -657,37 +816,28 @@ function toast(msg) {
   if (hourTicks) {
     for (let i = 0; i < 12; i++) {
       const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      l.setAttribute('x1', '100');
-      l.setAttribute('y1', '12');
-      l.setAttribute('x2', '100');
-      l.setAttribute('y2', '22');
+      l.setAttribute('x1', '100'); l.setAttribute('y1', '12');
+      l.setAttribute('x2', '100'); l.setAttribute('y2', '22');
       l.setAttribute('transform', 'rotate(' + (i * 30) + ' 100 100)');
       l.setAttribute('class', 'hour-tick');
       hourTicks.appendChild(l);
     }
   }
-
   if (minuteTicks) {
     for (let i = 0; i < 60; i++) {
       if (i % 5 === 0) continue;
       const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      l.setAttribute('x1', '100');
-      l.setAttribute('y1', '12');
-      l.setAttribute('x2', '100');
-      l.setAttribute('y2', '17');
+      l.setAttribute('x1', '100'); l.setAttribute('y1', '12');
+      l.setAttribute('x2', '100'); l.setAttribute('y2', '17');
       l.setAttribute('transform', 'rotate(' + (i * 6) + ' 100 100)');
       l.setAttribute('class', 'minute-tick');
       minuteTicks.appendChild(l);
     }
   }
 
-  /* ─── مبنای زمان تهران ─── */
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Tehran',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
   }).formatToParts(new Date());
 
   const h0 = parseInt(parts.find(p => p.type === 'hour').value) || 0;
@@ -696,31 +846,19 @@ function toast(msg) {
   const baseMs = Date.now();
   const baseSec = h0 * 3600 + m0 * 60 + s0;
 
-  /* ─── تاریخ‌ها با ساختار جدولی ─── */
   const now = new Date();
 
   function fmtDateParts(locale, tz) {
     try {
       const ps = new Intl.DateTimeFormat(locale, {
-        timeZone: tz,
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
+        timeZone: tz, day: 'numeric', month: 'long', year: 'numeric'
       }).formatToParts(now);
       return {
         day: (ps.find(p => p.type === 'day') || {}).value || '—',
         month: (ps.find(p => p.type === 'month') || {}).value || '—',
         year: (ps.find(p => p.type === 'year') || {}).value || '—'
       };
-    } catch (e) {
-      return { day: '—', month: '—', year: '—' };
-    }
-  }
-
-  function renderDate(id, parts) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = parts.day;
+    } catch(e){ return { day: '—', month: '—', year: '—' }; }
   }
 
   const sh = fmtDateParts('fa-IR', 'Asia/Tehran');
@@ -739,11 +877,10 @@ function toast(msg) {
   setDateRow('Hijri', hi);
   setDateRow('Greg', gr);
 
-  /* ─── حلقه‌ی انیمیشن ─── */
   const hrH = document.getElementById('hrHand');
   const mnH = document.getElementById('minHand');
   const scH = document.getElementById('secHand');
-  const dg = document.getElementById('digitalTime');
+  const digitEls = document.querySelectorAll('#digitalTime .wb-digit');
 
   function tick() {
     const el = (Date.now() - baseMs) / 1000;
@@ -752,8 +889,15 @@ function toast(msg) {
     const m = Math.floor(t / 60) % 60;
     const h = Math.floor(t / 3600) % 24;
 
-    if (dg) {
-      dg.textContent = toFa(pad2(Math.floor(h))) + ':' + toFa(pad2(Math.floor(m))) + ':' + toFa(pad2(Math.floor(s)));
+    const timeStr = pad2(Math.floor(h)) + pad2(Math.floor(m)) + pad2(Math.floor(s));
+    for (let i = 0; i < 6; i++) {
+      const newDigit = toFa(timeStr[i]);
+      if (digitEls[i] && digitEls[i].textContent !== newDigit) {
+        digitEls[i].textContent = newDigit;
+        digitEls[i].classList.remove('tick');
+        void digitEls[i].offsetWidth;
+        digitEls[i].classList.add('tick');
+      }
     }
 
     const sD = (s / 60) * 360;
@@ -769,7 +913,7 @@ function toast(msg) {
   requestAnimationFrame(tick);
 })();
 
-/* ─── Tools (recent + favs) ─── */
+/* Tools (recent + favs) — horizontal scroll */
 (function(){
   const RECENT_KEY = 'workbench_recent';
   const META_KEY = 'workbench_tools_meta';
@@ -799,7 +943,7 @@ function toast(msg) {
   const favGrid = $('#favGrid');
 
   if (recentGrid) {
-    const items = recent.slice(0, 8).map(id => meta[id]).filter(Boolean);
+    const items = recent.slice(0, 12).map(id => meta[id]).filter(Boolean);
     if (items.length === 0) {
       recentGrid.innerHTML = `<div class="wb-empty"><i class="fa-solid fa-compass"></i>هنوز هیچ ابزاری استفاده نکردی!<br>اولین بار که ابزاری رو باز کنی، اینجا لیست می‌شه.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
     } else {
@@ -812,21 +956,7 @@ function toast(msg) {
     if (all.length === 0) {
       favGrid.innerHTML = `<div class="wb-empty"><i class="fa-regular fa-star"></i>هنوز ابزاری رو ستاره نکردی.<br>توی جعبه ابزار روی ستاره بزن تا اینجا بیاد.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
     } else {
-      const LIMIT = 8;
-      if (all.length <= LIMIT) {
-        favGrid.innerHTML = all.map(card).join('');
-      } else {
-        favGrid.innerHTML = all.slice(0, LIMIT).map(card).join('');
-        const more = $('#favMoreBtn');
-        if (more) {
-          more.style.display = 'block';
-          more.textContent = `دیدن ${toFa(all.length - LIMIT)} تای بقیه`;
-          more.addEventListener('click', () => {
-            favGrid.innerHTML = all.map(card).join('');
-            more.style.display = 'none';
-          });
-        }
-      }
+      favGrid.innerHTML = all.map(card).join('');
     }
   }
 
@@ -839,7 +969,18 @@ function toast(msg) {
   });
 })();
 
-/* ─── Latest Blog Post ─── */
+/* ─── About card mouse-tracking spotlight ─── */
+(function(){
+  const card = document.getElementById('aboutCard');
+  if (!card) return;
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+})();
+
+/* Latest Blog Post */
 (function(){
   const container = $('#latestPost');
   if (!container) return;
@@ -874,7 +1015,6 @@ function toast(msg) {
     }
   };
   script.onerror = function() {
-    console.warn('[Workbench] posts.js failed to load');
     container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-feather-pointed"></i>هنوز پستی ثبت نشده.<br><a href="blog.html">رفتن به وبلاگ ←</a></div>';
   };
   document.head.appendChild(script);
@@ -895,7 +1035,7 @@ function toast(msg) {
   }
 })();
 
-/* ─── About Overlay (اصلاح‌شده) ─── */
+/* About Overlay */
 (function(){
   const overlay = $('#aboutOverlay');
   const iframe = $('#aboutIframe');
@@ -943,7 +1083,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── Settings (Font Size + Focus) ─── */
+/* Settings */
 (function(){
   const panel = $('#settingsPanel');
   const openBtn = $('#navSettings');
@@ -951,14 +1091,8 @@ function toast(msg) {
   const fsGroup = $('#fsGroup');
   const focusToggle = $('#focusToggle');
 
-  function openSettings() {
-    panel.classList.add('open');
-    document.body.classList.add('lock');
-  }
-  function closeSettings() {
-    panel.classList.remove('open');
-    document.body.classList.remove('lock');
-  }
+  function openSettings() { panel.classList.add('open'); document.body.classList.add('lock'); }
+  function closeSettings() { panel.classList.remove('open'); document.body.classList.remove('lock'); }
 
   if (openBtn) openBtn.addEventListener('click', () => {
     window.__toggleNav(false);
@@ -1004,7 +1138,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── Quote of the Day ─── */
+/* Quote of the Day */
 (function(){
   const quotes = [
     { t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' },
@@ -1040,7 +1174,7 @@ function toast(msg) {
   if (a) a.textContent = '— ' + q.a;
 })();
 
-/* ─── Keyboard shortcuts ─── */
+/* Keyboard shortcuts */
 (function(){
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1053,7 +1187,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── Quick Note ─── */
+/* Quick Note */
 (function(){
   const btn = $('#noteBtn'), panel = $('#notePanel'), close = $('#noteClose'), ta = $('#noteText');
   const KEY = 'wb_note';
@@ -1067,7 +1201,7 @@ function toast(msg) {
   ta?.addEventListener('input', () => { try { localStorage.setItem(KEY, ta.value); } catch(e){} });
 })();
 
-/* ─── Back to Top ─── */
+/* Back to Top */
 (function(){
   const btn = document.getElementById('toTop');
   if (!btn) return;
@@ -1084,7 +1218,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── Music Player ─── */
+/* Music Player */
 (function(){
   const audio = $('#bgMusic');
   const btn = $('#musicBtn');
@@ -1195,7 +1329,7 @@ function toast(msg) {
   });
 })();
 
-/* ─── Cursor Glow ─── */
+/* Cursor Glow */
 (function(){
   const glow = $('#cursorGlow');
   if (!glow || window.matchMedia('(pointer: coarse)').matches) return;
@@ -1208,7 +1342,7 @@ function toast(msg) {
   })();
 })();
 
-/* ─── Stars ─── */
+/* Stars */
 (function(){
   const c = $('#stars'); if (!c) return;
   const ctx = c.getContext('2d');
@@ -1244,13 +1378,13 @@ function toast(msg) {
   requestAnimationFrame(draw);
 })();
 
-/* ─── Year ─── */
+/* Year */
 (function(){
   const y = $('#yearTxt');
   if (y) y.textContent = toFa(new Date().getFullYear());
 })();
 
-/* ─── SW ─── */
+/* SW */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => console.warn('SW:', err));
