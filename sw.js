@@ -4,7 +4,7 @@
  *  باید عوض کنی (مثلاً v1.0.0 → v1.0.1)
  * ═══════════════════════════════════════════════════════ */
 
-const VERSION = 'v1.0.9';
+const VERSION = 'v2.0.0';
 const STATIC_CACHE = 'static-' + VERSION;
 const RUNTIME_CACHE = 'runtime-' + VERSION;
 
