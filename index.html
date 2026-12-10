@@ -163,43 +163,10 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-prayer-loading{grid-column:1/-1;text-align:center;padding:1.2rem .5rem;color:var(--muted);font-size:.78rem}
 .wb-prayer-loading i{color:var(--gold);margin-left:.4rem}
 
-/* ─── ذکر روز — تک‌خطی (به‌جز فونت بزرگ) ─── */
-.wb-prayer-zikr{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:.5rem;
-  padding:.55rem .8rem;
-  margin-top:.65rem;
-  border-radius:12px;
-  background:rgba(217,194,0,.06);
-  border:1px dashed rgba(217,194,0,.25);
-  font-size:.78rem;
-  flex-wrap:nowrap;
-  overflow:hidden;
-  min-width:0;
-}
-.wb-prayer-zikr-lbl{
-  color:var(--muted);
-  font-weight:700;
-  display:flex;
-  align-items:center;
-  gap:.35rem;
-  flex:none;
-  white-space:nowrap;
-}
+.wb-prayer-zikr{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.55rem .8rem;margin-top:.65rem;border-radius:12px;background:rgba(217,194,0,.06);border:1px dashed rgba(217,194,0,.25);font-size:.78rem;flex-wrap:nowrap;overflow:hidden;min-width:0}
+.wb-prayer-zikr-lbl{color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.35rem;flex:none;white-space:nowrap}
 .wb-prayer-zikr-lbl i{color:var(--gold)}
-.wb-prayer-zikr-val{
-  color:var(--gold);
-  font-weight:700;
-  font-size:.82rem;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  min-width:0;
-  flex:0 1 auto;
-}
-/* اگر کاربر فونت بزرگ انتخاب کرد، اجازه‌ی چندخطی بده */
+.wb-prayer-zikr-val{color:var(--gold);font-weight:700;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 html[data-fontsize="lg"] .wb-prayer-zikr{flex-wrap:wrap}
 html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible;text-overflow:clip;flex:1 1 auto}
 @media (max-width:640px){
@@ -664,7 +631,7 @@ const sanitizeUrlId = (raw) => {
 
 const isSimple = () => document.documentElement.classList.contains('wb-simple');
 
-/* ─── اعمال سایز فونت + data-fontsize (برای CSS ذکر روز) ─── */
+/* اعمال سایز فونت + data-fontsize */
 (function(){
   try {
     const fs = localStorage.getItem('wb_fontsize') || 'md';
@@ -684,6 +651,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+/* Header height */
 (function(){
   const header = $('#header');
   if (!header) return;
@@ -701,6 +669,7 @@ function toast(msg) {
   window.addEventListener('resize', update);
 })();
 
+/* Header scroll class */
 (function(){
   const header = $('#header');
   const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 40);
@@ -708,6 +677,7 @@ function toast(msg) {
   onScroll();
 })();
 
+/* Hamburger nav */
 (function(){
   const burger = $('#burger'), nav = $('#nav');
   if (!burger || !nav) return;
@@ -723,6 +693,7 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
+/* PWA Install */
 (function(){
   const btn = document.getElementById('installBtn');
   if (!btn) return;
@@ -782,7 +753,7 @@ function toast(msg) {
   });
 })();
 
-/* Greeting: «ظهر شنبه‌ات بخیر» + آیکون FontAwesome */
+/* Greeting + Day of Week */
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -1185,16 +1156,11 @@ function toast(msg) {
   const inputEl = $('#aiInput');
   const sendBtn = $('#aiSend');
   const noteBtn = $('#noteBtn');
-  
-const noteBtn = $('#noteBtn');
-const notePanel = $('#notePanel');
-if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
+  const notePanel = $('#notePanel');
+  if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
 
-const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-
-
-  
   const HISTORY_KEY = 'wb_ai_history';
   const PROVIDER_STORE = 'wb_ai_last_provider';
   const TIMEOUT_MS = 15000;
@@ -1247,16 +1213,20 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
     isOpen = false;
     panel.classList.remove('open');
     FAB.classList.remove('active');
+    inputEl.blur();
   }
+
   FAB.addEventListener('click', () => {
     if (!isOpen && notePanel) {
       notePanel.classList.remove('open');
       if (noteBtn) noteBtn.classList.remove('active');
+      const noteTa = $('#noteText');
+      if (noteTa) noteTa.blur();
     }
     isOpen = !isOpen;
     panel.classList.toggle('open', isOpen);
     FAB.classList.toggle('active', isOpen);
-    if (isOpen) setTimeout(() => inputEl.focus(), 300);
+    if (isOpen && isDesktopAI) setTimeout(() => inputEl.focus(), 300);
   });
   closeBtn.addEventListener('click', closeAI);
   if (noteBtn) noteBtn.addEventListener('click', () => { if (panel.classList.contains('open')) closeAI(); });
@@ -1353,7 +1323,7 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   });
 })();
 
-/* Tools (recent + favs) with clean IDs */
+/* Tools (recent + favs) */
 (function(){
   const RECENT_KEY = 'workbench_recent';
   const META_KEY = 'workbench_tools_meta';
@@ -1449,7 +1419,7 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   });
 })();
 
-/* Latest Blog Post with clean ID */
+/* Latest Blog Post */
 (function(){
   const container = $('#latestPost');
   if (!container) return;
@@ -1557,7 +1527,7 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   });
 })();
 
-/* Settings — font size + focus + simple mode */
+/* Settings */
 (function(){
   const panel = $('#settingsPanel');
   const openBtn = $('#navSettings');
@@ -1641,11 +1611,8 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
     { t: 'دوست دارم زندگی‌ام را طوری بگذرانم که انگار دارم یک نقاشی می‌کشم.', a: 'ونسان ون گوگ' },
     { t: 'در دل شب، ستاره‌ها نزدیک‌ترند.', a: 'مولانا' },
     { t: 'طراحی خوب، طراحیِ نامرئی است.', a: 'دیتر رامس' },
-    { t: 'اگر تنها ابزاری که داری چکش باشد، هر مشکلی شبیه میخ به نظر می‌رسد.', a: 'آبراهام مزلو' },
     { t: 'زندگی کوتاه است؛ از کدِ بد دوری کن.', a: 'برایان کرنیگن' },
-    { t: 'هر نقاشی، یک گفتگوی بی‌کلام با بیننده است.', a: 'مارک روتکو' },
-    { t: 'تو همان هستی که در کارت تکرار می‌کنی. برتری، یک عمل نیست؛ یک عادت است.', a: 'ارسطو' },
-    { t: 'اولین وظیفه‌ی هر انسان خوب، وفاداری به خویشتن است.', a: 'حافظ شیرازی' },
+    { t: 'خوب دیدن، نیمی از طراحی کردن است.', a: 'سالوادور دالی' },
     { t: 'زیبایی در جزئیات است — حتی در کدی که کسی نمی‌بیند.', a: 'مهدی مجاهد' },
     { t: 'کسی که هر روز چیزی یاد بگیرد، جوان می‌ماند.', a: 'کنفوسیوس' },
     { t: 'کمتر، اما بهتر. این کل راز طراحی است.', a: 'لودویگ میس ون دروهه' }
@@ -1669,9 +1636,6 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
     else if (k === 'a') { e.preventDefault(); $('#aboutOpenBtn')?.click(); }
   });
 })();
-
-/* Quick Note */
-
 
 /* Quick Note */
 (function(){
@@ -1702,8 +1666,6 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   });
   ta?.addEventListener('input', () => { try { localStorage.setItem(KEY, ta.value); } catch(e){} });
 })();
-  
- 
 
 /* Back to Top */
 (function(){
@@ -1807,7 +1769,7 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   });
 })();
 
-/* Cursor Glow (skip in simple mode) */
+/* Cursor Glow */
 (function(){
   if (isSimple()) return;
   const glow = $('#cursorGlow');
@@ -1821,7 +1783,7 @@ const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matche
   })();
 })();
 
-/* Stars (skip in simple mode) */
+/* Stars */
 (function(){
   if (isSimple()) return;
   const c = $('#stars'); if (!c) return;
