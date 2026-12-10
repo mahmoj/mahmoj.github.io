@@ -1,27 +1,28 @@
 /* ═══════════════════════════════════════════════════════════════
  * ptr.js — Pull-to-Refresh + Link beautifier + Simple Mode
- * نسخه: 3.1.0
+ * نسخه: 3.2.0 (JS-enforced Simple Mode)
  * ═══════════════════════════════════════════════════════════════ */
 
-/* ─────────── 1) حالت ساده ─────────── */
+/* ─────────── 1) حالت ساده: CSS + JS ─────────── */
 (function () {
     var isSimple = false;
     try { isSimple = localStorage.getItem('wb_simple_mode') === '1'; } catch (e) {}
     if (isSimple) document.documentElement.classList.add('wb-simple');
     if (!isSimple) return;
 
-    var css = [
-        /* ── متغیرها: جامد و قابل مشاهده ── */
+    /* ─────────────── Part 1: CSS ─────────────── */
+    var cssParts = [
+        /* متغیرها */
         'html.wb-simple{',
-          'scroll-behavior:auto!important;',
-          '--panel:#0d1f33;',
-          '--panel2:#051525;',
-          '--panel-2:#051525;',
-          '--stroke:rgba(217,194,0,0.25);',
-          '--soft:rgba(217,194,0,0.15);',
+            '--panel:#0d1f33;',
+            '--panel2:#051525;',
+            '--panel-2:#051525;',
+            '--stroke:rgba(217,194,0,0.28);',
+            '--soft:rgba(217,194,0,0.15);',
+            'scroll-behavior:auto!important;',
         '}',
 
-        /* ── حذف تزئینات سنگین ── */
+        /* حذف تزئینات سنگین */
         'html.wb-simple .aurora,',
         'html.wb-simple .au,',
         'html.wb-simple #stars,',
@@ -35,25 +36,25 @@
         'html.wb-simple .wb-prayer-next::before,',
         'html.wb-simple .wb-about-ring{display:none!important}',
 
-        /* ── توقف انیمیشن/ترنزیشن/بلور/سایه ── */
+        /* توقف همه انیمیشن/ترنزیشن/بلور/سایه */
         'html.wb-simple *,',
         'html.wb-simple *::before,',
         'html.wb-simple *::after{',
-          'animation:none!important;',
-          'transition:none!important;',
-          'backdrop-filter:none!important;',
-          '-webkit-backdrop-filter:none!important;',
-          'filter:none!important;',
-          'box-shadow:none!important;',
-          'text-shadow:none!important',
+            'animation:none!important;',
+            'transition:none!important;',
+            'backdrop-filter:none!important;',
+            '-webkit-backdrop-filter:none!important;',
+            'filter:none!important;',
+            'box-shadow:none!important;',
+            'text-shadow:none!important;',
         '}',
 
-        /* ═══════════════════════════════════════════
-         * ★ کلیدی: نجات عناصری که با animation مخفی شده‌اند
-         * ═══════════════════════════════════════════ */
+        /* نجات کارت‌هایی که با opacity:0 شروع می‌شوند */
         'html.wb-simple .card,',
         'html.wb-simple .tool-card,',
         'html.wb-simple .post-card,',
+        'html.wb-simple [class*="tool-card"],',
+        'html.wb-simple [class*="toolcard"],',
         'html.wb-simple .wb-section,',
         'html.wb-simple .wb-hero,',
         'html.wb-simple .wb-cta,',
@@ -62,12 +63,12 @@
         'html.wb-simple .quiz-cta,',
         'html.wb-simple .wb-tool-card,',
         'html.wb-simple .wb-post{',
-          'opacity:1!important;',
-          'transform:none!important;',
-          'animation:none!important',
+            'opacity:1!important;',
+            'transform:none!important;',
+            'animation:none!important;',
         '}',
 
-        /* ── پس‌زمینه‌های بلوردار → جامد ── */
+        /* پس‌زمینه‌های جامد */
         'html.wb-simple .wb-hero-card,',
         'html.wb-simple .wb-prayer-card,',
         'html.wb-simple .wb-tool-card,',
@@ -85,51 +86,31 @@
         'html.wb-simple .back,',
         'html.wb-simple .filter,',
         'html.wb-simple .toolbar-sticky,',
-        'html.wb-simple .moda,',
         'html.wb-simple .mbox,',
         'html.wb-simple header{background:#0d1f33!important}',
 
-        'html.wb-simple .nav,',
-        'html.wb-simple .header.scrolled,',
-        'html.wb-simple .sticky-toolbar,',
-        'html.wb-simple .mback{background:rgba(0,13,24,0.97)!important}',
+        /* دکمه AI — طلایی */
+        'html.wb-simple .wb-fab-ai{',
+            'background:#D9C200!important;',
+            'background-color:#D9C200!important;',
+            'border-color:#D9C200!important;',
+        '}',
+        'html.wb-simple .wb-fab-ai i{',
+            'color:#001830!important;',
+            '-webkit-text-fill-color:#001830!important;',
+        '}',
 
-        /* ── کارت‌های ابزار در tools.html ── */
-        'html.wb-simple .card{border-color:rgba(217,194,0,0.28)!important}',
-        'html.wb-simple .card h3{color:#f1f5f7!important}',
-        'html.wb-simple .card p{color:#8b9ba6!important}',
-        'html.wb-simple .card .tag{',
-          'background:rgba(217,194,0,0.15)!important;',
-          'color:#D9C200!important;',
-          'border-color:rgba(217,194,0,0.35)!important',
-        '}',
-        'html.wb-simple .card .arrow{',
-          'background:#0d1f33!important;',
-          'border-color:rgba(217,194,0,0.35)!important;',
-          'color:#D9C200!important',
-        '}',
+        /* آیکون کارت‌های ابزار در tools */
         'html.wb-simple .cicon{',
-          'background:linear-gradient(140deg,#D9C200,#8a7a00)!important;',
+            'background:linear-gradient(140deg,#D9C200,#8a7a00)!important;',
+            'color:#001830!important;',
         '}',
-        'html.wb-simple .cicon,',
-        'html.wb-simple .cicon i{color:#001830!important}',
-
-        /* ── آیکون‌های عمومی ابزار ── */
-        'html.wb-simple [class*="tool-icon"]{color:#D9C200!important}',
-        'html.wb-simple [class*="tool-icon"] i{color:#D9C200!important}',
-
-        /* ── متن سلام ── */
-        'html.wb-simple .wb-greet-text,',
-        'html.wb-simple .wb-greet-text *,',
-        'html.wb-simple h1 em{',
-          'background:none!important;',
-          '-webkit-background-clip:initial!important;',
-          'background-clip:initial!important;',
-          'color:#D9C200!important;',
-          '-webkit-text-fill-color:#D9C200!important',
+        'html.wb-simple .cicon i{',
+            'color:#001830!important;',
+            '-webkit-text-fill-color:#001830!important;',
         '}',
 
-        /* ── بدون بلند شدن روی hover ── */
+        /* بدون بلند شدن روی hover */
         'html.wb-simple .wb-tool-card:hover,',
         'html.wb-simple .card:hover,',
         'html.wb-simple .icon-btn:hover,',
@@ -140,28 +121,91 @@
         'html.wb-simple .burger:hover,',
         'html.wb-simple .filter:hover{transform:none!important}',
 
-        /* ═══════════════════════════════════════════
-         * ★ دکمه هوش مصنوعی — بکگراند طلایی + آیکون تیره
-         * ═══════════════════════════════════════════ */
-        'html.wb-simple .wb-fab-ai{',
-          'background:#D9C200!important;',
-          'background-color:#D9C200!important;',
-          'border-color:#D9C200!important',
-        '}',
-        'html.wb-simple .wb-fab-ai i{',
-          'color:#001830!important;',
-          '-webkit-text-fill-color:#001830!important',
-        '}',
+        /* متن گرادیانی → طلایی ساده */
+        'html.wb-simple .wb-greet-text,',
+        'html.wb-simple .wb-greet-text *,',
+        'html.wb-simple h1 em{',
+            'background:none!important;',
+            '-webkit-background-clip:initial!important;',
+            'background-clip:initial!important;',
+            'color:#D9C200!important;',
+            '-webkit-text-fill-color:#D9C200!important;',
+        '}'
+    ];
 
-        /* ── دکمه موسیقی tools.html ── */
-        'html.wb-simple .mbtn{color:#D9C200!important}',
-        'html.wb-simple .mbtn i{color:#D9C200!important}'
-    ].join('');
+    var style = document.createElement('style');
+    style.id = 'wb-simple-style';
+    style.textContent = cssParts.join('');
+    document.head.appendChild(style);
 
-    var st = document.createElement('style');
-    st.id = 'wb-simple-style';
-    st.textContent = css;
-    document.head.appendChild(st);
+    /* ─────────────── Part 2: JS Enforcement ─────────────── */
+
+    /* نجات کارت‌های نامرئی با inline style */
+    function patchCards() {
+        var sels = [
+            '.card',
+            '.tool-card',
+            '.post-card',
+            '.wb-tool-card',
+            '.wb-post',
+            '[class*="tool-card"]',
+            '[class*="toolcard"]'
+        ];
+        var nodes = document.querySelectorAll(sels.join(','));
+        for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            el.style.setProperty('opacity', '1', 'important');
+            el.style.setProperty('transform', 'none', 'important');
+            el.style.setProperty('animation', 'none', 'important');
+        }
+    }
+
+    /* رنگ‌آمیزی قطعی دکمه AI با inline style */
+    function patchAiButton() {
+        var btn = document.querySelector('.wb-fab-ai');
+        if (!btn) return;
+        btn.style.setProperty('background', '#D9C200', 'important');
+        btn.style.setProperty('background-color', '#D9C200', 'important');
+        btn.style.setProperty('color', '#001830', 'important');
+        btn.style.setProperty('border-color', '#D9C200', 'important');
+
+        var icons = btn.querySelectorAll('i, svg, svg *');
+        for (var i = 0; i < icons.length; i++) {
+            icons[i].style.setProperty('color', '#001830', 'important');
+            icons[i].style.setProperty('-webkit-text-fill-color', '#001830', 'important');
+        }
+    }
+
+    function runAll() {
+        patchCards();
+        patchAiButton();
+    }
+
+    /* اجرا در DOMContentLoaded */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runAll);
+    } else {
+        runAll();
+    }
+
+    /* چند بار دیگر برای کارت‌های دینامیک */
+    setTimeout(runAll, 50);
+    setTimeout(runAll, 300);
+    setTimeout(runAll, 800);
+    setTimeout(runAll, 1500);
+    setTimeout(runAll, 3000);
+
+    /* MutationObserver برای کارت‌های جدید (۱۰ ثانیه) */
+    try {
+        var observer = new MutationObserver(function () {
+            patchCards();
+        });
+        var target = document.body || document.documentElement;
+        if (target) {
+            observer.observe(target, { childList: true, subtree: true });
+            setTimeout(function () { observer.disconnect(); }, 10000);
+        }
+    } catch (e) {}
 })();
 
 /* ─────────── 2) Pull-to-Refresh ─────────── */
