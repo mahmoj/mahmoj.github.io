@@ -3,11 +3,16 @@ package ir.mahmoj.webapp
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.DownloadManager
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.content.ContentValues
+import android.provider.MediaStore
+import java.io.File
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.OpenableColumns
 import android.view.View
 import android.webkit.DownloadListener
 import android.webkit.JavascriptInterface
@@ -33,10 +38,12 @@ class MainActivity : Activity() {
     private var pendingBlobBytes: ByteArray? = null
     private var pendingBlobName = "download"
     private var pendingBlobMime = "application/octet-stream"
+    private var pendingDownload: Array<String>? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST = 4101
         private const val CREATE_BLOB_REQUEST = 4102
+        private const val STORAGE_PERMISSION_REQUEST = 4103
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -112,22 +119,18 @@ class MainActivity : Activity() {
         }
 
         webView.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
-            try {
-                val request = DownloadManager.Request(Uri.parse(url))
-                val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
-                request.setTitle(fileName)
-                request.setDescription("در حال دانلود فایل")
-                request.setMimeType(mimeType ?: "application/octet-stream")
-                request.addRequestHeader("User-Agent", userAgent)
-                val cookies = CookieManager.getInstance().getCookie(url)
-                if (!cookies.isNullOrBlank()) request.addRequestHeader("Cookie", cookies)
-                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-                val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-                manager.enqueue(request)
-                Toast.makeText(this, "دانلود آغاز شد؛ پوشه Downloads را بررسی کن.", Toast.LENGTH_LONG).show()
-            } catch (_: Exception) {
-                Toast.makeText(this, "شروع دانلود ممکن نشد.", Toast.LENGTH_LONG).show()
+            val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+            val safeName = fileName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "download" }
+            if (url.startsWith("blob:") || url.startsWith("data:")) {
+                val encodedUrl = org.json.JSONObject.quote(url)
+                val encodedName = org.json.JSONObject.quote(safeName)
+                val encodedMime = org.json.JSONObject.quote(mimeType ?: "application/octet-stream")
+                webView.evaluateJavascript(
+                    "(function(){fetch($encodedUrl).then(r=>r.blob()).then(b=>{let fr=new FileReader();fr.onloadend=()=>AndroidFileBridge.saveBlob(String(fr.result).split(',')[1],$encodedName,b.type||$encodedMime);fr.readAsDataURL(b);}).catch(e=>console.error(e));})();",
+                    null
+                )
+            } else {
+                startDownload(url, userAgent, contentDisposition, mimeType, safeName)
             }
         })
 
@@ -170,8 +173,8 @@ class MainActivity : Activity() {
               window.__androidBlobHandlerInstalled = true;
               document.addEventListener('click', function(event) {
                 var node = event.target;
-                var anchor = node && node.closest ? node.closest('a[download]') : null;
-                if (!anchor || !anchor.href || !anchor.href.startsWith('blob:')) return;
+                var anchor = node && node.closest ? node.closest('a') : null;
+                if (!anchor || !anchor.href || (!anchor.href.startsWith('blob:') && !anchor.href.startsWith('data:'))) return;
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 fetch(anchor.href).then(function(response) { return response.blob(); }).then(function(blob) {
@@ -184,11 +187,58 @@ class MainActivity : Activity() {
                     }
                   };
                   reader.readAsDataURL(blob);
-                }).catch(function(error) { console.error('Blob download failed', error); });
+                }).catch(function(error) { console.error('Local download failed', error); });
               }, true);
             })();
         """.trimIndent()
         view.evaluateJavascript(script, null)
+    }
+
+    private fun startDownload(url: String, userAgent: String, contentDisposition: String?, mimeType: String?, fileName: String) {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            pendingDownload = arrayOf(url, userAgent, contentDisposition ?: "", mimeType ?: "", fileName)
+            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), STORAGE_PERMISSION_REQUEST)
+            return
+        }
+        try {
+            val uri = Uri.parse(url)
+            require(uri.scheme == "https" || uri.scheme == "http") { "Only HTTP(S) downloads are supported by Download Manager" }
+            val request = DownloadManager.Request(uri)
+            request.setTitle(fileName)
+            request.setDescription("ذخیره در پوشه Downloads/Mahdi Mojahed")
+            request.setMimeType(mimeType?.takeIf { it.isNotBlank() } ?: "application/octet-stream")
+            request.addRequestHeader("User-Agent", userAgent)
+            val cookies = CookieManager.getInstance().getCookie(url)
+            if (!cookies.isNullOrBlank()) request.addRequestHeader("Cookie", cookies)
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            request.setAllowedOverMetered(true)
+            request.setAllowedOverRoaming(false)
+            request.setDestinationInExternalPublicDir(
+                Environment.DIRECTORY_DOWNLOADS,
+                "Mahdi Mojahed/$fileName"
+            )
+            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            val id = manager.enqueue(request)
+            if (id <= 0L) throw IllegalStateException("Android Download Manager rejected the request")
+            Toast.makeText(this, "دانلود آغاز شد؛ مسیر: Downloads/Mahdi Mojahed", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "خطای دانلود: ${e.localizedMessage ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == STORAGE_PERMISSION_REQUEST) {
+            val pending = pendingDownload
+            pendingDownload = null
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED && pending != null) {
+                startDownload(pending[0], pending[1], pending[2], pending[3], pending[4])
+            } else {
+                Toast.makeText(this, "برای ذخیره فایل، مجوز حافظه لازم است.", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     inner class BlobDownloadBridge {
