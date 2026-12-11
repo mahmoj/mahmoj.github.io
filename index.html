@@ -431,9 +431,169 @@ body.about-open .music-btn,
 body.about-open .about-close,
 body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
 body.about-open .to-top{opacity:1!important;transform:none!important}
+
+
+
+  /* ═══ Welcome Modal ═══ */
+.wb-welcome {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0, 6, 12, 0.88);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  display: grid; place-items: center;
+  padding: 1rem;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.45s var(--ease), visibility 0.45s;
+}
+.wb-welcome.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+.wb-welcome-card {
+  position: relative;
+  width: 100%; max-width: 480px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: rgba(0, 24, 48, 0.96);
+  border: 1px solid rgba(217, 194, 0, 0.35);
+  border-radius: 24px;
+  padding: 2rem 1.5rem 1.5rem;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), 0 0 70px rgba(217, 194, 0, 0.15);
+  transform: scale(0.94) translateY(20px);
+  transition: transform 0.5s var(--ease-2);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 194, 0, 0.4) transparent;
+}
+.wb-welcome.show .wb-welcome-card { transform: scale(1) translateY(0); }
+.wb-welcome-card::-webkit-scrollbar { width: 6px; }
+.wb-welcome-card::-webkit-scrollbar-thumb { background: rgba(217, 194, 0, 0.35); border-radius: 99px; }
+
+.wb-welcome-top { text-align: center; margin-bottom: 1.5rem; }
+.wb-welcome-logo {
+  width: 64px; height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 18px;
+  background: linear-gradient(140deg, var(--gold), #8a7a00);
+  display: grid; place-items: center;
+  box-shadow: 0 0 40px rgba(217, 194, 0, 0.45);
+  overflow: hidden;
+}
+.wb-welcome-logo img { width: 68%; height: 68%; object-fit: contain; filter: invert(1) brightness(0.1); }
+.wb-welcome-eyebrow {
+  display: inline-block;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em;
+  color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem;
+}
+.wb-welcome-title {
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  font-weight: 900; letter-spacing: -0.025em; line-height: 1.45;
+  margin-bottom: 0.4rem;
+  background: linear-gradient(105deg, var(--gold), var(--gold-soft), var(--gold));
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+.wb-welcome-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.7; }
+
+.wb-welcome-info { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.4rem; }
+.wb-welcome-item {
+  display: flex; gap: 0.65rem;
+  padding: 0.75rem 0.85rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  align-items: flex-start;
+}
+.wb-welcome-item > i { color: var(--gold); font-size: 0.95rem; flex: none; margin-top: 0.25rem; }
+.wb-welcome-item p { font-size: 0.72rem; color: var(--muted); line-height: 1.85; margin: 0; }
+
+.wb-welcome-install { background: rgba(217, 194, 0, 0.06); border-color: rgba(217, 194, 0, 0.28); }
+.wb-welcome-install > div { flex: 1; min-width: 0; }
+.wb-welcome-install-btn {
+  margin-top: 0.6rem;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border-radius: 99px;
+  background: linear-gradient(140deg, var(--gold), #8a7a00);
+  color: #001830; font-size: 0.72rem; font-weight: 800;
+  border: 0; cursor: pointer;
+  transition: 0.3s var(--ease);
+  box-shadow: 0 6px 20px rgba(217, 194, 0, 0.3);
+}
+.wb-welcome-install-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(217, 194, 0, 0.5); gap: 0.6rem; }
+.wb-welcome-install-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.wb-welcome-cta {
+  width: 100%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 1rem 1.5rem; border-radius: 99px;
+  background: linear-gradient(140deg, var(--gold), #8a7a00);
+  color: #001830; font-size: 0.9rem; font-weight: 800;
+  border: 0; cursor: pointer;
+  transition: 0.3s var(--ease);
+  box-shadow: 0 10px 30px rgba(217, 194, 0, 0.35);
+}
+.wb-welcome-cta:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(217, 194, 0, 0.55); gap: 0.85rem; }
+
+@media (max-width: 480px) {
+  .wb-welcome-card { padding: 1.5rem 1.1rem 1.2rem; border-radius: 20px; }
+  .wb-welcome-logo { width: 52px; height: 52px; border-radius: 14px; }
+  .wb-welcome-title { font-size: 1.05rem; }
+  .wb-welcome-item p { font-size: 0.68rem; }
+  .wb-welcome-cta { font-size: 0.82rem; padding: 0.9rem 1.2rem; }
+}
+
+  
 </style>
 </head>
 <body>
+
+
+  
+
+<!-- Welcome Modal — first visit only -->
+<div class="wb-welcome" id="wbWelcome" hidden>
+  <div class="wb-welcome-card">
+    <div class="wb-welcome-top">
+      <div class="wb-welcome-logo">
+        <img src="img/20261011_025918.ico" alt="">
+      </div>
+      <span class="wb-welcome-eyebrow">میزکار شخصی</span>
+      <h1 class="wb-welcome-title">به وب‌اپلیکیشن مهدی‌مجاهد خوش‌آمدید</h1>
+      <p class="wb-welcome-sub">ابزارهای کاربردی، یک‌جا و همیشه در دسترس</p>
+    </div>
+
+    <div class="wb-welcome-info">
+      <div class="wb-welcome-item">
+        <i class="fa-solid fa-circle-info"></i>
+        <p>بار اول ممکن است کمی زمان ببرد، چون بخشی از فایل‌ها برای استفادهٔ آفلاین ذخیره می‌شود. از بار دوم به بعد، حتی بدون اینترنت هم به بیشتر امکانات دسترسی خواهید داشت.</p>
+      </div>
+      <div class="wb-welcome-item">
+        <i class="fa-solid fa-gauge-high"></i>
+        <p>اگر دستگاه‌تان قدیمی است یا سایت کند اجرا می‌شود، از منوی <i class="fa-solid fa-bars" style="font-size:.85em;color:var(--gold)"></i> بالا → تنظیمات، «حالت ساده» را فعال کنید تا تجربه‌ی روان‌تری داشته باشید.</p>
+      </div>
+      <div class="wb-welcome-item wb-welcome-install" id="wbWelcomeInstallWrap">
+        <i class="fa-solid fa-download"></i>
+        <div>
+          <p>برای اینکه همیشه بتوانید از امکانات سایت استفاده کنید، ابزار را نصب کنید.</p>
+          <button type="button" class="wb-welcome-install-btn" id="wbWelcomeInstallBtn">
+            <i class="fa-solid fa-download"></i>
+            <span>نصب روی دستگاه</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="wb-welcome-cta" id="wbWelcomeCta">
+      <span>شروع‌کار در میزکار</span>
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+  </div>
+</div>
+
+
+
+
+  
+  
 
 <div class="bg-layer">
   <div class="aurora a"></div>
@@ -797,38 +957,35 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
+
+
+
+
+
+  
+
+/* PWA Install — shared API */
 (function(){
   const btn = document.getElementById('installBtn');
-  if (!btn) return;
   const INSTALL_KEY = 'wb_pwa_installed';
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
     || window.matchMedia('(display-mode: minimal-ui)').matches
     || window.navigator.standalone === true
     || document.referrer.includes('android-app://');
+
   let wasInstalled = false;
   try { wasInstalled = localStorage.getItem(INSTALL_KEY) === '1'; } catch(e){}
-  if (isStandalone || wasInstalled) { btn.style.display = 'none'; return; }
+
   let deferredPrompt = null;
   let installMode = 'none';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installMode = 'prompt';
-    if (!wasInstalled) btn.style.display = '';
-    btn.title = 'نصب ابزار روی دستگاه';
-  });
-  if (isIOS) { installMode = 'ios'; btn.style.display = ''; btn.title = 'نصب روی آیفون'; }
-  if ('getInstalledRelatedApps' in navigator) {
-    navigator.getInstalledRelatedApps().then(apps => {
-      if (apps && apps.length > 0) {
-        try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
-        btn.style.display = 'none';
-        wasInstalled = true;
-      }
-    }).catch(()=>{});
-  }
-  btn.addEventListener('click', async () => {
+
+  // ── API عمومی ──
+  window.__wbIsInstalled = () => isStandalone || wasInstalled;
+  window.__wbCanInstall = () => installMode === 'prompt' || installMode === 'ios';
+
+  window.__wbInstallPrompt = async function() {
+    if (isStandalone || wasInstalled) return 'installed';
     if (installMode === 'prompt' && deferredPrompt) {
       try {
         deferredPrompt.prompt();
@@ -836,26 +993,146 @@ function toast(msg) {
         if (outcome === 'accepted') {
           try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
           wasInstalled = true;
-          toast('ابزار نصب شد ✦');
-          btn.style.display = 'none';
+          if (btn) btn.style.display = 'none';
+          deferredPrompt = null;
+          return 'accepted';
         }
         deferredPrompt = null;
-      } catch(err) { console.warn('Install error:', err); }
-    } else if (installMode === 'ios') {
-      toast('برای نصب: دکمه Share ← Add to Home Screen');
-    } else {
-      toast('نصب از طریق منوی مرورگر انجام می‌شه');
+        return outcome;
+      } catch(err) { return 'error'; }
     }
+    if (installMode === 'ios') return 'ios';
+    return 'unavailable';
+  };
+
+  if (btn && (isStandalone || wasInstalled)) btn.style.display = 'none';
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installMode = 'prompt';
+    if (btn && !wasInstalled) {
+      btn.style.display = '';
+      btn.title = 'نصب ابزار روی دستگاه';
+    }
+    window.dispatchEvent(new CustomEvent('wb-install-available'));
   });
+
+  if (isIOS && !isStandalone && !wasInstalled) {
+    installMode = 'ios';
+    if (btn) {
+      btn.style.display = '';
+      btn.title = 'نصب روی آیفون';
+    }
+    window.dispatchEvent(new CustomEvent('wb-install-available'));
+  }
+
+  if ('getInstalledRelatedApps' in navigator) {
+    navigator.getInstalledRelatedApps().then(apps => {
+      if (apps && apps.length > 0) {
+        try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
+        if (btn) btn.style.display = 'none';
+        wasInstalled = true;
+      }
+    }).catch(()=>{});
+  }
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      const result = await window.__wbInstallPrompt();
+      if (result === 'accepted') toast('ابزار نصب شد ✦');
+      else if (result === 'ios') toast('برای نصب: دکمه Share ← Add to Home Screen');
+      else if (result === 'unavailable') toast('نصب از طریق منوی مرورگر انجام می‌شه');
+    });
+  }
+
   window.addEventListener('appinstalled', () => {
     try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
     wasInstalled = true;
-    btn.style.display = 'none';
+    if (btn) btn.style.display = 'none';
     deferredPrompt = null;
     toast('ابزار با موفقیت نصب شد ✦');
+    window.dispatchEvent(new CustomEvent('wb-installed'));
   });
 })();
 
+
+  
+/* Welcome Modal — first visit only */
+(function(){
+  const KEY = 'wb_welcome_seen_v1';
+  const wrap = $('#wbWelcome');
+  if (!wrap) return;
+
+  // اگر قبلاً دیده، هیچ کاری نکن
+  let seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch(e){}
+  if (seen) return;
+
+  // نمایش با کمی تأخیر برای جلوگیری از پرش
+  setTimeout(() => {
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('show'));
+    document.body.classList.add('lock');
+  }, 350);
+
+  const cta = $('#wbWelcomeCta');
+  const installBtn = $('#wbWelcomeInstallBtn');
+  const installWrap = $('#wbWelcomeInstallWrap');
+
+  function close() {
+    try { localStorage.setItem(KEY, '1'); } catch(e){}
+    wrap.classList.remove('show');
+    document.body.classList.remove('lock');
+    setTimeout(() => { wrap.hidden = true; }, 450);
+  }
+
+  if (cta) cta.addEventListener('click', close);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap.classList.contains('show')) close();
+  });
+
+  // مدیریت دکمه نصب
+  if (installBtn && installWrap) {
+    // اگر قبلاً نصب شده، بخش نصب را پنهان کن
+    if (typeof window.__wbIsInstalled === 'function' && window.__wbIsInstalled()) {
+      installWrap.style.display = 'none';
+    } else if (typeof window.__wbCanInstall === 'function' && !window.__wbCanInstall()) {
+      // فعلاً امکان نصب نیست، مخفی نگه دار تا رویداد بیاید
+      installBtn.style.display = 'none';
+      window.addEventListener('wb-install-available', () => {
+        installBtn.style.display = '';
+      }, { once: true });
+    }
+
+    installBtn.addEventListener('click', async () => {
+      if (typeof window.__wbInstallPrompt !== 'function') return;
+      installBtn.disabled = true;
+      const original = installBtn.innerHTML;
+      installBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>در حال نصب...</span>';
+      const result = await window.__wbInstallPrompt();
+      installBtn.disabled = false;
+      installBtn.innerHTML = original;
+
+      if (result === 'accepted' || result === 'installed') {
+        installWrap.style.display = 'none';
+        toast('ابزار با موفقیت نصب شد ✦');
+      } else if (result === 'ios') {
+        toast('برای نصب: دکمه Share ← Add to Home Screen');
+      }
+    });
+  }
+})();
+
+
+
+
+
+
+  
+
+  
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
