@@ -5,7 +5,7 @@
  * ⚠️ هر بار فایل اصلی (HTML/JS) تغییر کرد، VERSION را یکی بالا ببر
  * ═══════════════════════════════════════════════════════════════ */
 
-const VERSION       = 'v2.1.2';
+const VERSION       = 'v2.1.3';
 const STATIC_CACHE  = 'static-'  + VERSION;
 const RUNTIME_CACHE = 'runtime-' + VERSION;
 const CDN_CACHE     = 'cdn-'     + VERSION;
@@ -34,7 +34,10 @@ const PRECACHE_CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-solid-900.woff2',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-regular-400.woff2',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-brands-400.woff2',
-  'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Space+Grotesk:wght@400;500;600;700&family=Readex+Pro:wght@200..700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Space+Grotesk:wght@400;500;600;700&family=Readex+Pro:wght@200..700&display=swap',
+'https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/1405/holidays.json',
+'https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/1405/events.json'
+
 ];
 
 /* ═══ فایل‌های اختیاری ═══ */
