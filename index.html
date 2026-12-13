@@ -263,21 +263,27 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 
 .wb-settings{position:fixed;inset:0;z-index:145;background:rgba(0,6,12,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.4s var(--ease)}
 .wb-settings.open{opacity:1;visibility:visible;pointer-events:auto}
-.wb-settings-modal{width:100%;max-width:420px;background:rgba(0,24,48,.9);border:1px solid rgba(217,194,0,.3);border-radius:22px;padding:1.5rem;position:relative;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.94);transition:transform .4s var(--ease-2)}
+.wb-settings-modal{width:100%;max-width:420px;background:rgba(0,24,48,.9);border:1px solid rgba(217,194,0,.3);border-radius:22px;padding:1.5rem;position:relative;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.94);transition:transform .4s var(--ease-2);max-height:calc(100vh - 2rem);overflow-y:auto}
 .wb-settings.open .wb-settings-modal{transform:scale(1)}
 .wb-settings-modal h2{font-size:1.05rem;font-weight:900;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
 .wb-settings-close{position:absolute;top:1rem;left:1rem;width:32px;height:32px;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);cursor:pointer;display:grid;place-items:center;transition:.3s;font-size:.85rem}
 .wb-settings-close:hover{background:rgba(217,194,0,.15);border-color:var(--gold);color:var(--gold)}
-.wb-setting-row{display:flex;justify-content:space-between;align-items:center;padding:.9rem 0;border-bottom:1px dashed rgba(255,255,255,.05);gap:1rem}
+.wb-setting-row{display:flex;justify-content:space-between;align-items:center;padding:.9rem 0;border-bottom:1px dashed rgba(255,255,255,.05);gap:.75rem;flex-wrap:wrap}
 .wb-setting-row:last-child{border-bottom:0}
-.wb-setting-row label{font-size:.82rem;font-weight:700;color:var(--text);flex:none}
-.wb-fs-group{display:flex;gap:.35rem;background:var(--panel);padding:.25rem;border-radius:10px;border:1px solid var(--stroke)}
+.wb-setting-row label{font-size:.82rem;font-weight:700;color:var(--text);flex:1;min-width:0}
+.wb-fs-group{display:flex;gap:.35rem;background:var(--panel);padding:.25rem;border-radius:10px;border:1px solid var(--stroke);flex:none}
 .wb-fs-btn{padding:.35rem .8rem;border-radius:7px;background:transparent;color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;transition:.25s;border:0}
 .wb-fs-btn.active{background:var(--gold);color:#001830}
-.wb-toggle{position:relative;width:48px;height:26px;border-radius:99px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.3s}
+.wb-toggle{position:relative;width:48px;height:26px;border-radius:99px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.3s;flex:none}
 .wb-toggle::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.3s}
 .wb-toggle.on{background:var(--gold);border-color:var(--gold)}
 .wb-toggle.on::after{right:calc(100% - 22px);background:#001830}
+
+.wb-settings-action{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--gold);font-size:.72rem;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap;flex:none}
+.wb-settings-action:hover{background:var(--soft);border-color:var(--gold)}
+.wb-settings-action.installed{color:#7ddba0;border-color:rgba(80,200,120,.35);cursor:default}
+.wb-settings-action.installed:hover{background:transparent;border-color:rgba(80,200,120,.35)}
+.wb-settings-action:disabled{opacity:.6;cursor:not-allowed}
 
 .wb-fab{position:fixed;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,24,48,.85);border:1px solid var(--stroke);color:var(--gold);font-size:1rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;z-index:95;box-shadow:0 8px 22px rgba(0,0,0,.4)}
 .wb-fab:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-3px)}
@@ -295,30 +301,25 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .music-btn.playing .music-ring{animation:musicRing 2s ease-out infinite}
 @keyframes musicRing{0%{opacity:.65;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 
-/* NOTES PANEL — compact */
+/* NOTES PANEL */
 .wb-note{position:fixed;bottom:204px;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(420px,calc(100vh - 240px));background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.65);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px);transition:.35s var(--ease);overflow:hidden;display:flex;flex-direction:column}
 .wb-note.open{opacity:1;visibility:visible;transform:translateY(0)}
 .wb-note-view{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .wb-note-view[hidden]{display:none}
-
 .wb-note-head{display:flex;align-items:center;gap:.35rem;padding:.5rem .55rem;border-bottom:1px solid var(--stroke);flex:none;min-height:44px;background:rgba(0,13,24,.35)}
 .wb-note-head-title{flex:1;display:flex;align-items:center;gap:.45rem;font-size:.78rem;font-weight:800;color:var(--gold);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-note-head-title i{font-size:.9em}
 .wb-note-head-actions{display:flex;gap:.25rem;flex:none}
-
 .wb-note-hbtn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);font-size:.78rem;cursor:pointer;transition:.2s;flex:none}
 .wb-note-hbtn:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
 .wb-note-hbtn.pin.active{color:var(--gold);background:var(--soft);border-color:var(--gold)}
 .wb-note-hbtn.del:hover{color:#ff8b8b;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
-
 .wb-note-title-input{flex:1;padding:.35rem .5rem;border-radius:8px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.78rem;font-weight:700;outline:none;min-width:0;transition:border-color .2s}
 .wb-note-title-input:focus{border-color:var(--gold);background:rgba(217,194,0,.04)}
 .wb-note-title-input::placeholder{color:var(--muted);font-weight:500}
-
 .wb-notes-list{flex:1;overflow-y:auto;padding:.4rem;display:flex;flex-direction:column;gap:.35rem;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
 .wb-notes-list::-webkit-scrollbar{width:5px}
 .wb-notes-list::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
-
 .wb-note-item{display:flex;align-items:center;gap:.35rem;padding:.45rem .55rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.2s;min-height:52px}
 .wb-note-item:hover{border-color:var(--gold);background:var(--soft)}
 .wb-note-item-main{flex:1;min-width:0;overflow:hidden}
@@ -331,16 +332,13 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-note-item-btn:hover{color:var(--gold);background:var(--soft);border-color:var(--gold)}
 .wb-note-item-btn.pin.active{color:var(--gold)}
 .wb-note-item-btn.del:hover{color:#ff8b8b;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}
-
 .wb-notes-empty{text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.76rem;line-height:1.9}
 .wb-notes-empty i{font-size:1.9rem;color:var(--gold);display:block;margin-bottom:.55rem;opacity:.6}
 .wb-notes-empty small{display:block;font-size:.64rem;opacity:.7;margin-top:.25rem}
-
 .wb-note-toolbar{display:flex;gap:.25rem;padding:.35rem .45rem;border-bottom:1px solid var(--stroke);flex:none;flex-wrap:wrap;background:rgba(0,13,24,.4)}
 .wb-note-tb-btn{width:32px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-size:.76rem;cursor:pointer;transition:.2s;flex:none}
 .wb-note-tb-btn:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
 .wb-note-tb-btn.active{background:var(--gold);color:#001830;border-color:var(--gold)}
-
 .wb-note-editor{flex:1;padding:.65rem .8rem;overflow-y:auto;color:var(--text);font-size:.82rem;line-height:1.9;outline:none;word-break:break-word;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
 .wb-note-editor::-webkit-scrollbar{width:5px}
 .wb-note-editor::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
@@ -360,7 +358,6 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-note-editor .nc-box.checked{background:var(--gold)}
 .wb-note-editor .nc-box.checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #001830;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .wb-note-editor .nc-row.checked-row > *:not(.nc-box){opacity:.55;text-decoration:line-through}
-
 .wb-note-save{flex:none;padding:.28rem .7rem;font-size:.6rem;color:var(--muted);text-align:center;border-top:1px solid var(--stroke);min-height:22px;opacity:0;transition:opacity .3s;font-weight:700}
 .wb-note-save.show{opacity:1;color:#7ddba0}
 
@@ -399,6 +396,76 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(40px);padding:.65rem 1.2rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-size:.78rem;font-weight:700;backdrop-filter:blur(16px);z-index:2000;opacity:0;pointer-events:none;transition:.5s;max-width:90vw;text-align:center}
 .wb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* Welcome Modal */
+.wb-welcome{position:fixed;inset:0;z-index:3000;background:rgba(0,6,12,.88);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s}
+.wb-welcome.show{opacity:1;visibility:visible;pointer-events:auto}
+.wb-welcome-card{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 2rem);overflow-y:auto;background:rgba(0,24,48,.96);border:1px solid rgba(217,194,0,.35);border-radius:24px;padding:2rem 1.5rem 1.5rem;box-shadow:0 40px 100px rgba(0,0,0,.85),0 0 70px rgba(217,194,0,.15);transform:scale(.94) translateY(20px);transition:transform .5s var(--ease-2);scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
+.wb-welcome.show .wb-welcome-card{transform:scale(1) translateY(0)}
+.wb-welcome-card::-webkit-scrollbar{width:6px}
+.wb-welcome-card::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
+.wb-welcome-top{text-align:center;margin-bottom:1.5rem}
+.wb-welcome-logo{width:64px;height:64px;margin:0 auto 1rem;border-radius:18px;background:linear-gradient(140deg,var(--gold),#8a7a00);display:grid;place-items:center;box-shadow:0 0 40px rgba(217,194,0,.45);overflow:hidden}
+.wb-welcome-logo img{width:68%;height:68%;object-fit:contain;filter:invert(1) brightness(.1)}
+.wb-welcome-eyebrow{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:.5rem}
+.wb-welcome-title{font-size:clamp(1.1rem,4vw,1.4rem);font-weight:900;letter-spacing:-.025em;line-height:1.45;margin-bottom:.4rem;background:linear-gradient(105deg,var(--gold),var(--gold-soft),var(--gold));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.wb-welcome-sub{font-size:.76rem;color:var(--muted);line-height:1.7}
+.wb-welcome-info{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.4rem}
+.wb-welcome-item{display:flex;gap:.65rem;padding:.75rem .85rem;background:rgba(255,255,255,.04);border:1px solid var(--stroke);border-radius:12px;align-items:flex-start}
+.wb-welcome-item > i{color:var(--gold);font-size:.95rem;flex:none;margin-top:.25rem}
+.wb-welcome-item p{font-size:.72rem;color:var(--muted);line-height:1.85;margin:0}
+.wb-welcome-install{background:rgba(217,194,0,.06);border-color:rgba(217,194,0,.28)}
+.wb-welcome-install > div{flex:1;min-width:0}
+.wb-welcome-install-btn{margin-top:.6rem;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.72rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);box-shadow:0 6px 20px rgba(217,194,0,.3)}
+.wb-welcome-install-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(217,194,0,.5);gap:.6rem}
+.wb-welcome-install-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.wb-welcome-cta{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.5rem;border-radius:99px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.9rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);box-shadow:0 10px 30px rgba(217,194,0,.35)}
+.wb-welcome-cta:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(217,194,0,.55);gap:.85rem}
+@media (max-width:480px){
+  .wb-welcome-card{padding:1.5rem 1.1rem 1.2rem;border-radius:20px}
+  .wb-welcome-logo{width:52px;height:52px;border-radius:14px}
+  .wb-welcome-title{font-size:1.05rem}
+  .wb-welcome-item p{font-size:.68rem}
+  .wb-welcome-cta{font-size:.82rem;padding:.9rem 1.2rem}
+}
+
+/* ═══ EDIT MODE ═══ */
+body.wb-edit-mode{padding-bottom:100px}
+body.wb-edit-mode .wb-main{padding-bottom:100px}
+.wb-edit-section{position:relative;border:2px dashed rgba(217,194,0,.4);border-radius:20px;margin:10px auto;max-width:1200px;padding:4px;transition:border-color .25s,background .25s}
+.wb-edit-section.dragging{opacity:.35}
+.wb-edit-section.drag-over{border-color:var(--gold);background:rgba(217,194,0,.06)}
+.wb-edit-section.hidden-section{opacity:.4;border-style:dotted}
+.wb-edit-controls{position:absolute;top:-16px;right:16px;display:flex;gap:4px;padding:4px 6px;background:#001830;border:1px solid rgba(217,194,0,.5);border-radius:10px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.wb-edit-controls button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--gold);font-size:.72rem;cursor:pointer;transition:.2s;padding:0}
+.wb-edit-controls button:hover{background:var(--soft);border-color:var(--gold)}
+.wb-edit-controls button:disabled{opacity:.3;cursor:not-allowed;background:transparent}
+.wb-edit-controls .drag{cursor:grab}
+.wb-edit-controls .drag:active{cursor:grabbing}
+.wb-edit-section-title{position:absolute;top:-16px;right:auto;left:16px;padding:4px 10px;background:#001830;border:1px solid rgba(217,194,0,.5);border-radius:10px;color:var(--gold);font-size:.68rem;font-weight:800;z-index:5;display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 200px);overflow:hidden;text-overflow:ellipsis}
+.wb-edit-section-title i{font-size:.85em}
+.wb-edit-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:6px;align-items:center;padding:8px 12px;background:rgba(0,24,48,.98);border:1px solid var(--gold);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.8);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
+.wb-edit-bar button{padding:7px 12px;border-radius:9px;font-size:.75rem;font-weight:800;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:.2s;font-family:inherit}
+.wb-edit-bar button:hover{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+.wb-edit-bar button:disabled{opacity:.4;cursor:not-allowed}
+.wb-edit-bar .save{background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-color:var(--gold)}
+.wb-edit-bar .save:hover{color:#001830}
+.wb-edit-bar .reset{color:#ff8b8b;border-color:rgba(255,107,107,.3)}
+.wb-edit-bar .autosave{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted);padding:0 6px;white-space:nowrap;cursor:pointer;user-select:none}
+.wb-edit-bar .autosave input{accent-color:var(--gold);cursor:pointer;width:14px;height:14px}
+.wb-edit-bar .divider{width:1px;height:20px;background:rgba(255,255,255,.1);flex:none}
+@keyframes wbEditFlash{0%,100%{box-shadow:0 0 0 rgba(217,194,0,0)}50%{box-shadow:0 0 40px rgba(217,194,0,.45)}}
+.wb-edit-flash{animation:wbEditFlash .6s ease}
+html.wb-simple .wb-edit-section,html.wb-simple .wb-edit-controls,html.wb-simple .wb-edit-bar{transition:none!important;animation:none!important}
+@media (max-width:640px){
+  .wb-edit-bar{padding:7px 8px;gap:4px;bottom:12px}
+  .wb-edit-bar button{padding:6px 8px;font-size:.68rem}
+  .wb-edit-bar .autosave{font-size:.62rem;padding:0 3px}
+  .wb-edit-controls{right:8px;padding:3px 4px}
+  .wb-edit-controls button{width:24px;height:24px;font-size:.66rem}
+  .wb-edit-section-title{left:8px;top:-14px;font-size:.6rem;padding:3px 8px;max-width:50%}
+  .wb-edit-section{margin:8px auto;border-radius:14px}
+}
+
 @media (max-width:640px){
   .to-top{bottom:16px;left:1rem;width:44px;height:44px}
   .music-btn{bottom:16px;right:1rem;width:44px;height:44px;border-radius:12px}
@@ -425,142 +492,20 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-body.about-open .to-top,
-body.about-open .wb-fab-note,
-body.about-open .music-btn,
-body.about-open .about-close,
-body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
+body.about-open .to-top,body.about-open .wb-fab-note,body.about-open .music-btn,body.about-open .about-close,body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
 body.about-open .to-top{opacity:1!important;transform:none!important}
-
-
-
-  /* ═══ Welcome Modal ═══ */
-.wb-welcome {
-  position: fixed; inset: 0; z-index: 3000;
-  background: rgba(0, 6, 12, 0.88);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  display: grid; place-items: center;
-  padding: 1rem;
-  opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity 0.45s var(--ease), visibility 0.45s;
-}
-.wb-welcome.show { opacity: 1; visibility: visible; pointer-events: auto; }
-
-.wb-welcome-card {
-  position: relative;
-  width: 100%; max-width: 480px;
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-  background: rgba(0, 24, 48, 0.96);
-  border: 1px solid rgba(217, 194, 0, 0.35);
-  border-radius: 24px;
-  padding: 2rem 1.5rem 1.5rem;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), 0 0 70px rgba(217, 194, 0, 0.15);
-  transform: scale(0.94) translateY(20px);
-  transition: transform 0.5s var(--ease-2);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(217, 194, 0, 0.4) transparent;
-}
-.wb-welcome.show .wb-welcome-card { transform: scale(1) translateY(0); }
-.wb-welcome-card::-webkit-scrollbar { width: 6px; }
-.wb-welcome-card::-webkit-scrollbar-thumb { background: rgba(217, 194, 0, 0.35); border-radius: 99px; }
-
-.wb-welcome-top { text-align: center; margin-bottom: 1.5rem; }
-.wb-welcome-logo {
-  width: 64px; height: 64px;
-  margin: 0 auto 1rem;
-  border-radius: 18px;
-  background: linear-gradient(140deg, var(--gold), #8a7a00);
-  display: grid; place-items: center;
-  box-shadow: 0 0 40px rgba(217, 194, 0, 0.45);
-  overflow: hidden;
-}
-.wb-welcome-logo img { width: 68%; height: 68%; object-fit: contain; filter: invert(1) brightness(0.1); }
-.wb-welcome-eyebrow {
-  display: inline-block;
-  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em;
-  color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem;
-}
-.wb-welcome-title {
-  font-size: clamp(1.1rem, 4vw, 1.4rem);
-  font-weight: 900; letter-spacing: -0.025em; line-height: 1.45;
-  margin-bottom: 0.4rem;
-  background: linear-gradient(105deg, var(--gold), var(--gold-soft), var(--gold));
-  background-size: 220% auto;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-  animation: shine 5s linear infinite;
-}
-.wb-welcome-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.7; }
-
-.wb-welcome-info { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.4rem; }
-.wb-welcome-item {
-  display: flex; gap: 0.65rem;
-  padding: 0.75rem 0.85rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
-  align-items: flex-start;
-}
-.wb-welcome-item > i { color: var(--gold); font-size: 0.95rem; flex: none; margin-top: 0.25rem; }
-.wb-welcome-item p { font-size: 0.72rem; color: var(--muted); line-height: 1.85; margin: 0; }
-
-.wb-welcome-install { background: rgba(217, 194, 0, 0.06); border-color: rgba(217, 194, 0, 0.28); }
-.wb-welcome-install > div { flex: 1; min-width: 0; }
-.wb-welcome-install-btn {
-  margin-top: 0.6rem;
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.5rem 1rem; border-radius: 99px;
-  background: linear-gradient(140deg, var(--gold), #8a7a00);
-  color: #001830; font-size: 0.72rem; font-weight: 800;
-  border: 0; cursor: pointer;
-  transition: 0.3s var(--ease);
-  box-shadow: 0 6px 20px rgba(217, 194, 0, 0.3);
-}
-.wb-welcome-install-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(217, 194, 0, 0.5); gap: 0.6rem; }
-.wb-welcome-install-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-.wb-welcome-cta {
-  width: 100%;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  padding: 1rem 1.5rem; border-radius: 99px;
-  background: linear-gradient(140deg, var(--gold), #8a7a00);
-  color: #001830; font-size: 0.9rem; font-weight: 800;
-  border: 0; cursor: pointer;
-  transition: 0.3s var(--ease);
-  box-shadow: 0 10px 30px rgba(217, 194, 0, 0.35);
-}
-.wb-welcome-cta:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(217, 194, 0, 0.55); gap: 0.85rem; }
-
-@media (max-width: 480px) {
-  .wb-welcome-card { padding: 1.5rem 1.1rem 1.2rem; border-radius: 20px; }
-  .wb-welcome-logo { width: 52px; height: 52px; border-radius: 14px; }
-  .wb-welcome-title { font-size: 1.05rem; }
-  .wb-welcome-item p { font-size: 0.68rem; }
-  .wb-welcome-cta { font-size: 0.82rem; padding: 0.9rem 1.2rem; }
-}
-
-  
 </style>
 </head>
 <body>
 
-
-  
-
-<!-- Welcome Modal — first visit only -->
 <div class="wb-welcome" id="wbWelcome" hidden>
   <div class="wb-welcome-card">
     <div class="wb-welcome-top">
-      <div class="wb-welcome-logo">
-        <img src="img/20261011_025918.ico" alt="">
-      </div>
+      <div class="wb-welcome-logo"><img src="img/20261011_025918.ico" alt=""></div>
       <span class="wb-welcome-eyebrow">میزکار شخصی</span>
       <h1 class="wb-welcome-title">به وب‌اپلیکیشن مهدی‌مجاهد خوش‌آمدید</h1>
       <p class="wb-welcome-sub">ابزارهای کاربردی، یک‌جا و همیشه در دسترس</p>
     </div>
-
     <div class="wb-welcome-info">
       <div class="wb-welcome-item">
         <i class="fa-solid fa-circle-info"></i>
@@ -575,25 +520,16 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
         <div>
           <p>برای اینکه همیشه بتوانید از امکانات سایت استفاده کنید، ابزار را نصب کنید.</p>
           <button type="button" class="wb-welcome-install-btn" id="wbWelcomeInstallBtn">
-            <i class="fa-solid fa-download"></i>
-            <span>نصب روی دستگاه</span>
+            <i class="fa-solid fa-download"></i><span>نصب روی دستگاه</span>
           </button>
         </div>
       </div>
     </div>
-
     <button type="button" class="wb-welcome-cta" id="wbWelcomeCta">
-      <span>شروع‌کار در میزکار</span>
-      <i class="fa-solid fa-arrow-left"></i>
+      <span>شروع‌کار در میزکار</span><i class="fa-solid fa-arrow-left"></i>
     </button>
   </div>
 </div>
-
-
-
-
-  
-  
 
 <div class="bg-layer">
   <div class="aurora a"></div>
@@ -634,7 +570,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
 
 <main class="wb-main">
 
-  <section class="wb-hero">
+  <section class="wb-hero" data-section-id="hero" data-section-title="ساعت و تاریخ" data-section-icon="fa-clock">
     <div class="wb-hero-card">
       <div class="wb-greet">
         <span class="wb-greet-text" id="greetText">سلام</span>
@@ -694,7 +630,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="wb-section">
+  <section class="wb-section" data-section-id="prayer" data-section-title="اوقات شرعی" data-section-icon="fa-mosque">
     <div class="wb-prayer-card">
       <div class="wb-prayer-head">
         <h2><i class="fa-solid fa-mosque"></i> اوقات شرعی</h2>
@@ -717,7 +653,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="wb-section">
+  <section class="wb-section" data-section-id="recent" data-section-title="ابزارهای اخیر" data-section-icon="fa-clock-rotate-left">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-clock-rotate-left"></i> ابزارهای اخیر</h2>
       <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
@@ -725,7 +661,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     <div class="wb-hscroll" id="recentGrid"></div>
   </section>
 
-  <section class="wb-section">
+  <section class="wb-section" data-section-id="favorites" data-section-title="مورد علاقه‌ها" data-section-icon="fa-star">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-star"></i> مورد علاقه‌ها</h2>
       <a href="tools.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
@@ -733,7 +669,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     <div class="wb-hscroll" id="favGrid"></div>
   </section>
 
-  <section class="wb-cta">
+  <section class="wb-cta" data-section-id="cta" data-section-title="همه ابزارها" data-section-icon="fa-toolbox">
     <a href="tools.html" class="wb-cta-btn">
       <i class="fa-solid fa-toolbox"></i>
       <span>همه ابزارها</span>
@@ -741,7 +677,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </a>
   </section>
 
-  <section class="wb-section" id="blogSection">
+  <section class="wb-section" id="blogSection" data-section-id="blog" data-section-title="آخرین مطلب وبلاگ" data-section-icon="fa-feather-pointed">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-feather-pointed"></i> آخرین مطلب وبلاگ</h2>
       <a href="blog.html" class="wb-section-more">همه <i class="fa-solid fa-arrow-left"></i></a>
@@ -751,7 +687,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="wb-section">
+  <section class="wb-section" data-section-id="about" data-section-title="درباره من" data-section-icon="fa-user">
     <div class="wb-about-card" id="aboutCard">
       <div class="wb-about-content">
         <span class="wb-about-eyebrow">درباره من</span>
@@ -769,7 +705,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="wb-quote-section">
+  <section class="wb-quote-section" data-section-id="quote" data-section-title="جمله روز" data-section-icon="fa-quote-right">
     <div class="wb-quote">
       <i class="fa-solid fa-quote-right"></i>
       <p id="quoteText">در حال بارگذاری...</p>
@@ -777,7 +713,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="wb-keys">
+  <section class="wb-keys" data-section-id="keys" data-section-title="کلیدهای میانبر" data-section-icon="fa-keyboard">
     <span class="wb-key"><kbd>T</kbd> ابزارها</span>
     <span class="wb-key"><kbd>B</kbd> وبلاگ</span>
     <span class="wb-key"><kbd>A</kbd> درباره</span>
@@ -818,6 +754,14 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
       <label>حالت ساده (برای دستگاه‌های ضعیف)</label>
       <button class="wb-toggle" id="simpleToggle" aria-label="حالت ساده"></button>
     </div>
+    <div class="wb-setting-row">
+      <label>شخصی‌سازی صفحه</label>
+      <button class="wb-settings-action" id="openEditModeBtn"><i class="fa-solid fa-sliders"></i> ویرایش</button>
+    </div>
+    <div class="wb-setting-row">
+      <label>نصب وب‌اپلیکیشن</label>
+      <button class="wb-settings-action" id="settingsInstallBtn"><i class="fa-solid fa-download"></i> بررسی...</button>
+    </div>
   </div>
 </div>
 
@@ -840,7 +784,6 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
     </div>
     <div class="wb-notes-list" id="noteList"></div>
   </div>
-
   <div class="wb-note-view" id="noteViewEditor" hidden>
     <div class="wb-note-head">
       <button class="wb-note-hbtn" id="noteBackBtn" title="بازگشت به لیست" aria-label="بازگشت به لیست"><i class="fa-solid fa-arrow-right"></i></button>
@@ -866,9 +809,7 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
   <div class="wb-ai-head">
     <span class="wb-ai-head-title"><i class="fa-solid fa-robot"></i> دستیار هوشمند</span>
     <div class="wb-ai-head-actions">
-      <button class="wb-ai-clear" id="aiClear" title="حذف تاریخچه" aria-label="حذف تاریخچه">
-        <i class="fa-solid fa-trash-can"></i>
-      </button>
+      <button class="wb-ai-clear" id="aiClear" title="حذف تاریخچه" aria-label="حذف تاریخچه"><i class="fa-solid fa-trash-can"></i></button>
       <button class="wb-ai-close" id="aiClose" title="بستن" aria-label="بستن">✕</button>
     </div>
   </div>
@@ -957,13 +898,6 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-
-
-
-
-
-  
-
 /* PWA Install — shared API */
 (function(){
   const btn = document.getElementById('installBtn');
@@ -980,7 +914,6 @@ function toast(msg) {
   let installMode = 'none';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
-  // ── API عمومی ──
   window.__wbIsInstalled = () => isStandalone || wasInstalled;
   window.__wbCanInstall = () => installMode === 'prompt' || installMode === 'ios';
 
@@ -1056,20 +989,16 @@ function toast(msg) {
   });
 })();
 
-
-  
-/* Welcome Modal — first visit only */
+/* Welcome Modal */
 (function(){
   const KEY = 'wb_welcome_seen_v1';
   const wrap = $('#wbWelcome');
   if (!wrap) return;
 
-  // اگر قبلاً دیده، هیچ کاری نکن
   let seen = false;
   try { seen = localStorage.getItem(KEY) === '1'; } catch(e){}
   if (seen) return;
 
-  // نمایش با کمی تأخیر برای جلوگیری از پرش
   setTimeout(() => {
     wrap.hidden = false;
     requestAnimationFrame(() => wrap.classList.add('show'));
@@ -1093,13 +1022,10 @@ function toast(msg) {
     if (e.key === 'Escape' && wrap.classList.contains('show')) close();
   });
 
-  // مدیریت دکمه نصب
   if (installBtn && installWrap) {
-    // اگر قبلاً نصب شده، بخش نصب را پنهان کن
     if (typeof window.__wbIsInstalled === 'function' && window.__wbIsInstalled()) {
       installWrap.style.display = 'none';
     } else if (typeof window.__wbCanInstall === 'function' && !window.__wbCanInstall()) {
-      // فعلاً امکان نصب نیست، مخفی نگه دار تا رویداد بیاید
       installBtn.style.display = 'none';
       window.addEventListener('wb-install-available', () => {
         installBtn.style.display = '';
@@ -1125,14 +1051,6 @@ function toast(msg) {
   }
 })();
 
-
-
-
-
-
-  
-
-  
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -1531,7 +1449,7 @@ function toast(msg) {
   })();
 })();
 
-/* ═══ AI CHAT ═══ */
+/* AI CHAT */
 (function(){
   const FAB = $('#aiBtn');
   const panel = $('#aiPanel');
@@ -1545,7 +1463,6 @@ function toast(msg) {
   if (!FAB || !panel || !messagesEl || !inputEl || !sendBtn) return;
 
   const isDesktopAI = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-
   const HISTORY_KEY = 'wb_ai_history';
   const PROVIDER_STORE = 'wb_ai_last_provider';
   const TIMEOUT_MS = 15000;
@@ -1757,7 +1674,7 @@ function toast(msg) {
   });
 })();
 
-/* ═══ NOTES ═══ */
+/* NOTES */
 (function(){
   const btn = $('#noteBtn');
   const panel = $('#notePanel');
@@ -1781,7 +1698,6 @@ function toast(msg) {
   const tbCheck = $('#noteTbCheck');
 
   const isDesktopNote = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-
   const LS_NOTES = 'wb_notes_v1';
   const LS_CURRENT = 'wb_notes_current_v1';
 
@@ -1790,9 +1706,7 @@ function toast(msg) {
   let saveTimer = null;
   let savedRange = null;
 
-  function uid() {
-    return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-  }
+  function uid() { return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
   function gregToJalali(gy, gm, gd) {
     const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
     let jy = (gy <= 1600) ? 0 : 979;
@@ -1833,14 +1747,10 @@ function toast(msg) {
       if (raw) notes = JSON.parse(raw) || [];
       if (!Array.isArray(notes)) notes = [];
     } catch(e) { notes = []; }
-    try {
-      currentId = localStorage.getItem(LS_CURRENT) || null;
-    } catch(e) { currentId = null; }
+    try { currentId = localStorage.getItem(LS_CURRENT) || null; } catch(e) { currentId = null; }
     if (currentId && !notes.some(n => n.id === currentId)) currentId = null;
   }
-  function saveNotes() {
-    try { localStorage.setItem(LS_NOTES, JSON.stringify(notes)); } catch(e){}
-  }
+  function saveNotes() { try { localStorage.setItem(LS_NOTES, JSON.stringify(notes)); } catch(e){} }
   function setCurrent(id) {
     currentId = id;
     try {
@@ -1848,9 +1758,7 @@ function toast(msg) {
       else localStorage.removeItem(LS_CURRENT);
     } catch(e){}
   }
-  function getCurrent() {
-    return currentId ? notes.find(n => n.id === currentId) : null;
-  }
+  function getCurrent() { return currentId ? notes.find(n => n.id === currentId) : null; }
 
   function sortedNotes() {
     return [...notes].sort((a, b) => {
@@ -1861,12 +1769,7 @@ function toast(msg) {
   function renderList() {
     const list = sortedNotes();
     if (!list.length) {
-      listEl.innerHTML = `
-        <div class="wb-notes-empty">
-          <i class="fa-solid fa-note-sticky"></i>
-          <div>هنوز یادداشتی نداری</div>
-          <small>روی دکمهٔ «+» بزن تا شروع کنی</small>
-        </div>`;
+      listEl.innerHTML = `<div class="wb-notes-empty"><i class="fa-solid fa-note-sticky"></i><div>هنوز یادداشتی نداری</div><small>روی دکمهٔ «+» بزن تا شروع کنی</small></div>`;
       return;
     }
     listEl.innerHTML = list.map(n => {
@@ -1874,30 +1777,21 @@ function toast(msg) {
       const rawPreview = stripHtml(n.content || '');
       const preview = esc(rawPreview.slice(0, 80) || 'خالی...');
       const dt = fmtDate(n.updatedAt || n.createdAt || Date.now());
-      return `
-        <div class="wb-note-item" data-id="${esc(n.id)}">
-          <div class="wb-note-item-main">
-            <div class="wb-note-item-title">${title}</div>
-            <div class="wb-note-item-preview">${preview}</div>
-            <div class="wb-note-item-date"><i class="fa-regular fa-clock"></i> ${dt}</div>
-          </div>
-          <div class="wb-note-item-actions">
-            <button class="wb-note-item-btn pin ${n.pinned ? 'active' : ''}" data-act="pin" title="${n.pinned ? 'برداشتن سنجاق' : 'سنجاق'}">
-              <i class="fa-solid fa-thumbtack"></i>
-            </button>
-            <button class="wb-note-item-btn del" data-act="del" title="حذف">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </div>
-        </div>`;
+      return `<div class="wb-note-item" data-id="${esc(n.id)}">
+        <div class="wb-note-item-main">
+          <div class="wb-note-item-title">${title}</div>
+          <div class="wb-note-item-preview">${preview}</div>
+          <div class="wb-note-item-date"><i class="fa-regular fa-clock"></i> ${dt}</div>
+        </div>
+        <div class="wb-note-item-actions">
+          <button class="wb-note-item-btn pin ${n.pinned ? 'active' : ''}" data-act="pin" title="${n.pinned ? 'برداشتن سنجاق' : 'سنجاق'}"><i class="fa-solid fa-thumbtack"></i></button>
+          <button class="wb-note-item-btn del" data-act="del" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </div>`;
     }).join('');
   }
 
-  function showList() {
-    viewList.hidden = false;
-    viewEditor.hidden = true;
-    renderList();
-  }
+  function showList() { viewList.hidden = false; viewEditor.hidden = true; renderList(); }
   function showEditor(note) {
     viewList.hidden = true;
     viewEditor.hidden = false;
@@ -1907,7 +1801,6 @@ function toast(msg) {
     updateEditorPlaceholder();
     updatePinBtn();
   }
-
   function updateEditorPlaceholder() {
     if (editorIsEmpty()) editorEl.classList.add('show-placeholder');
     else editorEl.classList.remove('show-placeholder');
@@ -1920,28 +1813,19 @@ function toast(msg) {
   }
 
   function createNote() {
-    const note = {
-      id: uid(),
-      title: '',
-      content: '',
-      pinned: false,
-      createdAt: Date.now(),
-      updatedAt: Date.now()
-    };
+    const note = { id: uid(), title: '', content: '', pinned: false, createdAt: Date.now(), updatedAt: Date.now() };
     notes.push(note);
     saveNotes();
     setCurrent(note.id);
     showEditor(note);
     if (isDesktopNote) setTimeout(() => titleInput.focus(), 120);
   }
-
   function openNote(id) {
     const n = notes.find(x => x.id === id);
     if (!n) { setCurrent(null); showList(); return; }
     setCurrent(id);
     showEditor(n);
   }
-
   function togglePin(id) {
     const n = notes.find(x => x.id === id);
     if (!n) return;
@@ -1952,20 +1836,14 @@ function toast(msg) {
     if (id === currentId) updatePinBtn();
     toast(n.pinned ? 'سنجاق شد ✦' : 'سنجاق برداشته شد');
   }
-
   function deleteNote(id) {
     if (!confirm('این یادداشت حذف بشه؟')) return;
     notes = notes.filter(n => n.id !== id);
     saveNotes();
-    if (id === currentId) {
-      setCurrent(null);
-      showList();
-    } else {
-      renderList();
-    }
+    if (id === currentId) { setCurrent(null); showList(); }
+    else { renderList(); }
     toast('یادداشت حذف شد');
   }
-
   function saveCurrentNote(silent) {
     const n = getCurrent();
     if (!n) return;
@@ -1980,10 +1858,7 @@ function toast(msg) {
       saveTimer = setTimeout(() => saveIndicator.classList.remove('show'), 1500);
     }
   }
-  function scheduleSave() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => saveCurrentNote(false), 400);
-  }
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveCurrentNote(false), 400); }
 
   function openPanel() {
     panel.classList.add('open');
@@ -2002,9 +1877,8 @@ function toast(msg) {
   }
 
   btn.addEventListener('click', () => {
-    if (panel.classList.contains('open')) {
-      closePanel();
-    } else {
+    if (panel.classList.contains('open')) { closePanel(); }
+    else {
       const aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn');
       if (aiPanel && aiPanel.classList.contains('open')) {
         aiPanel.classList.remove('open');
@@ -2015,10 +1889,8 @@ function toast(msg) {
       openPanel();
     }
   });
-
   closeBtn.addEventListener('click', closePanel);
   newBtn.addEventListener('click', createNote);
-
   backBtn.addEventListener('click', () => {
     clearTimeout(saveTimer);
     saveCurrentNote(true);
@@ -2042,15 +1914,10 @@ function toast(msg) {
   });
 
   titleInput.addEventListener('input', scheduleSave);
-  editorEl.addEventListener('input', () => {
-    updateEditorPlaceholder();
-    scheduleSave();
-  });
-
+  editorEl.addEventListener('input', () => { updateEditorPlaceholder(); scheduleSave(); });
   pinBtn.addEventListener('click', () => { if (currentId) togglePin(currentId); });
   delBtn.addEventListener('click', () => { if (currentId) deleteNote(currentId); });
 
-  /* ─── Selection ─── */
   function saveSel() {
     try {
       const sel = window.getSelection();
@@ -2059,7 +1926,6 @@ function toast(msg) {
       }
     } catch(e){}
   }
-
   editorEl.addEventListener('mouseup', saveSel);
   editorEl.addEventListener('touchend', saveSel);
   editorEl.addEventListener('keyup', saveSel);
@@ -2090,7 +1956,6 @@ function toast(msg) {
       sel.addRange(r);
     } catch(e){}
   }
-
   function runCommand(cmd, value) {
     ensureEditorReady();
     try { document.execCommand('styleWithCSS', false, false); } catch(e){}
@@ -2105,17 +1970,11 @@ function toast(msg) {
     if (!b) return;
     b.addEventListener('mousedown', (e) => e.preventDefault());
   });
-
   if (tbHead) tbHead.addEventListener('click', (e) => { e.preventDefault(); runCommand('formatBlock', 'h3'); });
   if (tbBold) tbBold.addEventListener('click', (e) => { e.preventDefault(); runCommand('bold'); });
   if (tbBul) tbBul.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertUnorderedList'); });
   if (tbNum) tbNum.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertOrderedList'); });
-  if (tbCheck) tbCheck.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleChecklist();
-    saveSel();
-    scheduleSave();
-  });
+  if (tbCheck) tbCheck.addEventListener('click', (e) => { e.preventDefault(); toggleChecklist(); saveSel(); scheduleSave(); });
 
   function updateTbState() {
     try {
@@ -2124,20 +1983,16 @@ function toast(msg) {
     } catch(e){}
   }
 
-  /* ─── Checklist helpers ─── */
   function getChecklistRowFromSelection() {
     const sel = window.getSelection();
     if (!sel.rangeCount) return null;
     let node = sel.anchorNode;
     while (node && node !== editorEl) {
-      if (node.nodeType === 1 && node.classList && node.classList.contains('nc-row')) {
-        return node;
-      }
+      if (node.nodeType === 1 && node.classList && node.classList.contains('nc-row')) return node;
       node = node.parentNode;
     }
     return null;
   }
-
   function getDirectBlockFromSelection() {
     const sel = window.getSelection();
     if (!sel.rangeCount) return null;
@@ -2149,42 +2004,31 @@ function toast(msg) {
     }
     return null;
   }
-
   function makeChecklistBox() {
     const box = document.createElement('span');
     box.className = 'nc-box';
     box.contentEditable = 'false';
     return box;
   }
-
   function convertBlockToChecklist(block) {
     const row = document.createElement('div');
     row.className = 'nc-row';
     row.appendChild(makeChecklistBox());
     while (block.firstChild) row.appendChild(block.firstChild);
-
-    // پاکسازی: اگر فقط BR داشت، تبدیل به nbsp کن
-    if (!row.lastChild || row.lastChild === row.firstChild) {
-      row.appendChild(document.createTextNode('\u00A0'));
-    } else if (row.lastChild.nodeType === 1 && row.lastChild.tagName === 'BR') {
+    if (!row.lastChild || row.lastChild === row.firstChild) row.appendChild(document.createTextNode('\u00A0'));
+    else if (row.lastChild.nodeType === 1 && row.lastChild.tagName === 'BR') {
       row.removeChild(row.lastChild);
       row.appendChild(document.createTextNode('\u00A0'));
     }
-
     const firstText = row.firstChild && row.firstChild.nextSibling;
     if (firstText && firstText.nodeType === 3) {
       firstText.textContent = firstText.textContent.replace(/^\u00A0+/, '');
       if (!firstText.textContent) firstText.textContent = '\u00A0';
     }
-
     block.parentNode.replaceChild(row, block);
-
     const r = document.createRange();
-    if (row.lastChild && row.lastChild.nodeType === 3) {
-      r.setStart(row.lastChild, row.lastChild.textContent.length);
-    } else {
-      r.setStart(row, row.childNodes.length);
-    }
+    if (row.lastChild && row.lastChild.nodeType === 3) r.setStart(row.lastChild, row.lastChild.textContent.length);
+    else r.setStart(row, row.childNodes.length);
     r.collapse(true);
     const sel = window.getSelection();
     sel.removeAllRanges();
@@ -2192,42 +2036,29 @@ function toast(msg) {
     updateEditorPlaceholder();
     return row;
   }
-
   function removeChecklistRow(row) {
     const div = document.createElement('div');
     Array.from(row.childNodes).forEach(child => {
       if (child.nodeType === 1 && child.classList && child.classList.contains('nc-box')) return;
       div.appendChild(child);
     });
-
-    if (div.firstChild && div.firstChild.nodeType === 3) {
-      div.firstChild.textContent = div.firstChild.textContent.replace(/^\u00A0+/, '');
-    }
-    if (!div.textContent.trim() && !div.querySelector('*')) {
-      div.innerHTML = '<br>';
-    }
-
+    if (div.firstChild && div.firstChild.nodeType === 3) div.firstChild.textContent = div.firstChild.textContent.replace(/^\u00A0+/, '');
+    if (!div.textContent.trim() && !div.querySelector('*')) div.innerHTML = '<br>';
     row.parentNode.replaceChild(div, row);
-
     const r = document.createRange();
-    if (div.firstChild && div.firstChild.nodeType === 3) {
-      r.setStart(div.firstChild, 0);
-    } else {
-      r.setStart(div, 0);
-    }
+    if (div.firstChild && div.firstChild.nodeType === 3) r.setStart(div.firstChild, 0);
+    else r.setStart(div, 0);
     r.collapse(true);
     const sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(r);
     updateEditorPlaceholder();
   }
-
   function insertNewChecklistRow(afterBlock) {
     const row = document.createElement('div');
     row.className = 'nc-row';
     row.appendChild(makeChecklistBox());
     row.appendChild(document.createTextNode('\u00A0'));
-
     if (afterBlock && afterBlock.parentNode === editorEl) {
       afterBlock.parentNode.insertBefore(row, afterBlock.nextSibling);
     } else {
@@ -2237,14 +2068,9 @@ function toast(msg) {
           const range = sel.getRangeAt(0);
           range.deleteContents();
           range.insertNode(row);
-        } catch(e) {
-          editorEl.appendChild(row);
-        }
-      } else {
-        editorEl.appendChild(row);
-      }
+        } catch(e) { editorEl.appendChild(row); }
+      } else { editorEl.appendChild(row); }
     }
-
     const r = document.createRange();
     r.setStart(row, row.childNodes.length);
     r.collapse(true);
@@ -2254,18 +2080,10 @@ function toast(msg) {
     updateEditorPlaceholder();
     return row;
   }
-
   function toggleChecklist() {
     ensureEditorReady();
-
-    // ۱. داخل چک‌لیست → حذفش کن
     const currentRow = getChecklistRowFromSelection();
-    if (currentRow) {
-      removeChecklistRow(currentRow);
-      return;
-    }
-
-    // ۲. داخل پاراگراف عادی → تبدیلش کن
+    if (currentRow) { removeChecklistRow(currentRow); return; }
     const block = getDirectBlockFromSelection();
     if (block) {
       if (block.tagName === 'UL' || block.tagName === 'OL' || /^H[1-6]$/.test(block.tagName)) {
@@ -2275,12 +2093,9 @@ function toast(msg) {
       }
       return;
     }
-
-    // ۳. ادیتور خالی → چک‌لیست جدید
     insertNewChecklistRow();
   }
 
-  /* ─── Checklist click toggle ─── */
   editorEl.addEventListener('click', (e) => {
     const box = e.target.closest('.nc-box');
     if (box && editorEl.contains(box)) {
@@ -2292,7 +2107,6 @@ function toast(msg) {
     }
   });
 
-  /* ─── Enter within checklist ─── */
   editorEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.shiftKey) return;
     const sel = window.getSelection();
@@ -2307,7 +2121,6 @@ function toast(msg) {
     e.preventDefault();
     const rowText = (inRow.textContent || '').replace(/[\s\u00A0]+/g, '').trim();
     if (!rowText) {
-      // خروج از چک‌لیست
       const div = document.createElement('div');
       div.innerHTML = '<br>';
       inRow.parentNode.replaceChild(div, inRow);
@@ -2320,7 +2133,6 @@ function toast(msg) {
       scheduleSave();
       return;
     }
-    // چک‌لیست جدید
     const newRow = document.createElement('div');
     newRow.className = 'nc-row';
     newRow.appendChild(makeChecklistBox());
@@ -2344,7 +2156,7 @@ function toast(msg) {
   loadState();
 })();
 
-/* ═══ TOOLS ═══ */
+/* TOOLS */
 (function(){
   const RECENT_KEY = 'workbench_recent';
   const META_KEY = 'workbench_tools_meta';
@@ -2386,22 +2198,15 @@ function toast(msg) {
 
   const recentGrid = $('#recentGrid');
   const favGrid = $('#favGrid');
-
   if (recentGrid) {
     const items = recent.slice(0, 12).map(id => metaIndex[id]).filter(Boolean);
-    if (!items.length) {
-      recentGrid.innerHTML = `<div class="wb-empty"><i class="fa-solid fa-compass"></i>هنوز هیچ ابزاری استفاده نکردی!<br>اولین بار که ابزاری رو باز کنی، اینجا لیست می‌شه.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
-    } else {
-      recentGrid.innerHTML = items.map(card).join('');
-    }
+    if (!items.length) recentGrid.innerHTML = `<div class="wb-empty"><i class="fa-solid fa-compass"></i>هنوز هیچ ابزاری استفاده نکردی!<br>اولین بار که ابزاری رو باز کنی، اینجا لیست می‌شه.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
+    else recentGrid.innerHTML = items.map(card).join('');
   }
   if (favGrid) {
     const all = favs.map(id => metaIndex[id]).filter(Boolean);
-    if (!all.length) {
-      favGrid.innerHTML = `<div class="wb-empty"><i class="fa-regular fa-star"></i>هنوز ابزاری رو ستاره نکردی.<br>توی جعبه ابزار روی ستاره بزن تا اینجا بیاد.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
-    } else {
-      favGrid.innerHTML = all.map(card).join('');
-    }
+    if (!all.length) favGrid.innerHTML = `<div class="wb-empty"><i class="fa-regular fa-star"></i>هنوز ابزاری رو ستاره نکردی.<br>توی جعبه ابزار روی ستاره بزن تا اینجا بیاد.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
+    else favGrid.innerHTML = all.map(card).join('');
   }
 
   if (!isSimple()) {
@@ -2442,7 +2247,6 @@ function toast(msg) {
 (function(){
   const container = $('#latestPost');
   if (!container) return;
-
   const script = document.createElement('script');
   script.src = 'posts.js';
   script.onload = function() {
@@ -2615,6 +2419,492 @@ function toast(msg) {
   });
 })();
 
+/* Install button in Settings */
+(function(){
+  const btn = document.getElementById('settingsInstallBtn');
+  if (!btn) return;
+
+  async function refresh() {
+    btn.disabled = false;
+    btn.classList.remove('installed');
+    btn.innerHTML = '<i class="fa-solid fa-download"></i> بررسی...';
+
+    let status = 'unavailable';
+    if (window.matchMedia('(display-mode: standalone)').matches) status = 'installed';
+    else if (window.navigator.standalone === true) status = 'installed';
+    else if ('getInstalledRelatedApps' in navigator) {
+      try {
+        const apps = await navigator.getInstalledRelatedApps();
+        if (apps && apps.length > 0) status = 'installed';
+      } catch(e){}
+    }
+
+    if (status !== 'installed') {
+      if (window.__wbCanInstall && window.__wbCanInstall()) status = 'available';
+      else if (/iPad|iPhone|iPod/.test(navigator.userAgent)) status = 'ios';
+    }
+
+    if (status === 'installed') {
+      btn.classList.add('installed');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> نصب شده';
+    } else if (status === 'available') {
+      btn.innerHTML = '<i class="fa-solid fa-download"></i> نصب کن';
+    } else if (status === 'ios') {
+      btn.innerHTML = '<i class="fa-brands fa-apple"></i> راهنمای نصب';
+    } else {
+      btn.innerHTML = '<i class="fa-solid fa-circle-info"></i> راهنما';
+    }
+    btn.dataset.status = status;
+  }
+
+  const settingsPanel = document.getElementById('settingsPanel');
+  if (settingsPanel) {
+    const observer = new MutationObserver(() => {
+      if (settingsPanel.classList.contains('open')) refresh();
+    });
+    observer.observe(settingsPanel, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.addEventListener('wb-install-available', refresh);
+
+  btn.addEventListener('click', async () => {
+    const status = btn.dataset.status;
+    if (status === 'installed') return;
+
+    if (status === 'available' && window.__wbInstallPrompt) {
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال نصب...';
+      const result = await window.__wbInstallPrompt();
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      if (result === 'accepted' || result === 'installed') {
+        toast('ابزار نصب شد ✦');
+        refresh();
+      }
+    } else if (status === 'ios') {
+      toast('در Safari: دکمه Share → Add to Home Screen');
+    } else {
+      toast('از منوی مرورگر «نصب» یا «Add to Home Screen» را بزنید');
+    }
+  });
+
+  refresh();
+})();
+
+/* PERSONALIZATION — Layout Customization */
+(function(){
+  const LS_KEY = 'wb_layout_v1';
+  const main = document.querySelector('.wb-main');
+  if (!main) return;
+
+  // Auto-discover all sections by data-section-id attribute
+  // To add a new section: <section data-section-id="myid" data-section-title="..." data-section-icon="fa-...">
+  // It will be automatically added to the customization system
+  const KNOWN_TITLES = { hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر', favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ', about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر' };
+  const KNOWN_ICONS = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left', favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed', about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard' };
+
+  let state = { version: 1, order: [], hidden: [] };
+  let editSnapshot = null;
+  let inEdit = false;
+  let autoSave = false;
+  const undoStack = [];
+  const redoStack = [];
+  let dragSourceId = null;
+  let editBar = null;
+
+  function getAllSections() {
+    const list = [];
+    main.querySelectorAll('[data-section-id]').forEach(el => {
+      const id = el.getAttribute('data-section-id');
+      if (!id) return;
+      let title = el.getAttribute('data-section-title');
+      if (!title) {
+        const h2 = el.querySelector('h2');
+        if (h2 && h2.textContent.trim()) title = h2.textContent.trim();
+      }
+      if (!title) title = KNOWN_TITLES[id] || id;
+      const icon = el.getAttribute('data-section-icon') || KNOWN_ICONS[id] || 'fa-square';
+      list.push({ id, title, icon, el });
+    });
+    return list;
+  }
+
+  function migrateLayout() {
+    const all = getAllSections();
+    const ids = all.map(s => s.id);
+    let stored = null;
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch(e){}
+
+    if (!stored || stored.version !== 1) {
+      state = { version: 1, order: ids.slice(), hidden: [] };
+      return;
+    }
+
+    const order = (stored.order || []).filter(id => ids.includes(id));
+    const hidden = (stored.hidden || []).filter(id => ids.includes(id) && !order.includes(id));
+    for (const id of ids) {
+      if (!order.includes(id)) order.push(id);
+    }
+    state = { version: 1, order, hidden };
+  }
+
+  function saveLayout() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  function applyLayout() {
+    const all = getAllSections();
+    const map = {};
+    all.forEach(s => { map[s.id] = s.el; });
+
+    let prev = null;
+    const place = (el) => {
+      if (prev) {
+        if (prev.nextSibling !== el) main.insertBefore(el, prev.nextSibling);
+      } else {
+        if (main.firstChild !== el) main.insertBefore(el, main.firstChild);
+      }
+      prev = el;
+    };
+
+    state.order.forEach(id => { if (map[id]) place(map[id]); });
+    state.hidden.forEach(id => { if (map[id]) place(map[id]); });
+
+    all.forEach(s => {
+      const isHidden = state.hidden.includes(s.id);
+      if (inEdit) {
+        s.el.classList.toggle('hidden-section', isHidden);
+        s.el.style.display = '';
+      } else {
+        s.el.style.display = isHidden ? 'none' : '';
+        s.el.classList.remove('hidden-section');
+      }
+    });
+
+    if (autoSave && inEdit) saveLayout();
+    updateEditBarState();
+  }
+
+  function flashSection(id) {
+    const el = main.querySelector('[data-section-id="' + id + '"]');
+    if (!el) return;
+    el.classList.add('wb-edit-flash');
+    setTimeout(() => el.classList.remove('wb-edit-flash'), 650);
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    if (undoStack.length > 20) undoStack.shift();
+    redoStack.length = 0;
+    updateEditBarState();
+  }
+
+  function moveUp(id) {
+    const i = state.order.indexOf(id);
+    if (i <= 0) return;
+    pushUndo();
+    [state.order[i-1], state.order[i]] = [state.order[i], state.order[i-1]];
+    applyLayout();
+    flashSection(id);
+  }
+  function moveDown(id) {
+    const i = state.order.indexOf(id);
+    if (i < 0 || i >= state.order.length - 1) return;
+    pushUndo();
+    [state.order[i+1], state.order[i]] = [state.order[i], state.order[i+1]];
+    applyLayout();
+    flashSection(id);
+  }
+  function hideSection(id) {
+    if (state.hidden.includes(id)) return;
+    pushUndo();
+    state.order = state.order.filter(x => x !== id);
+    state.hidden.push(id);
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function restoreSection(id) {
+    if (!state.hidden.includes(id)) return;
+    pushUndo();
+    state.hidden = state.hidden.filter(x => x !== id);
+    state.order.push(id);
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+    flashSection(id);
+  }
+  function moveBefore(draggedId, targetId) {
+    if (draggedId === targetId) return;
+    const dragHidden = state.hidden.includes(draggedId);
+    const targetHidden = state.hidden.includes(targetId);
+    if (dragHidden !== targetHidden) return;
+    pushUndo();
+    const list = dragHidden ? state.hidden : state.order;
+    const from = list.indexOf(draggedId);
+    const to = list.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    list.splice(from, 1);
+    list.splice(to, 0, draggedId);
+    applyLayout();
+    flashSection(draggedId);
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    const prev = JSON.parse(undoStack.pop());
+    state.order = prev.order;
+    state.hidden = prev.hidden;
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    const next = JSON.parse(redoStack.pop());
+    state.order = next.order;
+    state.hidden = next.hidden;
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function resetLayout() {
+    if (!confirm('چیدمان به حالت پیش‌فرض برمی‌گردد. ادامه می‌دهید؟')) return;
+    pushUndo();
+    const all = getAllSections();
+    state = { version: 1, order: all.map(s => s.id), hidden: [] };
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+    toast('چیدمان بازنشانی شد');
+  }
+
+  function createEditBar() {
+    editBar = document.createElement('div');
+    editBar.className = 'wb-edit-bar';
+    editBar.innerHTML =
+      '<button type="button" id="wbEditReset" title="بازنشانی"><i class="fa-solid fa-rotate-left"></i></button>' +
+      '<button type="button" id="wbEditUndo" title="واگرد"><i class="fa-solid fa-arrow-rotate-left"></i></button>' +
+      '<button type="button" id="wbEditRedo" title="ازنو"><i class="fa-solid fa-arrow-rotate-right"></i></button>' +
+      '<span class="divider"></span>' +
+      '<label class="autosave"><input type="checkbox" id="wbEditAutosave"> ذخیره خودکار</label>' +
+      '<span class="divider"></span>' +
+      '<button type="button" id="wbEditCancel" class="reset"><i class="fa-solid fa-xmark"></i> لغو</button>' +
+      '<button type="button" id="wbEditSave" class="save"><i class="fa-solid fa-check"></i> ذخیره</button>';
+    document.body.appendChild(editBar);
+
+    editBar.querySelector('#wbEditSave').addEventListener('click', () => exitEdit(true));
+    editBar.querySelector('#wbEditCancel').addEventListener('click', () => exitEdit(false));
+    editBar.querySelector('#wbEditReset').addEventListener('click', resetLayout);
+    editBar.querySelector('#wbEditUndo').addEventListener('click', undo);
+    editBar.querySelector('#wbEditRedo').addEventListener('click', redo);
+    editBar.querySelector('#wbEditAutosave').addEventListener('change', e => {
+      autoSave = e.target.checked;
+      if (autoSave) saveLayout();
+    });
+  }
+
+  function updateEditBarState() {
+    if (!editBar) return;
+    const undoBtn = editBar.querySelector('#wbEditUndo');
+    const redoBtn = editBar.querySelector('#wbEditRedo');
+    const resetBtn = editBar.querySelector('#wbEditReset');
+    if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+    if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+    if (resetBtn) {
+      const defaultOrder = getAllSections().map(s => s.id);
+      const isDefault = state.order.length === defaultOrder.length
+        && state.order.every((id, i) => id === defaultOrder[i])
+        && state.hidden.length === 0;
+      resetBtn.disabled = isDefault;
+    }
+  }
+
+  function injectSectionControls() {
+    const all = getAllSections();
+    all.forEach(s => {
+      s.el.classList.add('wb-edit-section');
+      s.el.tabIndex = -1;
+
+      const title = document.createElement('div');
+      title.className = 'wb-edit-section-title';
+      title.innerHTML = '<i class="fa-solid ' + s.icon + '"></i><span>' + esc(s.title) + '</span>';
+      s.el.appendChild(title);
+
+      const controls = document.createElement('div');
+      controls.className = 'wb-edit-controls';
+      controls.innerHTML =
+        '<button type="button" class="drag" data-act="drag" title="درگ برای جابجایی"><i class="fa-solid fa-grip-vertical"></i></button>' +
+        '<button type="button" data-act="up" title="بالا"><i class="fa-solid fa-chevron-up"></i></button>' +
+        '<button type="button" data-act="down" title="پایین"><i class="fa-solid fa-chevron-down"></i></button>' +
+        '<button type="button" data-act="hide" title="پنهان"><i class="fa-solid fa-eye-slash"></i></button>';
+      s.el.appendChild(controls);
+
+      controls.querySelector('[data-act="up"]').addEventListener('click', e => { e.stopPropagation(); moveUp(s.id); });
+      controls.querySelector('[data-act="down"]').addEventListener('click', e => { e.stopPropagation(); moveDown(s.id); });
+      controls.querySelector('[data-act="hide"]').addEventListener('click', e => { e.stopPropagation(); hideSection(s.id); });
+
+      const handle = controls.querySelector('[data-act="drag"]');
+      handle.draggable = true;
+      handle.addEventListener('dragstart', e => {
+        dragSourceId = s.id;
+        try { e.dataTransfer.setData('text/plain', s.id); } catch(err){}
+        e.dataTransfer.effectAllowed = 'move';
+        s.el.classList.add('dragging');
+      });
+      handle.addEventListener('dragend', () => {
+        s.el.classList.remove('dragging');
+        document.querySelectorAll('.wb-edit-section').forEach(x => x.classList.remove('drag-over'));
+        dragSourceId = null;
+      });
+
+      s.el.addEventListener('dragover', e => {
+        if (!dragSourceId || dragSourceId === s.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        s.el.classList.add('drag-over');
+      });
+      s.el.addEventListener('dragleave', e => {
+        if (!s.el.contains(e.relatedTarget)) s.el.classList.remove('drag-over');
+      });
+      s.el.addEventListener('drop', e => {
+        e.preventDefault();
+        s.el.classList.remove('drag-over');
+        let draggedId = dragSourceId;
+        try { draggedId = e.dataTransfer.getData('text/plain') || draggedId; } catch(err){}
+        if (!draggedId || draggedId === s.id) return;
+        moveBefore(draggedId, s.id);
+      });
+
+      if (state.hidden.includes(s.id)) {
+        const restore = document.createElement('button');
+        restore.type = 'button';
+        restore.className = 'wb-edit-restore';
+        restore.innerHTML = '<i class="fa-solid fa-plus"></i> بازگردانی';
+        restore.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;padding:8px 16px;border-radius:10px;background:linear-gradient(140deg,#D9C200,#8a7a00);color:#001830;font-weight:800;font-size:.78rem;border:0;cursor:pointer;box-shadow:0 6px 20px rgba(217,194,0,.4)';
+        restore.addEventListener('click', e => { e.stopPropagation(); restoreSection(s.id); });
+        s.el.appendChild(restore);
+      }
+    });
+  }
+
+  function removeSectionControls() {
+    main.querySelectorAll('.wb-edit-section').forEach(el => {
+      el.classList.remove('wb-edit-section', 'dragging', 'drag-over', 'hidden-section');
+      const c = el.querySelector('.wb-edit-controls');
+      if (c) c.remove();
+      const t = el.querySelector('.wb-edit-section-title');
+      if (t) t.remove();
+      const r = el.querySelector('.wb-edit-restore');
+      if (r) r.remove();
+    });
+  }
+
+  function enterEdit() {
+    if (inEdit) return;
+    inEdit = true;
+    editSnapshot = JSON.parse(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    undoStack.length = 0;
+    redoStack.length = 0;
+    autoSave = false;
+
+    document.body.classList.add('wb-edit-mode');
+    createEditBar();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+
+    document.querySelectorAll('.wb-ai.open, .wb-note.open').forEach(el => el.classList.remove('open'));
+
+    const first = main.querySelector('[data-section-id]');
+    if (first) first.focus();
+  }
+
+  function exitEdit(save) {
+    if (!inEdit) return;
+    inEdit = false;
+
+    if (!save && editSnapshot) {
+      state.order = editSnapshot.order;
+      state.hidden = editSnapshot.hidden;
+    }
+    editSnapshot = null;
+
+    if (save) saveLayout();
+
+    removeSectionControls();
+    if (editBar) { editBar.remove(); editBar = null; }
+    document.body.classList.remove('wb-edit-mode');
+    applyLayout();
+
+    if (save) toast('چیدمان ذخیره شد ✦');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!inEdit) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (confirm('تغییرات ذخیره نشوند؟')) exitEdit(false);
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      e.preventDefault(); undo(); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      e.preventDefault(); redo(); return;
+    }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      const focused = document.activeElement && document.activeElement.closest('[data-section-id]');
+      if (!focused) return;
+      const id = focused.getAttribute('data-section-id');
+      if (!id) return;
+      e.preventDefault();
+      if (e.key === 'ArrowUp') moveUp(id);
+      else moveDown(id);
+      return;
+    }
+    if (e.altKey && e.key.toLowerCase() === 'h') {
+      const focused = document.activeElement && document.activeElement.closest('[data-section-id]');
+      if (!focused) return;
+      const id = focused.getAttribute('data-section-id');
+      if (!id) return;
+      e.preventDefault();
+      if (state.hidden.includes(id)) restoreSection(id);
+      else hideSection(id);
+    }
+  });
+
+  migrateLayout();
+  applyLayout();
+
+  const openBtn = document.getElementById('openEditModeBtn');
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      const settingsPanel = document.getElementById('settingsPanel');
+      if (settingsPanel) settingsPanel.classList.remove('open');
+      document.body.classList.remove('lock');
+      setTimeout(enterEdit, 200);
+    });
+  }
+
+  window.__wbLayout = {
+    enterEdit, exitEdit, undo, redo, resetLayout,
+    getState: () => JSON.parse(JSON.stringify(state))
+  };
+})();
+
+/* Quote of the Day */
 (function(){
   const quotes = [
     { t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' },
@@ -2643,6 +2933,7 @@ function toast(msg) {
 (function(){
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.body.classList.contains('wb-edit-mode')) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
     const k = e.key.toLowerCase();
@@ -2708,10 +2999,7 @@ function toast(msg) {
     if (hasStarted) return;
     const p = audio.play();
     if (p && typeof p.then === 'function'){
-      p.then(() => {
-        hasStarted = true; audio.volume = 0;
-        fadeTo(TARGET_VOLUME, FADE_DURATION); updateUI(); removeStartListeners();
-      }).catch(() => updateUI());
+      p.then(() => { hasStarted = true; audio.volume = 0; fadeTo(TARGET_VOLUME, FADE_DURATION); updateUI(); removeStartListeners(); }).catch(() => updateUI());
     } else {
       try { audio.volume = TARGET_VOLUME; hasStarted = true; updateUI(); removeStartListeners(); } catch(e){}
     }
@@ -2741,10 +3029,8 @@ function toast(msg) {
     if (document.hidden){
       wasPlayingBeforeHide = !audio.paused && hasStarted;
       if (wasPlayingBeforeHide){ audio.pause(); updateUI(); }
-    } else {
-      if (wasPlayingBeforeHide && userWantsOn && hasStarted){
-        audio.play().then(() => { fadeTo(TARGET_VOLUME, 700); updateUI(); }).catch(()=>{});
-      }
+    } else if (wasPlayingBeforeHide && userWantsOn && hasStarted){
+      audio.play().then(() => { fadeTo(TARGET_VOLUME, 700); updateUI(); }).catch(()=>{});
     }
   });
   audio.addEventListener('error', () => {
@@ -2760,7 +3046,7 @@ function toast(msg) {
   window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; document.body.classList.add('has-cursor'); }, { passive: true });
   (function loop(){
     cx += (mx - cx) * .09; cy += (my - cy) * .09;
-    glow.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
+    glow.style.transform = 'translate(' + cx + 'px, ' + cy + 'px) translate(-50%,-50%)';
     requestAnimationFrame(loop);
   })();
 })();
@@ -2793,7 +3079,7 @@ function toast(msg) {
       if (s.y < 0) s.y = h; if (s.y > h) s.y = 0;
       const tw = .65 + .35 * Math.sin(t * s.ts + s.tp);
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(217,194,0,${s.a * tw})`; ctx.fill();
+      ctx.fillStyle = 'rgba(217,194,0,' + (s.a * tw) + ')'; ctx.fill();
     });
     requestAnimationFrame(draw);
   }
@@ -2809,11 +3095,7 @@ function toast(msg) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     const swUrl = 'sw.js?v=' + Date.now();
-    navigator.serviceWorker.register(swUrl, {
-      scope: './',
-      updateViaCache: 'none'
-    }).then(() => {
-      // وقتی SW جدید کنترل صفحه را به دست گرفت، یک بار صفحه را رفرش کن
+    navigator.serviceWorker.register(swUrl, { scope: './', updateViaCache: 'none' }).then(() => {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!sessionStorage.getItem('sw-reloaded')) {
           sessionStorage.setItem('sw-reloaded', '1');
