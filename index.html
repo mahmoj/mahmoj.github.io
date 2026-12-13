@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script>try{if(localStorage.getItem('wb_simple_mode')==='1')document.documentElement.classList.add('wb-simple')}catch(e){}</script>
+<script>
+try{if(localStorage.getItem('wb_simple_mode')==='1')document.documentElement.classList.add('wb-simple')}catch(e){}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>میزکار | مهدی مجاهد</title>
@@ -87,15 +90,40 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .nav-list a:hover,.nav-list button:hover{color:var(--gold)}
 .nav-list a:hover::before,.nav-list button:hover::before{width:clamp(22px,5vw,50px)}
 
-.wb-main{padding-top:calc(var(--header-h) + 1rem);overflow-x:clip}
-.wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);max-width:1200px;margin:0 auto}
+/* ─── Main: flex layout for reorder without DOM moves ─── */
+.wb-main{
+  padding-top:calc(var(--header-h) + 1rem);
+  overflow-x:clip;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  visibility:hidden;
+}
+body.wb-ready .wb-main{visibility:visible}
+.wb-main > *{width:100%}
+.wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{
+  padding:clamp(1.2rem,3vw,2rem) clamp(1rem,3.5vw,3rem);
+  max-width:1200px;
+  isolation:isolate;
+}
 @keyframes wbFadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-.wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{opacity:0;animation:wbFadeUp .8s var(--ease) forwards}
-.wb-hero{animation-delay:.05s}
-.wb-section{animation-delay:.15s}
-.wb-cta{animation-delay:.35s}
-.wb-quote-section{animation-delay:.4s}
-.wb-keys{animation-delay:.45s}
+.wb-section,.wb-hero,.wb-cta,.wb-quote-section,.wb-keys{
+  opacity:0;
+  animation:wbFadeUp .8s var(--ease) forwards;
+}
+/* Position-based animation delays (work regardless of which section is at which position) */
+.wb-main > *:nth-child(1){animation-delay:.05s}
+.wb-main > *:nth-child(2){animation-delay:.12s}
+.wb-main > *:nth-child(3){animation-delay:.19s}
+.wb-main > *:nth-child(4){animation-delay:.26s}
+.wb-main > *:nth-child(5){animation-delay:.33s}
+.wb-main > *:nth-child(6){animation-delay:.40s}
+.wb-main > *:nth-child(7){animation-delay:.47s}
+.wb-main > *:nth-child(8){animation-delay:.54s}
+.wb-main > *:nth-child(9){animation-delay:.61s}
+.wb-main > *:nth-child(10){animation-delay:.68s}
+.wb-main > *:nth-child(11){animation-delay:.75s}
+.wb-main > *:nth-child(12){animation-delay:.82s}
 
 .wb-hero-card{padding:clamp(1.5rem,4vw,2.5rem);border-radius:26px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(255,255,255,.02));border:1px solid var(--stroke);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative;overflow:hidden}
 .wb-hero-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(217,194,0,.5),transparent 40%,transparent 60%,rgba(217,194,0,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
@@ -119,7 +147,6 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .clock-center{fill:var(--gold)}
 .clock-center-dot{fill:#001830}
 .wb-digital-wrap{display:flex;flex-direction:column;gap:.8rem;align-items:center}
-
 .wb-digital{display:inline-flex;align-items:center;gap:.02em;font-family:"Readex Pro","Vazirmatn","Space Grotesk",ui-monospace,monospace;font-size:clamp(2rem,6vw,3.5rem);font-weight:600;letter-spacing:.02em;color:var(--gold);text-shadow:0 0 22px rgba(217,194,0,.55),0 0 44px rgba(217,194,0,.28),0 0 70px rgba(217,194,0,.14);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;direction:ltr;line-height:1.05}
 .wb-dg{display:inline-flex;align-items:center}
 .wb-digit{display:inline-block;width:.62em;text-align:center;will-change:transform,filter,opacity}
@@ -131,19 +158,19 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 }
 .wb-sep{display:inline-block;opacity:.55;animation:sepBlink 2s ease-in-out infinite;padding:0 .04em}
 @keyframes sepBlink{50%{opacity:.9;text-shadow:0 0 24px rgba(217,194,0,.9)}}
-
 .wb-dates{display:flex;flex-direction:column;gap:.35rem;width:100%}
 .wb-date-row{display:grid;grid-template-columns:4.2rem 1fr 1.6fr 1fr;gap:.25rem;align-items:center;padding:.4rem .6rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.75rem}
 .wb-date-lbl{color:var(--muted);font-weight:700;font-size:.72rem;text-align:right;white-space:nowrap}
 .wb-date-day,.wb-date-month,.wb-date-year{color:var(--gold);font-weight:700;text-align:center;min-width:0;overflow-wrap:break-word;line-height:1.4;display:block}
 
+/* Prayer */
 .wb-prayer-card{padding:clamp(1.2rem,3vw,1.8rem);border-radius:22px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .wb-prayer-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
 .wb-prayer-head h2{font-size:clamp(1rem,2.5vw,1.25rem);font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
 .wb-prayer-head h2 i{color:var(--gold);font-size:.95em}
 .wb-prayer-location{display:flex;gap:.4rem;flex-wrap:wrap}
-.wb-prayer-location select{padding:.45rem 1.6rem .45rem .7rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer;outline:none;transition:border-color .3s,background .3s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left .5rem center;background-size:10px}
-.wb-prayer-location select:hover,.wb-prayer-location select:focus{border-color:var(--gold);background-color:rgba(217,194,0,.06)}
+.wb-prayer-location select{padding:.45rem 1.6rem .45rem .7rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left .5rem center;background-size:10px}
+.wb-prayer-location select:focus{border-color:var(--gold);background-color:rgba(217,194,0,.06)}
 .wb-prayer-location select option{background:#001830;color:var(--text)}
 .wb-prayer-next{display:flex;justify-content:space-between;align-items:center;padding:.65rem 1rem;margin-bottom:.85rem;border-radius:14px;background:rgba(217,194,0,.1);border:1px solid rgba(217,194,0,.28);font-size:.8rem;flex-wrap:wrap;gap:.4rem;position:relative;overflow:hidden}
 .wb-prayer-next::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,246,176,.08),transparent);animation:prayerShine 3.5s ease-in-out infinite}
@@ -155,14 +182,13 @@ body.wb-focus .aurora,body.wb-focus #stars,body.wb-focus .grain,body.wb-focus .c
 .wb-prayer-countdown{font-family:"Readex Pro","Space Grotesk",monospace;font-size:.95rem;font-weight:700;color:var(--gold);letter-spacing:.03em;text-shadow:0 0 14px rgba(217,194,0,.5);font-variant-numeric:tabular-nums;direction:ltr}
 .wb-prayer-times{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
 @media (max-width:640px){.wb-prayer-times{grid-template-columns:repeat(3,1fr)}}
-.wb-prayer-time{text-align:center;padding:.55rem .3rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;transition:border-color .4s var(--ease),background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease-2)}
+.wb-prayer-time{text-align:center;padding:.55rem .3rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;transition:border-color .4s var(--ease),background .4s var(--ease)}
 .wb-prayer-time.is-next{border-color:var(--gold);background:rgba(217,194,0,.13);box-shadow:0 0 20px rgba(217,194,0,.25);transform:translateY(-2px)}
 .wb-prayer-time-lbl{display:block;font-size:.62rem;color:var(--muted);font-weight:700;margin-bottom:.15rem}
 .wb-prayer-time.is-next .wb-prayer-time-lbl{color:var(--gold-soft)}
 .wb-prayer-time-val{display:block;font-family:"Readex Pro","Space Grotesk",monospace;font-size:.88rem;font-weight:700;color:var(--gold);direction:ltr;font-variant-numeric:tabular-nums}
 .wb-prayer-loading{grid-column:1/-1;text-align:center;padding:1.2rem .5rem;color:var(--muted);font-size:.78rem}
 .wb-prayer-loading i{color:var(--gold);margin-left:.4rem}
-
 .wb-prayer-zikr{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.55rem .8rem;margin-top:.65rem;border-radius:12px;background:rgba(217,194,0,.06);border:1px dashed rgba(217,194,0,.25);font-size:.78rem;flex-wrap:nowrap;overflow:hidden;min-width:0}
 .wb-prayer-zikr-lbl{color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.35rem;flex:none;white-space:nowrap}
 .wb-prayer-zikr-lbl i{color:var(--gold)}
@@ -180,20 +206,22 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
   .wb-prayer-zikr-val{font-size:.72rem}
 }
 
+/* Section heads */
 .wb-section-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
 .wb-section-head h2{font-size:clamp(1rem,2.5vw,1.3rem);font-weight:900;letter-spacing:-.025em;display:flex;align-items:center;gap:.5rem}
 .wb-section-head h2 i{color:var(--gold);font-size:.95em}
 .wb-section-more{font-size:.75rem;font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:.35rem;transition:gap .3s}
 .wb-section-more:hover{gap:.55rem}
 
+/* HScroll */
 .wb-hscroll{display:flex;gap:.65rem;overflow-x:auto;overflow-y:hidden;padding:.25rem .15rem .85rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.45) transparent;scroll-behavior:smooth}
 .wb-hscroll::-webkit-scrollbar{height:5px}
 .wb-hscroll::-webkit-scrollbar-track{background:transparent}
-.wb-hscroll::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px;transition:background .3s}
-.wb-hscroll::-webkit-scrollbar-thumb:hover{background:rgba(217,194,0,.7)}
+.wb-hscroll::-webkit-scrollbar-thumb{background:rgba(217,194,0,.35);border-radius:99px}
 .wb-hscroll > *{flex:0 0 auto;scroll-snap-align:start;width:118px}
 @media (max-width:640px){.wb-hscroll > *{width:102px}}
 
+/* Tool cards */
 .wb-tool-card{position:relative;padding:1rem .8rem;border-radius:16px;background:var(--panel);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer;transition:border-color .35s,box-shadow .35s,background .3s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;overflow:hidden}
 .wb-tool-card::before{content:"";position:absolute;inset:0;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(217,194,0,.15),transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none}
 .wb-tool-card:hover{border-color:rgba(217,194,0,.55);box-shadow:0 0 40px rgba(217,194,0,.2);background:rgba(255,255,255,.06)}
@@ -248,19 +276,136 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-key{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;background:var(--panel);border:1px solid var(--stroke);border-radius:10px;font-size:.7rem;color:var(--muted)}
 .wb-key kbd{font-family:"Space Grotesk",monospace;padding:.1rem .4rem;background:rgba(255,255,255,.1);border-radius:5px;font-size:.68rem;color:var(--gold);border:1px solid var(--stroke)}
 
+/* ═══ CALENDAR ═══ */
+.wb-cal-card{padding:clamp(1rem,3vw,1.5rem);border-radius:22px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.wb-cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.7rem}
+.wb-cal-title-wrap{text-align:center;flex:1;min-width:0}
+.wb-cal-title{font-size:clamp(.95rem,2.5vw,1.15rem);font-weight:900;color:var(--gold);letter-spacing:-.02em;line-height:1.4}
+.wb-cal-subtitle{font-size:.65rem;color:var(--muted);font-weight:600;margin-top:.1rem}
+.wb-cal-nav{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);color:var(--gold);cursor:pointer;transition:.2s;flex:none}
+.wb-cal-nav:hover{background:var(--soft);border-color:var(--gold)}
+.wb-cal-tools{display:flex;gap:.35rem;margin-bottom:.7rem;flex-wrap:wrap}
+.wb-cal-today-btn{padding:.4rem .75rem;border-radius:9px;background:var(--soft);border:1px solid rgba(217,194,0,.35);color:var(--gold);font-size:.68rem;font-weight:800;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.3rem;flex:none}
+.wb-cal-today-btn:hover{background:var(--gold);color:#001830}
+.wb-cal-search{flex:1;min-width:120px;position:relative}
+.wb-cal-search input{width:100%;padding:.4rem 1.8rem .4rem .55rem;border-radius:9px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-size:.7rem;font-family:inherit;outline:none;transition:.2s}
+.wb-cal-search input:focus{border-color:var(--gold)}
+.wb-cal-search i{position:absolute;top:50%;right:.6rem;transform:translateY(-50%);color:var(--muted);font-size:.65rem;pointer-events:none}
+.wb-cal-search-results{position:absolute;top:calc(100% + .25rem);left:0;right:0;background:rgba(0,24,48,.98);border:1px solid var(--gold);border-radius:9px;max-height:200px;overflow-y:auto;z-index:10;display:none;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.wb-cal-search-results.show{display:block}
+.wb-cal-search-result{padding:.4rem .6rem;font-size:.7rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;gap:.5rem;transition:.15s}
+.wb-cal-search-result:hover{background:var(--soft)}
+.wb-cal-search-result:last-child{border-bottom:0}
+.wb-cal-search-result small{color:var(--gold);font-family:"Readex Pro",monospace;font-size:.6rem}
+.wb-cal-search-empty{padding:.5rem;text-align:center;color:var(--muted);font-size:.66rem}
+
+.wb-cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;text-align:center;font-size:.65rem;font-weight:800;color:var(--muted);padding:0 2px}
+.wb-cal-weekdays span{padding:.25rem 0}
+.wb-cal-weekdays span:last-child{color:#ff8b8b}
+.wb-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wb-cal-day{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid transparent;color:var(--text);cursor:pointer;transition:background .2s,border-color .2s,transform .2s;position:relative;font-family:"Readex Pro","Vazirmatn",monospace;min-width:0}
+.wb-cal-day:hover{background:var(--soft);border-color:rgba(217,194,0,.4);transform:translateY(-1px)}
+.wb-cal-day.empty{background:transparent;cursor:default;pointer-events:none}
+.wb-cal-day.today{border-color:var(--gold);background:rgba(217,194,0,.12);box-shadow:0 0 16px rgba(217,194,0,.25)}
+.wb-cal-day.holiday .wb-cal-day-num{color:#ff8b8b}
+.wb-cal-day.selected{background:rgba(217,194,0,.22);border-color:var(--gold)}
+.wb-cal-day-num{font-size:clamp(.72rem,2.2vw,.88rem);font-weight:800;line-height:1}
+.wb-cal-day-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);position:absolute;bottom:3px}
+.wb-cal-day.holiday .wb-cal-day-dot{background:#ff8b8b}
+.wb-cal-day-personal{width:3px;height:3px;border-radius:50%;background:#7ddba0;position:absolute;top:3px;left:3px}
+
+.wb-cal-events{margin-top:.9rem;padding-top:.8rem;border-top:1px dashed rgba(255,255,255,.08);min-height:60px}
+.wb-cal-events-empty{display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--muted);font-size:.72rem;padding:.8rem .5rem;text-align:center;line-height:1.7}
+.wb-cal-events-empty i{color:var(--gold);opacity:.6}
+.wb-cal-event-item{display:flex;align-items:flex-start;gap:.5rem;padding:.45rem .6rem;border-radius:9px;font-size:.74rem;line-height:1.7;margin-bottom:.35rem;background:var(--panel);border:1px solid var(--stroke)}
+.wb-cal-event-item:last-child{margin-bottom:0}
+.wb-cal-event-item.holiday{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.25);color:#ffb8b8}
+.wb-cal-event-item.personal{background:rgba(125,219,160,.08);border-color:rgba(125,219,160,.28);color:#b8ebc9}
+.wb-cal-event-item i.cat-icon{color:var(--gold);font-size:.75rem;margin-top:.2rem;flex:none}
+.wb-cal-event-item.holiday i.cat-icon{color:#ff8b8b}
+.wb-cal-event-item.personal i.cat-icon{color:#7ddba0}
+.wb-cal-event-body{flex:1;min-width:0}
+.wb-cal-event-time{display:block;font-size:.6rem;color:var(--muted);margin-bottom:.05rem;font-family:"Readex Pro",monospace}
+.wb-cal-event-cat{font-size:.58rem;color:var(--muted);background:rgba(255,255,255,.05);padding:.1rem .4rem;border-radius:99px;margin-inline-start:auto;flex:none;white-space:nowrap}
+.wb-cal-event-del{width:22px;height:22px;border-radius:6px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.62rem;cursor:pointer;flex:none;transition:.2s;display:grid;place-items:center}
+.wb-cal-event-del:hover{color:#ff8b8b;background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.35)}
+
+.wb-cal-add-event{margin-top:.55rem;width:100%;padding:.5rem;border-radius:9px;background:rgba(125,219,160,.06);border:1px dashed rgba(125,219,160,.3);color:#7ddba0;font-size:.7rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:.35rem}
+.wb-cal-add-event:hover{background:rgba(125,219,160,.12);border-style:solid}
+.wb-cal-event-form{margin-top:.55rem;padding:.65rem;border-radius:10px;background:var(--panel);border:1px solid rgba(125,219,160,.3);display:none}
+.wb-cal-event-form.show{display:block}
+.wb-cal-event-form input{width:100%;padding:.4rem .6rem;border-radius:7px;background:rgba(0,0,0,.2);border:1px solid var(--stroke);color:var(--text);font-size:.72rem;font-family:inherit;outline:none;margin-bottom:.4rem}
+.wb-cal-event-form input:focus{border-color:var(--gold)}
+.wb-cal-event-form-actions{display:flex;gap:.35rem}
+.wb-cal-event-form-actions button{flex:1;padding:.4rem;border-radius:7px;font-size:.68rem;font-weight:800;cursor:pointer;transition:.2s;border:0}
+.wb-cal-event-form-actions .save{background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830}
+.wb-cal-event-form-actions .cancel{background:var(--panel);border:1px solid var(--stroke);color:var(--muted)}
+
+.wb-cal-countdown{margin-top:.7rem;padding:.55rem .8rem;border-radius:11px;background:rgba(217,194,0,.08);border:1px solid rgba(217,194,0,.25);display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:.72rem;color:var(--text);text-align:center}
+.wb-cal-countdown i{color:var(--gold);flex:none}
+.wb-cal-countdown b{color:var(--gold);font-weight:900}
+.wb-cal-countdown .cd-days{color:var(--gold-soft);font-weight:900;font-family:"Readex Pro",monospace}
+
+/* ═══ WEATHER ═══ */
+.wb-weather-card{padding:clamp(1rem,3vw,1.5rem);border-radius:22px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.wb-weather-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap}
+.wb-weather-head h2{font-size:clamp(1rem,2.5vw,1.25rem);font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+.wb-weather-head h2 i{color:var(--gold);font-size:.95em}
+.wb-weather-city{padding:.4rem 1.5rem .4rem .6rem;border-radius:9px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23D9C200' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left .5rem center;background-size:10px}
+.wb-weather-city option{background:#001830;color:var(--text)}
+.wb-weather-current{display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;border-radius:14px;background:rgba(217,194,0,.08);border:1px solid rgba(217,194,0,.22);margin-bottom:.7rem}
+.wb-weather-icon{font-size:2.2rem;color:var(--gold);flex:none;text-shadow:0 0 25px rgba(217,194,0,.5)}
+.wb-weather-info{flex:1;min-width:0}
+.wb-weather-temp{font-family:"Readex Pro",monospace;font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1;direction:ltr;text-align:right}
+.wb-weather-temp small{font-size:.85rem;font-weight:500;color:var(--muted);margin-inline-start:.15rem}
+.wb-weather-desc{font-size:.76rem;color:var(--text);margin-top:.15rem;font-weight:600}
+.wb-weather-meta{font-size:.62rem;color:var(--muted);margin-top:.15rem}
+.wb-weather-forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.wb-weather-day{padding:.5rem .4rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);text-align:center}
+.wb-weather-day-lbl{font-size:.58rem;color:var(--muted);font-weight:700;margin-bottom:.15rem}
+.wb-weather-day i{font-size:1rem;color:var(--gold);display:block;margin:.2rem auto}
+.wb-weather-day-temps{font-size:.66rem;color:var(--text);font-family:"Readex Pro",monospace;direction:ltr}
+.wb-weather-day-temps .max{color:var(--gold);font-weight:700}
+.wb-weather-day-temps .min{color:var(--muted);font-weight:500}
+.wb-weather-loading{text-align:center;padding:1.5rem .5rem;color:var(--muted);font-size:.76rem}
+.wb-weather-loading i{color:var(--gold);margin-inline-end:.4rem}
+.wb-weather-updated{font-size:.58rem;color:var(--muted);opacity:.7;text-align:center;margin-top:.6rem}
+
+/* ═══ CALCULATOR ═══ */
+.wb-calc-card{padding:clamp(1rem,3vw,1.5rem);border-radius:22px;background:linear-gradient(140deg,rgba(217,194,0,.06),rgba(0,24,48,.6));border:1px solid var(--stroke);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.wb-calc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
+.wb-calc-head h2{font-size:clamp(1rem,2.5vw,1.25rem);font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+.wb-calc-head h2 i{color:var(--gold);font-size:.95em}
+.wb-calc-display{padding:.85rem 1rem;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);margin-bottom:.65rem;text-align:left;direction:ltr;overflow:hidden;position:relative}
+.wb-calc-expr{font-family:"Readex Pro","Space Grotesk",monospace;font-size:1.5rem;font-weight:600;color:var(--gold);line-height:1.2;word-break:break-all;min-height:1.8rem;text-shadow:0 0 20px rgba(217,194,0,.4)}
+.wb-calc-err{font-size:.65rem;color:#ff8b8b;margin-top:.2rem;font-family:inherit;direction:rtl;text-align:right;display:none}
+.wb-calc-err.show{display:block}
+.wb-calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.wb-calc-btn{aspect-ratio:1.1;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:"Readex Pro","Vazirmatn",sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;transition:background .15s,transform .1s,border-color .15s;display:grid;place-items:center;padding:0;touch-action:manipulation;user-select:none}
+.wb-calc-btn:hover{background:var(--soft);border-color:rgba(217,194,0,.4)}
+.wb-calc-btn:active{transform:scale(.95)}
+.wb-calc-btn.op{color:var(--gold);font-size:1.2rem}
+.wb-calc-btn.op:hover{background:rgba(217,194,0,.18)}
+.wb-calc-btn.eq{background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-color:var(--gold);font-size:1.3rem}
+.wb-calc-btn.eq:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(217,194,0,.4)}
+.wb-calc-btn.del{color:#ff8b8b}
+.wb-calc-btn.clear{color:#ff8b8b;font-size:.85rem}
+.wb-calc-hint{font-size:.62rem;color:var(--muted);text-align:center;margin-top:.6rem;line-height:1.7}
+
+/* Footer */
 .wb-footer{padding:1.8rem 1rem;border-top:1px solid var(--stroke);background:rgba(0,13,24,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:center;font-size:.72rem;color:var(--muted);display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
 
+/* About overlay */
 .about-overlay{position:fixed;inset:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s}
 .about-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .about-overlay-inner{position:absolute;inset:var(--header-h) 0 0 0}
 .about-overlay iframe{width:100%;height:100%;border:0;display:block}
-
 .to-top,.wb-fab-note,.music-btn,.about-close,.wb-fab-ai{z-index:150}
-
 .about-close{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.5rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:.8rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;display:flex;align-items:center;gap:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none}
 .about-overlay.open ~ .about-close{opacity:1;visibility:visible;pointer-events:auto}
 .about-close:hover{background:var(--gold);color:#001830}
 
+/* Settings */
 .wb-settings{position:fixed;inset:0;z-index:145;background:rgba(0,6,12,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.4s var(--ease)}
 .wb-settings.open{opacity:1;visibility:visible;pointer-events:auto}
 .wb-settings-modal{width:100%;max-width:420px;background:rgba(0,24,48,.9);border:1px solid rgba(217,194,0,.3);border-radius:22px;padding:1.5rem;position:relative;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 40px 90px rgba(0,0,0,.7);transform:scale(.94);transition:transform .4s var(--ease-2);max-height:calc(100vh - 2rem);overflow-y:auto}
@@ -278,13 +423,12 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-toggle::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.3s}
 .wb-toggle.on{background:var(--gold);border-color:var(--gold)}
 .wb-toggle.on::after{right:calc(100% - 22px);background:#001830}
-
 .wb-settings-action{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--gold);font-size:.72rem;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap;flex:none}
 .wb-settings-action:hover{background:var(--soft);border-color:var(--gold)}
 .wb-settings-action.installed{color:#7ddba0;border-color:rgba(80,200,120,.35);cursor:default}
 .wb-settings-action.installed:hover{background:transparent;border-color:rgba(80,200,120,.35)}
-.wb-settings-action:disabled{opacity:.6;cursor:not-allowed}
 
+/* FABs */
 .wb-fab{position:fixed;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(0,24,48,.85);border:1px solid var(--stroke);color:var(--gold);font-size:1rem;cursor:pointer;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.3s;z-index:95;box-shadow:0 8px 22px rgba(0,0,0,.4)}
 .wb-fab:hover{background:var(--soft);border-color:var(--gold);transform:translateY(-3px)}
 .wb-fab.active{background:var(--gold);color:#001830}
@@ -301,7 +445,7 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .music-btn.playing .music-ring{animation:musicRing 2s ease-out infinite}
 @keyframes musicRing{0%{opacity:.65;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 
-/* NOTES PANEL */
+/* Notes */
 .wb-note{position:fixed;bottom:204px;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(420px,calc(100vh - 240px));background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(0,0,0,.65);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px);transition:.35s var(--ease);overflow:hidden;display:flex;flex-direction:column}
 .wb-note.open{opacity:1;visibility:visible;transform:translateY(0)}
 .wb-note-view{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
@@ -345,8 +489,6 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-note-editor.show-placeholder::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none;font-style:italic;opacity:.7}
 .wb-note-editor b,.wb-note-editor strong{color:var(--gold-soft);font-weight:800}
 .wb-note-editor h1,.wb-note-editor h2,.wb-note-editor h3{color:var(--gold-soft);font-weight:800;line-height:1.5;margin:.6em 0 .3em}
-.wb-note-editor h1{font-size:1.35em}
-.wb-note-editor h2{font-size:1.2em}
 .wb-note-editor h3{font-size:1.08em}
 .wb-note-editor h1:first-child,.wb-note-editor h2:first-child,.wb-note-editor h3:first-child{margin-top:0}
 .wb-note-editor ol{padding-right:1.3rem;margin:.3rem 0;list-style:decimal}
@@ -361,7 +503,7 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-note-save{flex:none;padding:.28rem .7rem;font-size:.6rem;color:var(--muted);text-align:center;border-top:1px solid var(--stroke);min-height:22px;opacity:0;transition:opacity .3s;font-weight:700}
 .wb-note-save.show{opacity:1;color:#7ddba0}
 
-/* AI PANEL */
+/* AI */
 .wb-ai{position:fixed;bottom:204px;right:1.5rem;width:min(380px,calc(100vw - 3rem));height:min(500px,70vh);background:rgba(0,24,48,.97);border:1px solid var(--gold);border-radius:18px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,0,0,.8);z-index:155;opacity:0;visibility:hidden;transform:translateY(20px) scale(.96);transition:.4s var(--ease);display:flex;flex-direction:column;overflow:hidden}
 .wb-ai.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
 .wb-ai-head{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--stroke);font-size:.78rem;font-weight:700;color:var(--gold);flex:none;gap:.5rem}
@@ -383,7 +525,6 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-ai-error-text{line-height:1.75;color:#ffb8b8;font-size:.78rem}
 .wb-ai-retry{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .95rem;border-radius:9px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.72rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);align-self:flex-start;white-space:nowrap}
 .wb-ai-retry:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(217,194,0,.35)}
-.wb-ai-retry:active{transform:scale(.97)}
 .wb-ai-retry i{font-size:.75rem}
 .wb-ai-input-wrap{display:flex;gap:.4rem;padding:.6rem .8rem;border-top:1px solid var(--stroke);flex:none;background:rgba(0,13,24,.6)}
 .wb-ai-input{flex:1;padding:.6rem .8rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.8rem;outline:none;transition:border-color .3s}
@@ -396,7 +537,7 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(40px);padding:.65rem 1.2rem;border-radius:99px;background:rgba(0,24,48,.9);border:1px solid var(--gold);color:var(--gold);font-size:.78rem;font-weight:700;backdrop-filter:blur(16px);z-index:2000;opacity:0;pointer-events:none;transition:.5s;max-width:90vw;text-align:center}
 .wb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* Welcome Modal */
+/* Welcome */
 .wb-welcome{position:fixed;inset:0;z-index:3000;background:rgba(0,6,12,.88);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);display:grid;place-items:center;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),visibility .45s}
 .wb-welcome.show{opacity:1;visibility:visible;pointer-events:auto}
 .wb-welcome-card{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 2rem);overflow-y:auto;background:rgba(0,24,48,.96);border:1px solid rgba(217,194,0,.35);border-radius:24px;padding:2rem 1.5rem 1.5rem;box-shadow:0 40px 100px rgba(0,0,0,.85),0 0 70px rgba(217,194,0,.15);transform:scale(.94) translateY(20px);transition:transform .5s var(--ease-2);scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
@@ -416,19 +557,11 @@ html[data-fontsize="lg"] .wb-prayer-zikr-val{white-space:normal;overflow:visible
 .wb-welcome-install{background:rgba(217,194,0,.06);border-color:rgba(217,194,0,.28)}
 .wb-welcome-install > div{flex:1;min-width:0}
 .wb-welcome-install-btn{margin-top:.6rem;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:99px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.72rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);box-shadow:0 6px 20px rgba(217,194,0,.3)}
-.wb-welcome-install-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(217,194,0,.5);gap:.6rem}
-.wb-welcome-install-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.wb-welcome-install-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(217,194,0,.5)}
 .wb-welcome-cta{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.5rem;border-radius:99px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.9rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);box-shadow:0 10px 30px rgba(217,194,0,.35)}
-.wb-welcome-cta:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(217,194,0,.55);gap:.85rem}
-@media (max-width:480px){
-  .wb-welcome-card{padding:1.5rem 1.1rem 1.2rem;border-radius:20px}
-  .wb-welcome-logo{width:52px;height:52px;border-radius:14px}
-  .wb-welcome-title{font-size:1.05rem}
-  .wb-welcome-item p{font-size:.68rem}
-  .wb-welcome-cta{font-size:.82rem;padding:.9rem 1.2rem}
-}
+.wb-welcome-cta:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(217,194,0,.55)}
 
-/* ═══ EDIT MODE ═══ */
+/* Edit mode */
 body.wb-edit-mode{padding-bottom:100px}
 body.wb-edit-mode .wb-main{padding-bottom:100px}
 .wb-edit-section{position:relative;border:2px dashed rgba(217,194,0,.4);border-radius:20px;margin:10px auto;max-width:1200px;padding:4px;transition:border-color .25s,background .25s}
@@ -438,17 +571,16 @@ body.wb-edit-mode .wb-main{padding-bottom:100px}
 .wb-edit-controls{position:absolute;top:-16px;right:16px;display:flex;gap:4px;padding:4px 6px;background:#001830;border:1px solid rgba(217,194,0,.5);border-radius:10px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .wb-edit-controls button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--gold);font-size:.72rem;cursor:pointer;transition:.2s;padding:0}
 .wb-edit-controls button:hover{background:var(--soft);border-color:var(--gold)}
-.wb-edit-controls button:disabled{opacity:.3;cursor:not-allowed;background:transparent}
+.wb-edit-controls button:disabled{opacity:.3;cursor:not-allowed}
 .wb-edit-controls .drag{cursor:grab}
 .wb-edit-controls .drag:active{cursor:grabbing}
 .wb-edit-section-title{position:absolute;top:-16px;right:auto;left:16px;padding:4px 10px;background:#001830;border:1px solid rgba(217,194,0,.5);border-radius:10px;color:var(--gold);font-size:.68rem;font-weight:800;z-index:5;display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 200px);overflow:hidden;text-overflow:ellipsis}
 .wb-edit-section-title i{font-size:.85em}
-.wb-edit-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:6px;align-items:center;padding:8px 12px;background:rgba(0,24,48,.98);border:1px solid var(--gold);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.8);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(217,194,0,.4) transparent}
+.wb-edit-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:2100;display:flex;gap:6px;align-items:center;padding:8px 12px;background:rgba(0,24,48,.98);border:1px solid var(--gold);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.8);max-width:calc(100vw - 24px);overflow-x:auto}
 .wb-edit-bar button{padding:7px 12px;border-radius:9px;font-size:.75rem;font-weight:800;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:.2s;font-family:inherit}
 .wb-edit-bar button:hover{background:var(--soft);border-color:var(--gold);color:var(--gold)}
 .wb-edit-bar button:disabled{opacity:.4;cursor:not-allowed}
 .wb-edit-bar .save{background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-color:var(--gold)}
-.wb-edit-bar .save:hover{color:#001830}
 .wb-edit-bar .reset{color:#ff8b8b;border-color:rgba(255,107,107,.3)}
 .wb-edit-bar .autosave{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted);padding:0 6px;white-space:nowrap;cursor:pointer;user-select:none}
 .wb-edit-bar .autosave input{accent-color:var(--gold);cursor:pointer;width:14px;height:14px}
@@ -456,15 +588,6 @@ body.wb-edit-mode .wb-main{padding-bottom:100px}
 @keyframes wbEditFlash{0%,100%{box-shadow:0 0 0 rgba(217,194,0,0)}50%{box-shadow:0 0 40px rgba(217,194,0,.45)}}
 .wb-edit-flash{animation:wbEditFlash .6s ease}
 html.wb-simple .wb-edit-section,html.wb-simple .wb-edit-controls,html.wb-simple .wb-edit-bar{transition:none!important;animation:none!important}
-@media (max-width:640px){
-  .wb-edit-bar{padding:7px 8px;gap:4px;bottom:12px}
-  .wb-edit-bar button{padding:6px 8px;font-size:.68rem}
-  .wb-edit-bar .autosave{font-size:.62rem;padding:0 3px}
-  .wb-edit-controls{right:8px;padding:3px 4px}
-  .wb-edit-controls button{width:24px;height:24px;font-size:.66rem}
-  .wb-edit-section-title{left:8px;top:-14px;font-size:.6rem;padding:3px 8px;max-width:50%}
-  .wb-edit-section{margin:8px auto;border-radius:14px}
-}
 
 @media (max-width:640px){
   .to-top{bottom:16px;left:1rem;width:44px;height:44px}
@@ -483,198 +606,36 @@ html.wb-simple .wb-edit-section,html.wb-simple .wb-edit-controls,html.wb-simple 
   .wb-note-item{padding:.4rem .5rem;min-height:48px}
   .wb-note-item-title{font-size:.71rem}
   .wb-note-item-preview{font-size:.62rem}
+  .wb-cal-day{border-radius:8px}
+  .wb-cal-day-num{font-size:.72rem}
+  .wb-cal-weekdays{font-size:.6rem}
+  .wb-edit-bar{padding:7px 8px;gap:4px;bottom:12px}
+  .wb-edit-bar button{padding:6px 8px;font-size:.68rem}
+  .wb-edit-bar .autosave{font-size:.62rem;padding:0 3px}
+  .wb-edit-controls{right:8px;padding:3px 4px}
+  .wb-edit-controls button{width:24px;height:24px;font-size:.66rem}
+  .wb-edit-section-title{left:8px;top:-14px;font-size:.6rem;padding:3px 8px;max-width:50%}
+  .wb-edit-section{margin:8px auto;border-radius:14px}
+  .wb-calc-btn{font-size:.95rem}
+  .wb-weather-current{flex-direction:column;text-align:center;gap:.5rem}
+  .wb-weather-temp{text-align:center;font-size:1.6rem}
 }
 @media (max-width:380px){
   .wb-note-hbtn{width:26px;height:26px;font-size:.68rem}
-  .wb-note-title-input{font-size:.72rem}
-  .wb-note-item-btn{width:22px;height:22px;font-size:.6rem}
   .wb-note-tb-btn{width:28px;height:24px;font-size:.68rem}
+  .wb-calc-btn{font-size:.85rem;aspect-ratio:1}
+  .wb-calc-expr{font-size:1.2rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
 body.about-open .to-top,body.about-open .wb-fab-note,body.about-open .music-btn,body.about-open .about-close,body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
 body.about-open .to-top{opacity:1!important;transform:none!important}
-
-
-
-
-
-
-/* ═══ CALENDAR ═══ */
-.wb-cal-card {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border-radius: 22px;
-  background: linear-gradient(140deg, rgba(217,194,0,.06), rgba(0,24,48,.6));
-  border: 1px solid var(--stroke);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: 0 20px 50px rgba(0,0,0,.35);
-}
-.wb-cal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  margin-bottom: .85rem;
-}
-.wb-cal-title-wrap { text-align: center; min-width: 0; }
-.wb-cal-title {
-  font-size: clamp(.95rem, 2.5vw, 1.15rem);
-  font-weight: 900;
-  color: var(--gold);
-  letter-spacing: -.02em;
-  line-height: 1.4;
-}
-.wb-cal-subtitle {
-  font-size: .68rem;
-  color: var(--muted);
-  font-weight: 600;
-  margin-top: .1rem;
-}
-.wb-cal-nav {
-  width: 34px; height: 34px;
-  border-radius: 10px;
-  display: grid; place-items: center;
-  background: var(--panel);
-  border: 1px solid var(--stroke);
-  color: var(--gold);
-  cursor: pointer;
-  transition: .2s;
-  flex: none;
-}
-.wb-cal-nav:hover { background: var(--soft); border-color: var(--gold); }
-.wb-cal-nav:disabled { opacity: .3; cursor: not-allowed; }
-
-.wb-cal-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 4px;
-  text-align: center;
-  font-size: .65rem;
-  font-weight: 800;
-  color: var(--muted);
-  padding: 0 2px;
-}
-.wb-cal-weekdays span { padding: .3rem 0; }
-.wb-cal-weekdays span:last-child { color: #ff8b8b; }
-
-.wb-cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
-.wb-cal-day {
-  aspect-ratio: 1;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background: var(--panel);
-  border: 1px solid transparent;
-  color: var(--text);
-  cursor: pointer;
-  transition: background .2s, border-color .2s, transform .2s;
-  position: relative;
-  font-family: "Readex Pro", "Vazirmatn", monospace;
-  padding: 2px;
-  min-width: 0;
-}
-.wb-cal-day:hover { background: var(--soft); border-color: rgba(217,194,0,.4); transform: translateY(-1px); }
-.wb-cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
-.wb-cal-day.today {
-  border-color: var(--gold);
-  background: rgba(217,194,0,.12);
-  box-shadow: 0 0 16px rgba(217,194,0,.25);
-}
-.wb-cal-day.holiday { color: #ff8b8b; }
-.wb-cal-day.holiday .wb-cal-day-num { color: #ff8b8b; }
-.wb-cal-day.selected {
-  background: rgba(217,194,0,.22);
-  border-color: var(--gold);
-}
-.wb-cal-day-num {
-  font-size: clamp(.72rem, 2.2vw, .88rem);
-  font-weight: 800;
-  line-height: 1;
-}
-.wb-cal-day-qamari {
-  font-size: .5rem;
-  color: var(--muted);
-  line-height: 1;
-  font-weight: 500;
-  opacity: .8;
-}
-.wb-cal-day.holiday .wb-cal-day-qamari { color: rgba(255,139,139,.7); }
-.wb-cal-day-dot {
-  width: 4px; height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-  position: absolute;
-  bottom: 3px;
-}
-.wb-cal-day.holiday .wb-cal-day-dot { background: #ff8b8b; }
-
-.wb-cal-events {
-  margin-top: .9rem;
-  padding-top: .8rem;
-  border-top: 1px dashed rgba(255,255,255,.08);
-  min-height: 60px;
-}
-.wb-cal-events-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  color: var(--muted);
-  font-size: .72rem;
-  padding: .8rem .5rem;
-}
-.wb-cal-events-empty i { color: var(--gold); opacity: .6; }
-.wb-cal-event-item {
-  display: flex;
-  align-items: flex-start;
-  gap: .5rem;
-  padding: .45rem .6rem;
-  border-radius: 9px;
-  font-size: .74rem;
-  line-height: 1.7;
-  margin-bottom: .35rem;
-  background: var(--panel);
-  border: 1px solid var(--stroke);
-}
-.wb-cal-event-item:last-child { margin-bottom: 0; }
-.wb-cal-event-item.holiday {
-  background: rgba(255,107,107,.08);
-  border-color: rgba(255,107,107,.25);
-  color: #ffb8b8;
-}
-.wb-cal-event-item i { color: var(--gold); font-size: .75rem; margin-top: .2rem; flex: none; }
-.wb-cal-event-item.holiday i { color: #ff8b8b; }
-.wb-cal-event-cat {
-  font-size: .58rem;
-  color: var(--muted);
-  background: rgba(255,255,255,.05);
-  padding: .1rem .4rem;
-  border-radius: 99px;
-  margin-inline-start: auto;
-  flex: none;
-  white-space: nowrap;
-}
-@media (max-width: 480px) {
-  .wb-cal-day { border-radius: 8px; }
-  .wb-cal-day-qamari { display: none; }
-  .wb-cal-day-num { font-size: .72rem; }
-  .wb-cal-weekdays { font-size: .6rem; }
-}
-html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
-  
 </style>
 </head>
 <body>
 
+<noscript><style>.wb-main{visibility:visible!important}</style></noscript>
+
+<!-- Welcome Modal -->
 <div class="wb-welcome" id="wbWelcome" hidden>
   <div class="wb-welcome-card">
     <div class="wb-welcome-top">
@@ -684,27 +645,11 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
       <p class="wb-welcome-sub">ابزارهای کاربردی، یک‌جا و همیشه در دسترس</p>
     </div>
     <div class="wb-welcome-info">
-      <div class="wb-welcome-item">
-        <i class="fa-solid fa-circle-info"></i>
-        <p>بار اول ممکن است کمی زمان ببرد، چون بخشی از فایل‌ها برای استفادهٔ آفلاین ذخیره می‌شود. از بار دوم به بعد، حتی بدون اینترنت هم به بیشتر امکانات دسترسی خواهید داشت.</p>
-      </div>
-      <div class="wb-welcome-item">
-        <i class="fa-solid fa-gauge-high"></i>
-        <p>اگر دستگاه‌تان قدیمی است یا سایت کند اجرا می‌شود، از منوی <i class="fa-solid fa-bars" style="font-size:.85em;color:var(--gold)"></i> بالا → تنظیمات، «حالت ساده» را فعال کنید تا تجربه‌ی روان‌تری داشته باشید.</p>
-      </div>
-      <div class="wb-welcome-item wb-welcome-install" id="wbWelcomeInstallWrap">
-        <i class="fa-solid fa-download"></i>
-        <div>
-          <p>برای اینکه همیشه بتوانید از امکانات سایت استفاده کنید، ابزار را نصب کنید.</p>
-          <button type="button" class="wb-welcome-install-btn" id="wbWelcomeInstallBtn">
-            <i class="fa-solid fa-download"></i><span>نصب روی دستگاه</span>
-          </button>
-        </div>
-      </div>
+      <div class="wb-welcome-item"><i class="fa-solid fa-circle-info"></i><p>بار اول ممکن است کمی زمان ببرد، چون بخشی از فایل‌ها برای استفادهٔ آفلاین ذخیره می‌شود. از بار دوم به بعد، حتی بدون اینترنت هم به بیشتر امکانات دسترسی خواهید داشت.</p></div>
+      <div class="wb-welcome-item"><i class="fa-solid fa-gauge-high"></i><p>اگر دستگاه‌تان قدیمی است یا سایت کند اجرا می‌شود، از منوی <i class="fa-solid fa-bars" style="font-size:.85em;color:var(--gold)"></i> بالا → تنظیمات، «حالت ساده» را فعال کنید.</p></div>
+      <div class="wb-welcome-item wb-welcome-install" id="wbWelcomeInstallWrap"><i class="fa-solid fa-download"></i><div><p>برای اینکه همیشه بتوانید از امکانات سایت استفاده کنید، ابزار را نصب کنید.</p><button type="button" class="wb-welcome-install-btn" id="wbWelcomeInstallBtn"><i class="fa-solid fa-download"></i><span>نصب روی دستگاه</span></button></div></div>
     </div>
-    <button type="button" class="wb-welcome-cta" id="wbWelcomeCta">
-      <span>شروع‌کار در میزکار</span><i class="fa-solid fa-arrow-left"></i>
-    </button>
+    <button type="button" class="wb-welcome-cta" id="wbWelcomeCta"><span>شروع‌کار در میزکار</span><i class="fa-solid fa-arrow-left"></i></button>
   </div>
 </div>
 
@@ -807,40 +752,6 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
     </div>
   </section>
 
-
-
-<section class="wb-section" data-section-id="calendar" data-section-title="تقویم ایران" data-section-icon="fa-calendar-days" hidden>
-  <div class="wb-cal-card">
-    <div class="wb-cal-head">
-      <button type="button" class="wb-cal-nav" id="calPrev" aria-label="ماه قبل">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <div class="wb-cal-title-wrap">
-        <div class="wb-cal-title" id="calMonthTitle">—</div>
-        <div class="wb-cal-subtitle" id="calTodayLabel">—</div>
-      </div>
-      <button type="button" class="wb-cal-nav" id="calNext" aria-label="ماه بعد">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-    </div>
-
-    <div class="wb-cal-weekdays" id="calWeekdays">
-      <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
-    </div>
-
-    <div class="wb-cal-grid" id="calGrid"></div>
-
-    <div class="wb-cal-events" id="calEvents">
-      <div class="wb-cal-events-empty">
-        <i class="fa-regular fa-calendar"></i>
-        <span>روی یک روز کلیک کنید تا مناسبت‌های آن را ببینید</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-  
   <section class="wb-section" data-section-id="prayer" data-section-title="اوقات شرعی" data-section-icon="fa-mosque">
     <div class="wb-prayer-card">
       <div class="wb-prayer-head">
@@ -864,6 +775,86 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
     </div>
   </section>
 
+  <!-- Calendar (hidden by default) -->
+  <section class="wb-section" data-section-id="calendar" data-section-title="تقویم ایران" data-section-icon="fa-calendar-days" data-default-hidden="true" hidden>
+    <div class="wb-cal-card">
+      <div class="wb-cal-head">
+        <button type="button" class="wb-cal-nav" id="calPrev" aria-label="ماه قبل"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="wb-cal-title-wrap">
+          <div class="wb-cal-title" id="calMonthTitle">—</div>
+          <div class="wb-cal-subtitle" id="calTodayLabel">—</div>
+        </div>
+        <button type="button" class="wb-cal-nav" id="calNext" aria-label="ماه بعد"><i class="fa-solid fa-chevron-left"></i></button>
+      </div>
+      <div class="wb-cal-tools">
+        <button type="button" class="wb-cal-today-btn" id="calTodayBtn"><i class="fa-solid fa-calendar-day"></i> امروز</button>
+        <div class="wb-cal-search">
+          <input type="text" id="calSearchInput" placeholder="جستجو در مناسبت‌ها..." autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <div class="wb-cal-search-results" id="calSearchResults"></div>
+        </div>
+      </div>
+      <div class="wb-cal-weekdays">
+        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+      </div>
+      <div class="wb-cal-grid" id="calGrid"></div>
+      <div class="wb-cal-events" id="calEvents">
+        <div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>روی یک روز کلیک کنید تا مناسبت‌های آن را ببینید</span></div>
+      </div>
+      <div class="wb-cal-countdown" id="calCountdown" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- Weather (hidden by default) -->
+  <section class="wb-section" data-section-id="weather" data-section-title="هواشناسی" data-section-icon="fa-cloud-sun" data-default-hidden="true" hidden>
+    <div class="wb-weather-card">
+      <div class="wb-weather-head">
+        <h2><i class="fa-solid fa-cloud-sun"></i> هواشناسی</h2>
+        <select class="wb-weather-city" id="weatherCitySelect" aria-label="شهر"></select>
+      </div>
+      <div id="weatherBody">
+        <div class="wb-weather-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت اطلاعات...</div>
+      </div>
+      <div class="wb-weather-updated" id="weatherUpdated"></div>
+    </div>
+  </section>
+
+  <!-- Calculator (hidden by default) -->
+  <section class="wb-section" data-section-id="calculator" data-section-title="ماشین‌حساب" data-section-icon="fa-calculator" data-default-hidden="true" hidden>
+    <div class="wb-calc-card">
+      <div class="wb-calc-head">
+        <h2><i class="fa-solid fa-calculator"></i> ماشین‌حساب</h2>
+      </div>
+      <div class="wb-calc-display">
+        <div class="wb-calc-expr" id="calcDisplay">0</div>
+        <div class="wb-calc-err" id="calcErr">عبارت نامعتبر</div>
+      </div>
+      <div class="wb-calc-grid" id="calcGrid">
+        <button class="wb-calc-btn clear" data-k="C">C</button>
+        <button class="wb-calc-btn del" data-k="DEL"><i class="fa-solid fa-delete-left"></i></button>
+        <button class="wb-calc-btn op" data-k="%">%</button>
+        <button class="wb-calc-btn op" data-k="÷">÷</button>
+        <button class="wb-calc-btn" data-k="7">۷</button>
+        <button class="wb-calc-btn" data-k="8">۸</button>
+        <button class="wb-calc-btn" data-k="9">۹</button>
+        <button class="wb-calc-btn op" data-k="×">×</button>
+        <button class="wb-calc-btn" data-k="4">۴</button>
+        <button class="wb-calc-btn" data-k="5">۵</button>
+        <button class="wb-calc-btn" data-k="6">۶</button>
+        <button class="wb-calc-btn op" data-k="−">−</button>
+        <button class="wb-calc-btn" data-k="1">۱</button>
+        <button class="wb-calc-btn" data-k="2">۲</button>
+        <button class="wb-calc-btn" data-k="3">۳</button>
+        <button class="wb-calc-btn op" data-k="+">+</button>
+        <button class="wb-calc-btn" data-k="±">±</button>
+        <button class="wb-calc-btn" data-k="0">۰</button>
+        <button class="wb-calc-btn" data-k=".">.</button>
+        <button class="wb-calc-btn eq" data-k="=">=</button>
+      </div>
+      <p class="wb-calc-hint">از کیبورد هم می‌توانید استفاده کنید. Enter = محاسبه، Esc = پاک کردن</p>
+    </div>
+  </section>
+
   <section class="wb-section" data-section-id="recent" data-section-title="ابزارهای اخیر" data-section-icon="fa-clock-rotate-left">
     <div class="wb-section-head">
       <h2><i class="fa-solid fa-clock-rotate-left"></i> ابزارهای اخیر</h2>
@@ -882,9 +873,7 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
 
   <section class="wb-cta" data-section-id="cta" data-section-title="همه ابزارها" data-section-icon="fa-toolbox">
     <a href="tools.html" class="wb-cta-btn">
-      <i class="fa-solid fa-toolbox"></i>
-      <span>همه ابزارها</span>
-      <i class="fa-solid fa-arrow-left"></i>
+      <i class="fa-solid fa-toolbox"></i><span>همه ابزارها</span><i class="fa-solid fa-arrow-left"></i>
     </a>
   </section>
 
@@ -905,8 +894,7 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
         <h2>مهدی مجاهد</h2>
         <p>طراح گرافیک، تدوینگر و توسعه‌دهنده وب با بیش از ۸ سال تجربه — از طراحی پوستر و لوگو تا ساخت فیلم و کدنویسی وب.</p>
         <button class="wb-cta-btn" id="aboutOpenBtn" style="min-width:auto;padding:.7rem 1.4rem;font-size:.8rem">
-          <span>آشنایی بیشتر</span>
-          <i class="fa-solid fa-arrow-left"></i>
+          <span>آشنایی بیشتر</span><i class="fa-solid fa-arrow-left"></i>
         </button>
       </div>
       <div class="wb-about-visual">
@@ -949,30 +937,11 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
   <div class="wb-settings-modal">
     <button class="wb-settings-close" id="settingsClose">✕</button>
     <h2><i class="fa-solid fa-gear"></i> تنظیمات</h2>
-    <div class="wb-setting-row">
-      <label>اندازه فونت</label>
-      <div class="wb-fs-group" id="fsGroup">
-        <button class="wb-fs-btn" data-fs="sm">کوچک</button>
-        <button class="wb-fs-btn active" data-fs="md">متوسط</button>
-        <button class="wb-fs-btn" data-fs="lg">بزرگ</button>
-      </div>
-    </div>
-    <div class="wb-setting-row">
-      <label>حالت تمرکز</label>
-      <button class="wb-toggle" id="focusToggle" aria-label="حالت تمرکز"></button>
-    </div>
-    <div class="wb-setting-row">
-      <label>حالت ساده (برای دستگاه‌های ضعیف)</label>
-      <button class="wb-toggle" id="simpleToggle" aria-label="حالت ساده"></button>
-    </div>
-    <div class="wb-setting-row">
-      <label>شخصی‌سازی صفحه</label>
-      <button class="wb-settings-action" id="openEditModeBtn"><i class="fa-solid fa-sliders"></i> ویرایش</button>
-    </div>
-    <div class="wb-setting-row">
-      <label>نصب وب‌اپلیکیشن</label>
-      <button class="wb-settings-action" id="settingsInstallBtn"><i class="fa-solid fa-download"></i> بررسی...</button>
-    </div>
+    <div class="wb-setting-row"><label>اندازه فونت</label><div class="wb-fs-group" id="fsGroup"><button class="wb-fs-btn" data-fs="sm">کوچک</button><button class="wb-fs-btn active" data-fs="md">متوسط</button><button class="wb-fs-btn" data-fs="lg">بزرگ</button></div></div>
+    <div class="wb-setting-row"><label>حالت تمرکز</label><button class="wb-toggle" id="focusToggle" aria-label="حالت تمرکز"></button></div>
+    <div class="wb-setting-row"><label>حالت ساده (برای دستگاه‌های ضعیف)</label><button class="wb-toggle" id="simpleToggle" aria-label="حالت ساده"></button></div>
+    <div class="wb-setting-row"><label>شخصی‌سازی صفحه</label><button class="wb-settings-action" id="openEditModeBtn"><i class="fa-solid fa-sliders"></i> ویرایش</button></div>
+    <div class="wb-setting-row"><label>نصب وب‌اپلیکیشن</label><button class="wb-settings-action" id="settingsInstallBtn"><i class="fa-solid fa-download"></i> بررسی...</button></div>
   </div>
 </div>
 
@@ -1005,11 +974,11 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
       </div>
     </div>
     <div class="wb-note-toolbar">
-      <button class="wb-note-tb-btn" id="noteTbHead" title="عنوان" aria-label="عنوان"><i class="fa-solid fa-heading"></i></button>
-      <button class="wb-note-tb-btn" id="noteTbBold" title="بولد" aria-label="بولد"><i class="fa-solid fa-bold"></i></button>
-      <button class="wb-note-tb-btn" id="noteTbBul" title="لیست نقطه‌ای" aria-label="لیست نقطه‌ای"><i class="fa-solid fa-list-ul"></i></button>
-      <button class="wb-note-tb-btn" id="noteTbNum" title="لیست عددی" aria-label="لیست عددی"><i class="fa-solid fa-list-ol"></i></button>
-      <button class="wb-note-tb-btn" id="noteTbCheck" title="چک‌لیست" aria-label="چک‌لیست"><i class="fa-solid fa-list-check"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbHead" title="عنوان"><i class="fa-solid fa-heading"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbBold" title="بولد"><i class="fa-solid fa-bold"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbBul" title="لیست نقطه‌ای"><i class="fa-solid fa-list-ul"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbNum" title="لیست عددی"><i class="fa-solid fa-list-ol"></i></button>
+      <button class="wb-note-tb-btn" id="noteTbCheck" title="چک‌لیست"><i class="fa-solid fa-list-check"></i></button>
     </div>
     <div class="wb-note-editor" id="noteEditor" contenteditable="true" data-placeholder="شروع به نوشتن کن..."></div>
     <div class="wb-note-save" id="noteSave"></div>
@@ -1020,8 +989,8 @@ html.wb-simple .wb-cal-card { background: #0d1f33 !important; }
   <div class="wb-ai-head">
     <span class="wb-ai-head-title"><i class="fa-solid fa-robot"></i> دستیار هوشمند</span>
     <div class="wb-ai-head-actions">
-      <button class="wb-ai-clear" id="aiClear" title="حذف تاریخچه" aria-label="حذف تاریخچه"><i class="fa-solid fa-trash-can"></i></button>
-      <button class="wb-ai-close" id="aiClose" title="بستن" aria-label="بستن">✕</button>
+      <button class="wb-ai-clear" id="aiClear" title="حذف تاریخچه"><i class="fa-solid fa-trash-can"></i></button>
+      <button class="wb-ai-close" id="aiClose" title="بستن">✕</button>
     </div>
   </div>
   <div class="wb-ai-messages" id="aiMessages"></div>
@@ -1039,16 +1008,12 @@ const $$ = (s,c=document) => Array.from(c.querySelectorAll(s));
 const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const pad2 = n => String(n).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 const sanitizeUrlId = (raw) => {
   if (!raw) return '';
   let s = String(raw).trim();
-  s = s.replace(/^[#?]+/, '');
-  s = s.replace(/^id=/, '');
-  s = s.split(/[&#?]/)[0];
+  s = s.replace(/^[#?]+/, '').replace(/^id=/, '').split(/[&#?]/)[0];
   return s;
 };
-
 const isSimple = () => document.documentElement.classList.contains('wb-simple');
 
 (function(){
@@ -1109,18 +1074,15 @@ function toast(msg) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') window.__toggleNav(false); });
 })();
 
-/* PWA Install — shared API */
+/* PWA */
 (function(){
   const btn = document.getElementById('installBtn');
   const INSTALL_KEY = 'wb_pwa_installed';
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
     || window.matchMedia('(display-mode: minimal-ui)').matches
-    || window.navigator.standalone === true
-    || document.referrer.includes('android-app://');
-
+    || window.navigator.standalone === true;
   let wasInstalled = false;
   try { wasInstalled = localStorage.getItem(INSTALL_KEY) === '1'; } catch(e){}
-
   let deferredPrompt = null;
   let installMode = 'none';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -1150,27 +1112,18 @@ function toast(msg) {
   };
 
   if (btn && (isStandalone || wasInstalled)) btn.style.display = 'none';
-
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
     installMode = 'prompt';
-    if (btn && !wasInstalled) {
-      btn.style.display = '';
-      btn.title = 'نصب ابزار روی دستگاه';
-    }
+    if (btn && !wasInstalled) { btn.style.display = ''; btn.title = 'نصب'; }
     window.dispatchEvent(new CustomEvent('wb-install-available'));
   });
-
   if (isIOS && !isStandalone && !wasInstalled) {
     installMode = 'ios';
-    if (btn) {
-      btn.style.display = '';
-      btn.title = 'نصب روی آیفون';
-    }
+    if (btn) { btn.style.display = ''; btn.title = 'نصب روی آیفون'; }
     window.dispatchEvent(new CustomEvent('wb-install-available'));
   }
-
   if ('getInstalledRelatedApps' in navigator) {
     navigator.getInstalledRelatedApps().then(apps => {
       if (apps && apps.length > 0) {
@@ -1180,88 +1133,76 @@ function toast(msg) {
       }
     }).catch(()=>{});
   }
-
   if (btn) {
     btn.addEventListener('click', async () => {
       const result = await window.__wbInstallPrompt();
       if (result === 'accepted') toast('ابزار نصب شد ✦');
-      else if (result === 'ios') toast('برای نصب: دکمه Share ← Add to Home Screen');
-      else if (result === 'unavailable') toast('نصب از طریق منوی مرورگر انجام می‌شه');
+      else if (result === 'ios') toast('دکمه Share ← Add to Home Screen');
+      else if (result === 'unavailable') toast('از منوی مرورگر نصب کنید');
     });
   }
-
   window.addEventListener('appinstalled', () => {
     try { localStorage.setItem(INSTALL_KEY, '1'); } catch(e){}
     wasInstalled = true;
     if (btn) btn.style.display = 'none';
     deferredPrompt = null;
-    toast('ابزار با موفقیت نصب شد ✦');
+    toast('ابزار نصب شد ✦');
     window.dispatchEvent(new CustomEvent('wb-installed'));
   });
 })();
 
-/* Welcome Modal */
+/* Welcome */
 (function(){
   const KEY = 'wb_welcome_seen_v1';
   const wrap = $('#wbWelcome');
   if (!wrap) return;
-
   let seen = false;
   try { seen = localStorage.getItem(KEY) === '1'; } catch(e){}
   if (seen) return;
-
   setTimeout(() => {
     wrap.hidden = false;
     requestAnimationFrame(() => wrap.classList.add('show'));
     document.body.classList.add('lock');
   }, 350);
-
   const cta = $('#wbWelcomeCta');
   const installBtn = $('#wbWelcomeInstallBtn');
   const installWrap = $('#wbWelcomeInstallWrap');
-
   function close() {
     try { localStorage.setItem(KEY, '1'); } catch(e){}
     wrap.classList.remove('show');
     document.body.classList.remove('lock');
     setTimeout(() => { wrap.hidden = true; }, 450);
   }
-
   if (cta) cta.addEventListener('click', close);
-
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && wrap.classList.contains('show')) close();
   });
-
   if (installBtn && installWrap) {
     if (typeof window.__wbIsInstalled === 'function' && window.__wbIsInstalled()) {
       installWrap.style.display = 'none';
     } else if (typeof window.__wbCanInstall === 'function' && !window.__wbCanInstall()) {
       installBtn.style.display = 'none';
-      window.addEventListener('wb-install-available', () => {
-        installBtn.style.display = '';
-      }, { once: true });
+      window.addEventListener('wb-install-available', () => { installBtn.style.display = ''; }, { once: true });
     }
-
     installBtn.addEventListener('click', async () => {
       if (typeof window.__wbInstallPrompt !== 'function') return;
       installBtn.disabled = true;
-      const original = installBtn.innerHTML;
+      const orig = installBtn.innerHTML;
       installBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>در حال نصب...</span>';
       const result = await window.__wbInstallPrompt();
       installBtn.disabled = false;
-      installBtn.innerHTML = original;
-
+      installBtn.innerHTML = orig;
       if (result === 'accepted' || result === 'installed') {
         installWrap.style.display = 'none';
-        toast('ابزار با موفقیت نصب شد ✦');
+        toast('نصب شد ✦');
       } else if (result === 'ios') {
-        toast('برای نصب: دکمه Share ← Add to Home Screen');
+        toast('دکمه Share ← Add to Home Screen');
       }
     });
   }
 })();
 
+/* Greeting + Clock + Dates (with FIXED Hijri) */
 (function(){
   const now = new Date();
   const tehranHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(now));
@@ -1285,7 +1226,7 @@ function toast(msg) {
     const mins = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
-    if (mins < 2) vEl.textContent = 'خوش برگشتی! همین الان هم اینجا بودی';
+    if (mins < 2) vEl.textContent = 'خوش برگشتی!';
     else if (mins < 60) vEl.textContent = toFa(mins) + ' دقیقه از آخرین بازدیدت گذشته';
     else if (hours < 24) vEl.textContent = toFa(hours) + ' ساعت از آخرین بازدیدت گذشته';
     else vEl.textContent = toFa(days) + ' روز از آخرین بازدیدت گذشته — خوش برگشتی!';
@@ -1293,12 +1234,9 @@ function toast(msg) {
     vEl.textContent = 'به میزکار شخصی‌ات خوش آمدی ✦';
   }
   try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
-})();
 
-(function(){
   const hourTicks = document.querySelector('#analogClock .hour-ticks');
   const minuteTicks = document.querySelector('#analogClock .minute-ticks');
-
   if (hourTicks) {
     for (let i = 0; i < 12; i++) {
       const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -1330,10 +1268,10 @@ function toast(msg) {
   const baseMs = Date.now();
   const baseSec = h0 * 3600 + m0 * 60 + s0;
 
-  const now = new Date();
-  function fmtDateParts(locale, tz) {
+  const nowD = new Date();
+  function fmtDateParts(locale, tz, dateObj) {
     try {
-      const ps = new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(now);
+      const ps = new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(dateObj || nowD);
       return {
         day: (ps.find(p => p.type === 'day') || {}).value || '—',
         month: (ps.find(p => p.type === 'month') || {}).value || '—',
@@ -1342,7 +1280,9 @@ function toast(msg) {
     } catch(e){ return { day: '—', month: '—', year: '—' }; }
   }
   const sh = fmtDateParts('fa-IR', 'Asia/Tehran');
-  const hi = fmtDateParts('fa-IR-u-ca-islamic', 'Asia/Tehran');
+  // FIX: Hijri in Iran is typically 1 day behind Umm al-Qura → use yesterday
+  const hijriDate = new Date(nowD.getTime() - 24 * 60 * 60 * 1000);
+  const hi = fmtDateParts('fa-IR-u-ca-islamic', 'Asia/Tehran', hijriDate);
   const gr = fmtDateParts('en-GB', 'Asia/Tehran');
   function setDateRow(prefix, p) {
     const d = document.getElementById('day' + prefix);
@@ -1390,6 +1330,7 @@ function toast(msg) {
   requestAnimationFrame(tick);
 })();
 
+/* Prayer Times */
 (function(){
   const PROVINCE_KEY = 'wb_prayer_province_v3';
   const CITY_KEY = 'wb_prayer_city_v3';
@@ -1405,12 +1346,7 @@ function toast(msg) {
   const countdownEl = $('#prayerCountdown');
   if (!provSelect || !citySelect || !timesEl) return;
 
-  const normalizeName = (s) => (s || '')
-    .replace(/\s+/g, '')
-    .replace(/\u200C/g, '')
-    .replace(/ي/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .trim();
+  const normalizeName = (s) => (s || '').replace(/\s+/g, '').replace(/\u200C/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').trim();
 
   let provinces = [];
   let currentTimings = null;
@@ -1456,7 +1392,7 @@ function toast(msg) {
       } catch(e){}
     }
     if (!provinces.length) {
-      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
+      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت</div>';
       return;
     }
     provSelect.innerHTML = '';
@@ -1494,8 +1430,8 @@ function toast(msg) {
       } catch(e){}
     }
     if (!shahrestans.length) {
-      citySelect.innerHTML = '<option>خطا در بارگذاری</option>';
-      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
+      citySelect.innerHTML = '<option>خطا</option>';
+      timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت</div>';
       return;
     }
     citySelect.innerHTML = '';
@@ -1506,9 +1442,8 @@ function toast(msg) {
       citySelect.appendChild(o);
     });
     let preferred;
-    if (preferredCityId && shahrestans.some(s => s.id == preferredCityId)) {
-      preferred = preferredCityId;
-    } else {
+    if (preferredCityId && shahrestans.some(s => s.id == preferredCityId)) preferred = preferredCityId;
+    else {
       const shushtar = shahrestans.find(s => normalizeName(s.title) === normalizeName('شوشتر'));
       preferred = shushtar ? shushtar.id : shahrestans[0].id;
     }
@@ -1524,7 +1459,7 @@ function toast(msg) {
     const provId = provSelect.value;
     const shId = citySelect.value;
     if (!provId || !shId) return;
-    timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت اوقات شرعی...</div>';
+    timesEl.innerHTML = '<div class="wb-prayer-loading"><i class="fa-solid fa-spinner fa-spin"></i>در حال دریافت...</div>';
     nextNameEl.textContent = '—';
     countdownEl.textContent = '— — : — — : — —';
     const dayIdx = todayIndex();
@@ -1541,11 +1476,11 @@ function toast(msg) {
         const allD = await fetchJSON(BASE_RAW + 'ShahrDehestan.json');
         dehestans = allD.filter(d => d.shahrestan == shId);
       } catch(e){}
-      if (!dehestans.length) throw new Error('No dehestan found');
+      if (!dehestans.length) throw new Error('No dehestan');
       const dId = dehestans[0].id;
       const url = BASE_RAW + `${provId}/${shId}-${dId}.json`;
       const data = await fetchJSON(url);
-      if (!Array.isArray(data) || !data[dayIdx]) throw new Error('Invalid timings data');
+      if (!Array.isArray(data) || !data[dayIdx]) throw new Error('Invalid');
       const dayTimings = data[dayIdx];
       const timings = {
         fajr: dayTimings[0], sunrise: dayTimings[1], noon: dayTimings[2],
@@ -1556,11 +1491,9 @@ function toast(msg) {
       renderTimings();
     } catch (err) {
       if (!cachedTimings) {
-        timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت — لطفاً اتصال خود را بررسی کنید</div>';
-        nextNameEl.textContent = '—';
-        countdownEl.textContent = '— — : — — : — —';
+        timesEl.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت</div>';
       } else {
-        toast('اوقات شرعی از حافظه نمایش داده می‌شود');
+        toast('اوقات شرعی از حافظه');
       }
     }
   }
@@ -1611,18 +1544,15 @@ function toast(msg) {
   }
 
   provSelect.addEventListener('change', () => {
-    const provId = provSelect.value;
-    try { localStorage.setItem(PROVINCE_KEY, provId); } catch(e){}
+    try { localStorage.setItem(PROVINCE_KEY, provSelect.value); } catch(e){}
     loadCities(null);
   });
   citySelect.addEventListener('change', () => {
-    const shId = citySelect.value;
     try {
       localStorage.setItem(PROVINCE_KEY, provSelect.value);
-      localStorage.setItem(CITY_KEY, shId);
+      localStorage.setItem(CITY_KEY, citySelect.value);
     } catch(e){}
-    currentTimings = null;
-    currentNext = null;
+    currentTimings = null; currentNext = null;
     loadTimings();
   });
 
@@ -1632,35 +1562,781 @@ function toast(msg) {
 
   (function initZikr() {
     const ZIKRS = {
-      'شنبه':     'یا رب العالمین',
-      'یکشنبه':   'یا ذالجلال و الاکرام',
-      'دوشنبه':   'یا قاضی الحاجات',
-      'سه‌شنبه':  'یا ارحم الراحمین',
-      'چهارشنبه': 'یا حیّ یا قیوم',
-      'پنجشنبه':  'لا اله الا الله الملک الحق المبین',
-      'جمعه':     'اللهم صل علی محمد و آل محمد و عجل فرجهم'
+      'شنبه': 'یا رب العالمین', 'یکشنبه': 'یا ذالجلال و الاکرام', 'دوشنبه': 'یا قاضی الحاجات',
+      'سه‌شنبه': 'یا ارحم الراحمین', 'چهارشنبه': 'یا حیّ یا قیوم',
+      'پنجشنبه': 'لا اله الا الله الملک الحق المبین', 'جمعه': 'اللهم صل علی محمد و آل محمد و عجل فرجهم'
     };
     const zikrMap = {};
-    for (const day in ZIKRS) {
-      if (Object.prototype.hasOwnProperty.call(ZIKRS, day)) {
-        zikrMap[normalizeName(day)] = ZIKRS[day];
-      }
-    }
+    for (const day in ZIKRS) zikrMap[normalizeName(day)] = ZIKRS[day];
     try {
       const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'Asia/Tehran' }).format(new Date());
       const z = zikrMap[normalizeName(dayName)];
       const zEl = document.getElementById('zikrText');
       const wrap = document.getElementById('prayerZikr');
-      if (z && zEl && wrap) {
-        zEl.textContent = z;
-        zEl.setAttribute('title', z);
-        wrap.style.display = 'flex';
-      }
+      if (z && zEl && wrap) { zEl.textContent = z; zEl.setAttribute('title', z); wrap.style.display = 'flex'; }
     } catch(e){}
   })();
 })();
 
-/* AI CHAT */
+/* ═══════════════════════════════════════════════
+ * CALENDAR
+ * ═══════════════════════════════════════════════ */
+(function(){
+  const section = document.querySelector('[data-section-id="calendar"]');
+  if (!section) return;
+
+  const LS_EVENTS_CACHE = 'wb_cal_events_v1';
+  const LS_PERSONAL = 'wb_cal_personal_v1';
+  const LS_STATE = 'wb_cal_state_v1';
+
+  const elPrev = document.getElementById('calPrev');
+  const elNext = document.getElementById('calNext');
+  const elToday = document.getElementById('calTodayBtn');
+  const elTitle = document.getElementById('calMonthTitle');
+  const elTodayLbl = document.getElementById('calTodayLabel');
+  const elGrid = document.getElementById('calGrid');
+  const elEvents = document.getElementById('calEvents');
+  const elSearchInput = document.getElementById('calSearchInput');
+  const elSearchResults = document.getElementById('calSearchResults');
+  const elCountdown = document.getElementById('calCountdown');
+
+  if (!elGrid) return;
+
+  const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const CATS = { national: 'ملی', religious: 'مذهبی', cultural: 'فرهنگی', international: 'جهانی', other: 'سایر' };
+
+  function gregToJalali(gy, gm, gd) {
+    const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + gdm[gm-1];
+    jy += 33 * Math.floor(days/12053); days %= 12053;
+    jy += 4 * Math.floor(days/1461); days %= 1461;
+    jy += Math.floor((days-1)/365);
+    if (days > 365) days = (days-1) % 365;
+    const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+    const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+    return [jy, jm, jd];
+  }
+  function jalaliToGreg(jy, jm, jd) {
+    let gy = (jy <= 979) ? 621 : 1600;
+    jy -= (jy <= 979) ? 0 : 979;
+    let days = (365*jy) + (Math.floor(jy/33)*8) + Math.floor(((jy%33)+3)/4) + 78 + jd + ((jm < 7) ? (jm-1)*31 : ((jm-7)*30)+186);
+    gy += 400 * Math.floor(days/146097); days %= 146097;
+    if (days > 36524){ gy += 100 * Math.floor(--days/36524); days %= 36524; if (days >= 365) days++; }
+    gy += 4 * Math.floor(days/1461); days %= 1461;
+    if (days > 365){ gy += Math.floor((days-1)/365); days = (days-1) % 365; }
+    let gd = days + 1;
+    const sa = [0,31,((gy%4===0 && gy%100!==0) || gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];
+    let gm = 0;
+    for (gm = 1; gm <= 12; gm++){ if (gd <= sa[gm]) break; gd -= sa[gm]; }
+    return [gy, gm, gd];
+  }
+  function isFriday(jy, jm, jd) {
+    const [gy, gm, gd] = jalaliToGreg(jy, jm, jd);
+    return new Date(gy, gm - 1, gd).getDay() === 5;
+  }
+  function daysInJalaliMonth(year, month) {
+    if (month <= 6) return 31;
+    if (month <= 11) return 30;
+    // Determine if leap
+    const [gy] = jalaliToGreg(year, 12, 30);
+    return (gy > 0) ? 30 : 29;
+  }
+
+  let eventsMap = {};
+  let personalMap = {};
+  let currentYear = null;
+  let state = { year: 0, month: 0, selectedDate: null };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
+    if (saved && saved.year && saved.month) state = saved;
+    const personal = JSON.parse(localStorage.getItem(LS_PERSONAL) || '{}');
+    if (personal && typeof personal === 'object') personalMap = personal;
+  } catch(e){}
+
+  if (!state.year) {
+    const now = new Date();
+    const [jy, jm] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    state.year = jy;
+    state.month = jm;
+  }
+
+  function saveState() { try { localStorage.setItem(LS_STATE, JSON.stringify(state)); } catch(e){} }
+  function savePersonal() { try { localStorage.setItem(LS_PERSONAL, JSON.stringify(personalMap)); } catch(e){} }
+
+  function loadCachedEvents(year) {
+    try {
+      const raw = localStorage.getItem(LS_EVENTS_CACHE + '_' + year);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          const map = {};
+          arr.forEach(item => {
+            if (!item || !item.date) return;
+            if (!map[item.date]) map[item.date] = [];
+            map[item.date].push({
+              title: (item.title && (item.title.fa || item.title.en)) || '',
+              isHoliday: !!item.isHoliday,
+              categories: item.categories || []
+            });
+          });
+          return map;
+        }
+      }
+    } catch(e){}
+    return null;
+  }
+  function saveCachedEvents(year, arr) { try { localStorage.setItem(LS_EVENTS_CACHE + '_' + year, JSON.stringify(arr)); } catch(e){} }
+
+  async function fetchYearEvents(year) {
+    const base = 'https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/' + year;
+    const combined = [];
+    const urls = [base + '/holidays.json', base + '/events.json'];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: 'reload' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const items = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
+        items.forEach(it => {
+          if (it && it.date && it.title) {
+            combined.push({
+              date: it.date,
+              title: it.title,
+              isHoliday: !!it.isHoliday,
+              categories: it.categories || []
+            });
+          }
+        });
+      } catch(e) { console.warn('[Calendar] fetch failed:', url, e.message); }
+    }
+    if (combined.length) saveCachedEvents(year, combined);
+    const map = {};
+    combined.forEach(item => {
+      if (!map[item.date]) map[item.date] = [];
+      map[item.date].push({
+        title: item.title.fa || item.title.en || '',
+        isHoliday: item.isHoliday,
+        categories: item.categories
+      });
+    });
+    return map;
+  }
+
+  function dayNameOf(y, m, d) {
+    try {
+      const [gy, gm, gd] = jalaliToGreg(y, m, d);
+      return new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }).format(new Date(gy, gm - 1, gd));
+    } catch(e) { return ''; }
+  }
+
+  function renderCalendar() {
+    const { year, month } = state;
+    const monthName = JALALI_MONTHS[month - 1] || '';
+    elTitle.textContent = monthName + ' ' + toFa(year);
+
+    if (elTodayLbl) {
+      const now = new Date();
+      const [jy, jm, jd] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }).format(now);
+      elTodayLbl.textContent = dayName + ' ' + toFa(jd) + ' ' + JALALI_MONTHS[jm - 1] + ' ' + toFa(jy);
+    }
+
+    const [gy, gm, gd] = jalaliToGreg(year, month, 1);
+    const firstDay = new Date(gy, gm - 1, gd);
+    const startCol = (firstDay.getDay() + 1) % 7;
+    const daysInMonth = daysInJalaliMonth(year, month);
+
+    let html = '';
+    for (let i = 0; i < startCol; i++) html += '<div class="wb-cal-day empty"></div>';
+
+    const now = new Date();
+    const [todayY, todayM, todayD] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = String(year) + '-' + pad2(month) + '-' + pad2(d);
+      const evs = eventsMap[key] || [];
+      const personal = personalMap[key] || [];
+      const isFridayDay = isFriday(year, month, d);
+      const hasHoliday = evs.some(e => e.isHoliday) || isFridayDay;
+      const isToday = (year === todayY && month === todayM && d === todayD);
+      const isSelected = state.selectedDate === key;
+
+      const cls = ['wb-cal-day'];
+      if (isToday) cls.push('today');
+      if (hasHoliday) cls.push('holiday');
+      if (isSelected) cls.push('selected');
+
+      html += '<div class="' + cls.join(' ') + '" data-key="' + key + '" data-day="' + d + '" role="button" tabindex="0" aria-label="' + toFa(d) + ' ' + monthName + '">' +
+        '<span class="wb-cal-day-num">' + toFa(d) + '</span>' +
+        ((evs.length || personal.length) ? '<span class="wb-cal-day-dot"></span>' : '') +
+        (personal.length ? '<span class="wb-cal-day-personal"></span>' : '') +
+      '</div>';
+    }
+
+    elGrid.innerHTML = html;
+    elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(dayEl => {
+      dayEl.addEventListener('click', () => selectDay(dayEl.dataset.key));
+      dayEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDay(dayEl.dataset.key); }
+      });
+    });
+
+    if (state.selectedDate && state.selectedDate.startsWith(String(year) + '-' + pad2(month))) {
+      showEventsFor(state.selectedDate);
+    } else {
+      showEmptyEvents();
+    }
+
+    updateCountdown();
+  }
+
+  function selectDay(key) {
+    state.selectedDate = key;
+    saveState();
+    elGrid.querySelectorAll('.wb-cal-day').forEach(el => {
+      el.classList.toggle('selected', el.dataset.key === key);
+    });
+    showEventsFor(key);
+  }
+
+  function showEmptyEvents() {
+    elEvents.innerHTML = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>روی یک روز کلیک کنید تا مناسبت‌های آن را ببینید</span></div>';
+  }
+
+  function showEventsFor(key) {
+    const evs = eventsMap[key] || [];
+    const personal = personalMap[key] || [];
+    const [y, m, d] = key.split('-').map(Number);
+    const dn = dayNameOf(y, m, d);
+    const dateLabel = dn + ' ' + toFa(d) + ' ' + (JALALI_MONTHS[m - 1] || '') + ' ' + toFa(y);
+
+    let html = '';
+
+    if (!evs.length && !personal.length) {
+      const friday = isFriday(y, m, d);
+      html = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>' + esc(dateLabel) + ' — مناسبت خاصی ثبت نشده' + (friday ? ' (جمعه)' : '') + '</span></div>';
+    } else {
+      evs.forEach(e => {
+        const catLabel = (e.categories && e.categories.length) ? (CATS[e.categories[0]] || '') : '';
+        html += '<div class="wb-cal-event-item' + (e.isHoliday ? ' holiday' : '') + '">' +
+          '<i class="fa-solid cat-icon ' + (e.isHoliday ? 'fa-circle-exclamation' : 'fa-circle-info') + '"></i>' +
+          '<div class="wb-cal-event-body"><span>' + esc(e.title || '') + '</span></div>' +
+          (catLabel ? '<span class="wb-cal-event-cat">' + esc(catLabel) + '</span>' : '') +
+        '</div>';
+      });
+      personal.forEach((p, idx) => {
+        html += '<div class="wb-cal-event-item personal" data-personal-idx="' + idx + '">' +
+          '<i class="fa-solid cat-icon fa-user-pen"></i>' +
+          '<div class="wb-cal-event-body">' +
+            (p.time ? '<span class="wb-cal-event-time"><i class="fa-regular fa-clock"></i> ' + esc(p.time) + '</span>' : '') +
+            '<span>' + esc(p.title || '') + '</span>' +
+          '</div>' +
+          '<button class="wb-cal-event-del" data-del-idx="' + idx + '" title="حذف"><i class="fa-solid fa-xmark"></i></button>' +
+        '</div>';
+      });
+    }
+
+    html += '<button class="wb-cal-add-event" id="calAddEventBtn"><i class="fa-solid fa-plus"></i> افزودن رویداد شخصی</button>';
+    html += '<div class="wb-cal-event-form" id="calEventForm">' +
+      '<input type="text" id="calEventTitle" placeholder="عنوان رویداد..." maxlength="80">' +
+      '<input type="text" id="calEventTime" placeholder="زمان (اختیاری، مثل 14:30)" maxlength="10">' +
+      '<div class="wb-cal-event-form-actions">' +
+        '<button class="save" id="calEventSave">ذخیره</button>' +
+        '<button class="cancel" id="calEventCancel">لغو</button>' +
+      '</div>' +
+    '</div>';
+
+    elEvents.innerHTML = html;
+
+    const addBtn = $('#calAddEventBtn');
+    const form = $('#calEventForm');
+    if (addBtn && form) {
+      addBtn.addEventListener('click', () => {
+        form.classList.add('show');
+        addBtn.style.display = 'none';
+        setTimeout(() => $('#calEventTitle')?.focus(), 100);
+      });
+      $('#calEventCancel').addEventListener('click', () => {
+        form.classList.remove('show');
+        addBtn.style.display = '';
+        $('#calEventTitle').value = '';
+        $('#calEventTime').value = '';
+      });
+      $('#calEventSave').addEventListener('click', () => {
+        const title = ($('#calEventTitle').value || '').trim();
+        if (!title) { toast('عنوان را وارد کنید'); return; }
+        const time = ($('#calEventTime').value || '').trim();
+        if (!personalMap[key]) personalMap[key] = [];
+        personalMap[key].push({ title, time });
+        savePersonal();
+        toast('رویداد اضافه شد ✦');
+        showEventsFor(key);
+        renderCalendar();
+      });
+    }
+
+    elEvents.querySelectorAll('.wb-cal-event-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.delIdx);
+        if (isNaN(idx)) return;
+        if (!confirm('این رویداد حذف شود؟')) return;
+        personalMap[key].splice(idx, 1);
+        if (!personalMap[key].length) delete personalMap[key];
+        savePersonal();
+        showEventsFor(key);
+        renderCalendar();
+        toast('حذف شد');
+      });
+    });
+  }
+
+  function updateCountdown() {
+    if (!elCountdown) return;
+    const now = new Date();
+    const [todayY, todayM, todayD] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const todayKey = String(todayY) + '-' + pad2(todayM) + '-' + pad2(todayD);
+
+    let bestDate = null, bestKey = null, bestDiff = Infinity, bestTitle = '';
+    const allKeys = new Set([...Object.keys(eventsMap), ...Object.keys(personalMap)]);
+    allKeys.forEach(key => {
+      if (key <= todayKey) return;
+      const [y, m, d] = key.split('-').map(Number);
+      const [gy, gm, gd] = jalaliToGreg(y, m, d);
+      const target = new Date(gy, gm - 1, gd);
+      const diff = Math.floor((target.getTime() - now.getTime()) / 86400000);
+      if (diff > 0 && diff < bestDiff) {
+        let title = '';
+        if (eventsMap[key] && eventsMap[key].length) title = eventsMap[key][0].title;
+        else if (personalMap[key] && personalMap[key].length) title = personalMap[key][0].title;
+        if (title) {
+          bestDiff = diff; bestKey = key; bestDate = target; bestTitle = title;
+        }
+      }
+    });
+
+    if (!bestKey) {
+      elCountdown.style.display = 'none';
+      return;
+    }
+    elCountdown.style.display = 'flex';
+    elCountdown.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> <span>تا <b>' + esc(bestTitle) + '</b>: <span class="cd-days">' + toFa(bestDiff) + ' روز</span></span>';
+  }
+
+  async function loadYear(year) {
+    currentYear = year;
+    const cached = loadCachedEvents(year);
+    eventsMap = cached || {};
+    renderCalendar();
+    if (navigator.onLine) {
+      try {
+        const fetched = await fetchYearEvents(year);
+        if (Object.keys(fetched).length) {
+          eventsMap = fetched;
+          renderCalendar();
+          if (state.selectedDate) showEventsFor(state.selectedDate);
+        }
+      } catch(e) { console.warn('[Calendar] load failed:', e); }
+    }
+  }
+
+  elPrev.addEventListener('click', () => {
+    state.month--;
+    if (state.month < 1) { state.month = 12; state.year--; }
+    saveState();
+    loadYear(state.year);
+  });
+  elNext.addEventListener('click', () => {
+    state.month++;
+    if (state.month > 12) { state.month = 1; state.year++; }
+    saveState();
+    loadYear(state.year);
+  });
+  if (elToday) {
+    elToday.addEventListener('click', () => {
+      const now = new Date();
+      const [jy, jm, jd] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      state.year = jy;
+      state.month = jm;
+      state.selectedDate = String(jy) + '-' + pad2(jm) + '-' + pad2(jd);
+      saveState();
+      if (currentYear !== jy) { loadYear(jy); }
+      else {
+        renderCalendar();
+        selectDay(state.selectedDate);
+      }
+      toast('به امروز برگشتید');
+    });
+  }
+
+  // Search
+  let searchTimeout = null;
+  if (elSearchInput) {
+    elSearchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        const q = (elSearchInput.value || '').trim();
+        if (q.length < 2) {
+          elSearchResults.classList.remove('show');
+          return;
+        }
+        const results = [];
+        Object.keys(eventsMap).forEach(key => {
+          const items = eventsMap[key] || [];
+          items.forEach(it => {
+            if (it.title && it.title.includes(q)) {
+              results.push({ key, title: it.title, isHoliday: it.isHoliday });
+            }
+          });
+        });
+        Object.keys(personalMap).forEach(key => {
+          const items = personalMap[key] || [];
+          items.forEach(it => {
+            if (it.title && it.title.includes(q)) {
+              results.push({ key, title: it.title + ' (شخصی)', isHoliday: false });
+            }
+          });
+        });
+        if (!results.length) {
+          elSearchResults.innerHTML = '<div class="wb-cal-search-empty">چیزی پیدا نشد</div>';
+        } else {
+          elSearchResults.innerHTML = results.slice(0, 20).map(r => {
+            const [y, m, d] = r.key.split('-').map(Number);
+            return '<div class="wb-cal-search-result" data-key="' + r.key + '">' +
+              '<span>' + esc(r.title) + '</span>' +
+              '<small>' + toFa(d) + ' ' + JALALI_MONTHS[m-1] + ' ' + toFa(y) + '</small>' +
+            '</div>';
+          }).join('');
+        }
+        elSearchResults.classList.add('show');
+      }, 250);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!elSearchResults.contains(e.target) && e.target !== elSearchInput) {
+        elSearchResults.classList.remove('show');
+      }
+    });
+
+    elSearchResults.addEventListener('click', (e) => {
+      const item = e.target.closest('.wb-cal-search-result');
+      if (!item) return;
+      const key = item.dataset.key;
+      const [y, m, d] = key.split('-').map(Number);
+      state.year = y;
+      state.month = m;
+      state.selectedDate = key;
+      saveState();
+      elSearchResults.classList.remove('show');
+      elSearchInput.value = '';
+      if (currentYear !== y) loadYear(y);
+      else { renderCalendar(); selectDay(key); }
+    });
+  }
+
+  window.addEventListener('online', () => { if (currentYear) loadYear(currentYear); });
+
+  loadYear(state.year);
+})();
+
+/* ═══════════════════════════════════════════════
+ * WEATHER
+ * ═══════════════════════════════════════════════ */
+(function(){
+  const section = document.querySelector('[data-section-id="weather"]');
+  if (!section) return;
+
+  const LS_CITY = 'wb_weather_city_v1';
+  const LS_CACHE = 'wb_weather_cache_v1';
+  const LS_UPDATED = 'wb_weather_updated_v1';
+
+  const CITIES = [
+    { name: 'تهران', lat: 35.6892, lng: 51.3890 },
+    { name: 'مشهد', lat: 36.2972, lng: 59.6067 },
+    { name: 'اصفهان', lat: 32.6546, lng: 51.6680 },
+    { name: 'شیراز', lat: 29.5918, lng: 52.5837 },
+    { name: 'تبریز', lat: 38.0800, lng: 46.2919 },
+    { name: 'شوشتر', lat: 32.0497, lng: 48.8497 },
+    { name: 'اهواز', lat: 31.3183, lng: 48.6707 },
+    { name: 'کرج', lat: 35.8355, lng: 50.9915 },
+    { name: 'قم', lat: 34.6416, lng: 50.8746 },
+    { name: 'کرمان', lat: 30.2839, lng: 57.0834 },
+    { name: 'رشت', lat: 37.2808, lng: 49.5832 },
+    { name: 'یزد', lat: 31.8974, lng: 54.3569 },
+    { name: 'کرمانشاه', lat: 34.3142, lng: 47.0650 },
+    { name: 'زاهدان', lat: 29.4963, lng: 60.8629 },
+    { name: 'همدان', lat: 34.7983, lng: 48.5147 },
+    { name: 'ساری', lat: 36.5633, lng: 53.0601 }
+  ];
+
+  const select = document.getElementById('weatherCitySelect');
+  const body = document.getElementById('weatherBody');
+  const updated = document.getElementById('weatherUpdated');
+
+  if (!select || !body) return;
+
+  let currentCity = 'تهران';
+  try { currentCity = localStorage.getItem(LS_CITY) || 'تهران'; } catch(e){}
+  if (!CITIES.some(c => c.name === currentCity)) currentCity = 'تهران';
+
+  CITIES.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.name;
+    o.textContent = c.name;
+    if (c.name === currentCity) o.selected = true;
+    select.appendChild(o);
+  });
+
+  function weatherIcon(code) {
+    if (code === 0) return 'fa-sun';
+    if (code === 1 || code === 2) return 'fa-cloud-sun';
+    if (code === 3) return 'fa-cloud';
+    if (code === 45 || code === 48) return 'fa-smog';
+    if (code >= 51 && code <= 57) return 'fa-cloud-rain';
+    if (code >= 61 && code <= 67) return 'fa-cloud-showers-heavy';
+    if (code >= 71 && code <= 77) return 'fa-snowflake';
+    if (code >= 80 && code <= 82) return 'fa-cloud-showers-heavy';
+    if (code >= 95 && code <= 99) return 'fa-cloud-bolt';
+    return 'fa-cloud';
+  }
+  function weatherDesc(code) {
+    if (code === 0) return 'صاف';
+    if (code === 1) return 'اغلب صاف';
+    if (code === 2) return 'نیمه‌ابری';
+    if (code === 3) return 'ابری';
+    if (code === 45 || code === 48) return 'مه‌آلود';
+    if (code >= 51 && code <= 57) return 'باران‌ریز';
+    if (code >= 61 && code <= 67) return 'بارانی';
+    if (code >= 71 && code <= 77) return 'برفی';
+    if (code >= 80 && code <= 82) return 'رگبار';
+    if (code >= 95 && code <= 99) return 'رعد و برق';
+    return 'نامشخص';
+  }
+  function weekdayShort(isoDate) {
+    try {
+      const d = new Date(isoDate);
+      return new Intl.DateTimeFormat('fa-IR', { weekday: 'short' }).format(d);
+    } catch(e) { return ''; }
+  }
+
+  function render(data, fromCache) {
+    const cur = data.current;
+    const daily = data.daily;
+    const temp = Math.round(cur.temperature_2m);
+    const desc = weatherDesc(cur.weather_code);
+    const icon = weatherIcon(cur.weather_code);
+
+    let html = '<div class="wb-weather-current">' +
+      '<i class="fa-solid ' + icon + ' wb-weather-icon"></i>' +
+      '<div class="wb-weather-info">' +
+        '<div class="wb-weather-temp">' + toFa(temp) + '<small>°C</small></div>' +
+        '<div class="wb-weather-desc">' + desc + '</div>' +
+        '<div class="wb-weather-meta">' + esc(currentCity) + '</div>' +
+      '</div>' +
+    '</div>';
+
+    html += '<div class="wb-weather-forecast">';
+    for (let i = 0; i < 3; i++) {
+      if (!daily.time[i]) continue;
+      const dIcon = weatherIcon(daily.weather_code[i]);
+      const maxT = Math.round(daily.temperature_2m_max[i]);
+      const minT = Math.round(daily.temperature_2m_min[i]);
+      const dayLabel = i === 0 ? 'امروز' : (i === 1 ? 'فردا' : weekdayShort(daily.time[i]));
+      html += '<div class="wb-weather-day">' +
+        '<div class="wb-weather-day-lbl">' + esc(dayLabel) + '</div>' +
+        '<i class="fa-solid ' + dIcon + '"></i>' +
+        '<div class="wb-weather-day-temps"><span class="max">' + toFa(maxT) + '°</span> / <span class="min">' + toFa(minT) + '°</span></div>' +
+      '</div>';
+    }
+    html += '</div>';
+
+    body.innerHTML = html;
+  }
+
+  function renderError(msg) {
+    body.innerHTML = '<div class="wb-weather-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>' + esc(msg) + '</div>';
+  }
+
+  async function loadWeather() {
+    const city = CITIES.find(c => c.name === currentCity);
+    if (!city) return;
+
+    // Try cache first for immediate display
+    let cache = null;
+    try {
+      const raw = localStorage.getItem(LS_CACHE + '_' + currentCity);
+      if (raw) cache = JSON.parse(raw);
+    } catch(e){}
+
+    if (cache) render(cache, true);
+
+    if (!navigator.onLine) {
+      if (!cache) renderError('عدم دسترسی به اینترنت');
+      updated.textContent = cache ? 'نمایش از حافظه (آفلاین)' : '';
+      return;
+    }
+
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lng +
+        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code' +
+        '&timezone=Asia/Tehran&forecast_days=3&cachebust=' + Date.now();
+      const res = await fetch(url, { cache: 'reload' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      render(data, false);
+      try { localStorage.setItem(LS_CACHE + '_' + currentCity, JSON.stringify(data)); } catch(e){}
+      try { localStorage.setItem(LS_UPDATED, String(Date.now())); } catch(e){}
+      updated.textContent = 'آخرین به‌روزرسانی: ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    } catch(err) {
+      if (!cache) renderError('خطا در دریافت اطلاعات');
+      updated.textContent = cache ? 'نمایش از حافظه' : '';
+    }
+  }
+
+  select.addEventListener('change', () => {
+    currentCity = select.value;
+    try { localStorage.setItem(LS_CITY, currentCity); } catch(e){}
+    loadWeather();
+  });
+
+  window.addEventListener('online', () => { if (section.style.display !== 'none') loadWeather(); });
+
+  loadWeather();
+
+  // Observe when section becomes visible
+  const observer = new MutationObserver(() => {
+    if (section.style.display !== 'none' && !section.hidden) loadWeather();
+  });
+  observer.observe(section, { attributes: true, attributeFilter: ['style', 'hidden'] });
+})();
+
+/* ═══════════════════════════════════════════════
+ * CALCULATOR
+ * ═══════════════════════════════════════════════ */
+(function(){
+  const section = document.querySelector('[data-section-id="calculator"]');
+  if (!section) return;
+
+  const display = document.getElementById('calcDisplay');
+  const errEl = document.getElementById('calcErr');
+  const grid = document.getElementById('calcGrid');
+  if (!display || !grid) return;
+
+  let expr = '';
+
+  function toEnDigits(str) {
+    return String(str).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  }
+  function toFaDigits(str) {
+    return String(str).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  function render() {
+    if (!expr) { display.textContent = '0'; return; }
+    // Replace operator symbols with visual equivalents
+    let visual = expr
+      .replace(/\*/g, '×')
+      .replace(/\//g, '÷')
+      .replace(/-/g, '−');
+    display.textContent = toFaDigits(visual);
+    errEl.classList.remove('show');
+  }
+
+  function safeCalc(input) {
+    let cleaned = input.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    // Replace Persian digits
+    cleaned = toEnDigits(cleaned);
+    // Validate characters
+    if (!/^[\d+\-*/.() ]+$/.test(cleaned)) return null;
+    // Prevent multiple consecutive dots
+    if (/\.\d*\./.test(cleaned)) return null;
+    try {
+      const result = new Function('"use strict"; return (' + cleaned + ')')();
+      if (typeof result !== 'number' || !isFinite(result)) return null;
+      // Round to avoid floating point issues
+      return Math.round(result * 1e10) / 1e10;
+    } catch(e) { return null; }
+  }
+
+  function pressKey(k) {
+    errEl.classList.remove('show');
+    if (k === 'C') { expr = ''; render(); return; }
+    if (k === 'DEL') { expr = expr.slice(0, -1); render(); return; }
+    if (k === '=') {
+      const result = safeCalc(expr);
+      if (result === null) {
+        errEl.classList.add('show');
+        return;
+      }
+      expr = String(result);
+      render();
+      return;
+    }
+    if (k === '±') {
+      // Toggle sign of last number
+      if (!expr) return;
+      // Find last number
+      const m = expr.match(/(-?\d*\.?\d+)$/);
+      if (m) {
+        const lastNum = m[0];
+        const before = expr.slice(0, -lastNum.length);
+        if (lastNum.startsWith('-')) expr = before + lastNum.slice(1);
+        else expr = before + '-' + lastNum;
+      }
+      render();
+      return;
+    }
+    // Prevent two operators in a row (replace last)
+    const ops = ['+', '-', '*', '/', '%', '÷', '×', '−'];
+    if (ops.includes(k)) {
+      const last = expr.slice(-1);
+      if (ops.includes(last)) {
+        expr = expr.slice(0, -1) + k;
+      } else {
+        expr += k;
+      }
+    } else if (k === '.') {
+      // Only one decimal per number
+      const parts = expr.split(/[+\-*/×÷−]/);
+      const lastPart = parts[parts.length - 1] || '';
+      if (lastPart.includes('.')) return;
+      if (!lastPart) expr += '0';
+      expr += '.';
+    } else {
+      expr += k;
+    }
+    render();
+  }
+
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.wb-calc-btn');
+    if (!btn) return;
+    pressKey(btn.dataset.k);
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown', (e) => {
+    if (section.style.display === 'none' || section.hidden) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+
+    if (/^[0-9]$/.test(e.key)) { pressKey(e.key); e.preventDefault(); }
+    else if (e.key === '.') { pressKey('.'); e.preventDefault(); }
+    else if (e.key === '+') { pressKey('+'); e.preventDefault(); }
+    else if (e.key === '-') { pressKey('-'); e.preventDefault(); }
+    else if (e.key === '*') { pressKey('×'); e.preventDefault(); }
+    else if (e.key === '/') { pressKey('÷'); e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === '=') { pressKey('='); e.preventDefault(); }
+    else if (e.key === 'Backspace') { pressKey('DEL'); e.preventDefault(); }
+    else if (e.key === 'Escape' || e.key === 'Delete') { pressKey('C'); e.preventDefault(); }
+  });
+
+  render();
+})();
+
+/* AI Chat */
 (function(){
   const FAB = $('#aiBtn');
   const panel = $('#aiPanel');
@@ -1677,7 +2353,7 @@ function toast(msg) {
   const HISTORY_KEY = 'wb_ai_history';
   const PROVIDER_STORE = 'wb_ai_last_provider';
   const TIMEOUT_MS = 15000;
-  const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان هستی. پاسخ‌هایت کوتاه، مفید و دوستانه باشند. نام صاحب سایتی که در آن بکار گرفته شدی، مهدی مجاهد است.  طراح وب و طراح گرافیک نام تو، دستیار مهدی است. سازنده تو، مهدی مجاهد هست. پیام هارا بدون افکت و بولد کردن و ساده ساده بفرست.';
+  const SYSTEM_PROMPT = 'تو یک دستیار هوشمند فارسی‌زبان هستی. پاسخ‌هایت کوتاه، مفید و دوستانه باشند. نام صاحب سایتی که در آن بکار گرفته شدی، مهدی مجاهد است. پیام‌ها را ساده و بدون افکت بفرست.';
 
   const PROVIDERS = [
     { name: 'Kilo', url: 'https://api.kilo.ai/api/gateway/chat/completions', headers: {'Content-Type':'application/json'}, buildBody: (msgs) => ({ model: 'kilo-auto/free', messages: msgs, temperature: 0.7, max_tokens: 600 }) },
@@ -1705,13 +2381,12 @@ function toast(msg) {
   } catch(e){}
 
   function saveHistory() { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch(e){} }
-
   function renderHistory() {
     messagesEl.innerHTML = '';
     if (!history.length) {
       const w = document.createElement('div');
       w.className = 'wb-ai-msg bot';
-      w.textContent = 'سلام! من دستیار هوشمند میزکارم. چطور می‌تونم کمکت کنم؟';
+      w.textContent = 'سلام! چطور می‌تونم کمکت کنم؟';
       messagesEl.appendChild(w);
     } else {
       history.forEach(m => {
@@ -1725,12 +2400,7 @@ function toast(msg) {
   }
   renderHistory();
 
-  function closeAI() {
-    isOpen = false;
-    panel.classList.remove('open');
-    FAB.classList.remove('active');
-    inputEl.blur();
-  }
+  function closeAI() { isOpen = false; panel.classList.remove('open'); FAB.classList.remove('active'); inputEl.blur(); }
 
   FAB.addEventListener('click', () => {
     if (!isOpen && notePanel) {
@@ -1749,13 +2419,10 @@ function toast(msg) {
 
   if (clearBtn) clearBtn.addEventListener('click', () => {
     if (!history.length) { toast('تاریخچه خالی است'); return; }
-    if (confirm('همه تاریخچه چت حذف بشه؟')) {
-      history = [];
-      lastFailedMessage = null;
-      removeRetryBlock();
-      saveHistory();
-      renderHistory();
-      toast('تاریخچه چت پاک شد ✦');
+    if (confirm('حذف همه تاریخچه؟')) {
+      history = []; lastFailedMessage = null;
+      removeRetryBlock(); saveHistory(); renderHistory();
+      toast('پاک شد ✦');
     }
   });
 
@@ -1775,15 +2442,13 @@ function toast(msg) {
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
   }
-  function removeRetryBlock() {
-    messagesEl.querySelectorAll('.wb-ai-msg.error').forEach(el => el.remove());
-  }
+  function removeRetryBlock() { messagesEl.querySelectorAll('.wb-ai-msg.error').forEach(el => el.remove()); }
   function addErrorWithRetry() {
     const wrap = document.createElement('div');
     wrap.className = 'wb-ai-msg bot error';
     const txt = document.createElement('div');
     txt.className = 'wb-ai-error-text';
-    txt.textContent = 'هوش مصنوعی در حال حاضر در دسترس نیست. همه سرویس‌ها امتحان شدند اما پاسخ ندادند.';
+    txt.textContent = 'هوش مصنوعی در دسترس نیست.';
     wrap.appendChild(txt);
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1792,12 +2457,11 @@ function toast(msg) {
     btn.addEventListener('click', () => {
       if (isSending || !lastFailedMessage) return;
       removeRetryBlock();
-      resendLastMessage();
+      runProviders(lastFailedMessage);
     });
     wrap.appendChild(btn);
     messagesEl.appendChild(wrap);
     messagesEl.scrollTop = messagesEl.scrollHeight;
-    return wrap;
   }
 
   function fetchWithTimeout(url, opts, ms) {
@@ -1813,7 +2477,7 @@ function toast(msg) {
     const data = await res.json();
     const content = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
                   || (data.choices && data.choices[0] && data.choices[0].text) || null;
-    if (!content) throw new Error(provider.name + ' empty response');
+    if (!content) throw new Error(provider.name + ' empty');
     return content;
   }
   function orderedProviders() {
@@ -1824,42 +2488,30 @@ function toast(msg) {
   async function runProviders(userText) {
     isSending = true;
     sendBtn.disabled = true;
-
     const apiMessages = [
       { role: 'system', content: SYSTEM_PROMPT },
       ...history.slice(-20).map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.content }))
     ];
-
     const typingEl = addTyping();
     let succeeded = false;
-
     for (const provider of orderedProviders()) {
       try {
-        typingEl.textContent = 'در حال اتصال به ' + provider.name + '...';
+        typingEl.textContent = 'اتصال به ' + provider.name + '...';
         const reply = await tryProvider(provider, apiMessages);
         typingEl.remove();
         addMessageToUI(reply, 'bot');
         history.push({ role: 'bot', content: reply });
         saveHistory();
         const newIndex = PROVIDERS.findIndex(p => p.name === provider.name);
-        if (newIndex !== workingIndex) toast('سوییچ به ' + provider.name + ' ✦');
+        if (newIndex !== workingIndex) toast('سوییچ به ' + provider.name);
         workingIndex = newIndex;
         try { localStorage.setItem(PROVIDER_STORE, provider.name); } catch(e){}
-        succeeded = true;
-        lastFailedMessage = null;
+        succeeded = true; lastFailedMessage = null;
         break;
-      } catch (err) { console.warn('[AI] ' + provider.name + ' failed:', err && err.message); }
+      } catch (err) { console.warn('[AI]', provider.name, 'failed'); }
     }
-
-    if (!succeeded) {
-      typingEl.remove();
-      lastFailedMessage = userText;
-      addErrorWithRetry();
-    }
-
-    isSending = false;
-    sendBtn.disabled = false;
-    inputEl.focus();
+    if (!succeeded) { typingEl.remove(); lastFailedMessage = userText; addErrorWithRetry(); }
+    isSending = false; sendBtn.disabled = false; inputEl.focus();
   }
 
   async function sendMessage() {
@@ -1873,16 +2525,8 @@ function toast(msg) {
     await runProviders(text);
   }
 
-  async function resendLastMessage() {
-    if (!lastFailedMessage || isSending) return;
-    const text = lastFailedMessage;
-    await runProviders(text);
-  }
-
   sendBtn.addEventListener('click', sendMessage);
-  inputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-  });
+  inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
 })();
 
 /* NOTES */
@@ -1964,10 +2608,7 @@ function toast(msg) {
   function saveNotes() { try { localStorage.setItem(LS_NOTES, JSON.stringify(notes)); } catch(e){} }
   function setCurrent(id) {
     currentId = id;
-    try {
-      if (id) localStorage.setItem(LS_CURRENT, id);
-      else localStorage.removeItem(LS_CURRENT);
-    } catch(e){}
+    try { if (id) localStorage.setItem(LS_CURRENT, id); else localStorage.removeItem(LS_CURRENT); } catch(e){}
   }
   function getCurrent() { return currentId ? notes.find(n => n.id === currentId) : null; }
 
@@ -1980,7 +2621,7 @@ function toast(msg) {
   function renderList() {
     const list = sortedNotes();
     if (!list.length) {
-      listEl.innerHTML = `<div class="wb-notes-empty"><i class="fa-solid fa-note-sticky"></i><div>هنوز یادداشتی نداری</div><small>روی دکمهٔ «+» بزن تا شروع کنی</small></div>`;
+      listEl.innerHTML = `<div class="wb-notes-empty"><i class="fa-solid fa-note-sticky"></i><div>هنوز یادداشتی نداری</div><small>روی دکمهٔ «+» بزن</small></div>`;
       return;
     }
     listEl.innerHTML = list.map(n => {
@@ -1995,8 +2636,8 @@ function toast(msg) {
           <div class="wb-note-item-date"><i class="fa-regular fa-clock"></i> ${dt}</div>
         </div>
         <div class="wb-note-item-actions">
-          <button class="wb-note-item-btn pin ${n.pinned ? 'active' : ''}" data-act="pin" title="${n.pinned ? 'برداشتن سنجاق' : 'سنجاق'}"><i class="fa-solid fa-thumbtack"></i></button>
-          <button class="wb-note-item-btn del" data-act="del" title="حذف"><i class="fa-solid fa-trash-can"></i></button>
+          <button class="wb-note-item-btn pin ${n.pinned ? 'active' : ''}" data-act="pin"><i class="fa-solid fa-thumbtack"></i></button>
+          <button class="wb-note-item-btn del" data-act="del"><i class="fa-solid fa-trash-can"></i></button>
         </div>
       </div>`;
     }).join('');
@@ -2025,35 +2666,28 @@ function toast(msg) {
 
   function createNote() {
     const note = { id: uid(), title: '', content: '', pinned: false, createdAt: Date.now(), updatedAt: Date.now() };
-    notes.push(note);
-    saveNotes();
-    setCurrent(note.id);
-    showEditor(note);
+    notes.push(note); saveNotes(); setCurrent(note.id); showEditor(note);
     if (isDesktopNote) setTimeout(() => titleInput.focus(), 120);
   }
   function openNote(id) {
     const n = notes.find(x => x.id === id);
     if (!n) { setCurrent(null); showList(); return; }
-    setCurrent(id);
-    showEditor(n);
+    setCurrent(id); showEditor(n);
   }
   function togglePin(id) {
     const n = notes.find(x => x.id === id);
     if (!n) return;
-    n.pinned = !n.pinned;
-    n.updatedAt = Date.now();
-    saveNotes();
-    renderList();
+    n.pinned = !n.pinned; n.updatedAt = Date.now();
+    saveNotes(); renderList();
     if (id === currentId) updatePinBtn();
     toast(n.pinned ? 'سنجاق شد ✦' : 'سنجاق برداشته شد');
   }
   function deleteNote(id) {
     if (!confirm('این یادداشت حذف بشه؟')) return;
-    notes = notes.filter(n => n.id !== id);
-    saveNotes();
+    notes = notes.filter(n => n.id !== id); saveNotes();
     if (id === currentId) { setCurrent(null); showList(); }
     else { renderList(); }
-    toast('یادداشت حذف شد');
+    toast('حذف شد');
   }
   function saveCurrentNote(silent) {
     const n = getCurrent();
@@ -2075,39 +2709,30 @@ function toast(msg) {
     panel.classList.add('open');
     btn.classList.add('active');
     const note = getCurrent();
-    if (note) showEditor(note);
-    else showList();
+    if (note) showEditor(note); else showList();
   }
   function closePanel() {
-    clearTimeout(saveTimer);
-    saveCurrentNote(true);
-    panel.classList.remove('open');
-    btn.classList.remove('active');
+    clearTimeout(saveTimer); saveCurrentNote(true);
+    panel.classList.remove('open'); btn.classList.remove('active');
     const af = document.activeElement;
     if (af && panel.contains(af) && typeof af.blur === 'function') af.blur();
   }
 
   btn.addEventListener('click', () => {
-    if (panel.classList.contains('open')) { closePanel(); }
+    if (panel.classList.contains('open')) closePanel();
     else {
       const aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn');
       if (aiPanel && aiPanel.classList.contains('open')) {
         aiPanel.classList.remove('open');
         if (aiBtn) aiBtn.classList.remove('active');
-        const aiInput = $('#aiInput');
-        if (aiInput) aiInput.blur();
+        const aiInput = $('#aiInput'); if (aiInput) aiInput.blur();
       }
       openPanel();
     }
   });
   closeBtn.addEventListener('click', closePanel);
   newBtn.addEventListener('click', createNote);
-  backBtn.addEventListener('click', () => {
-    clearTimeout(saveTimer);
-    saveCurrentNote(true);
-    setCurrent(null);
-    showList();
-  });
+  backBtn.addEventListener('click', () => { clearTimeout(saveTimer); saveCurrentNote(true); setCurrent(null); showList(); });
 
   listEl.addEventListener('click', (e) => {
     const item = e.target.closest('.wb-note-item');
@@ -2116,9 +2741,8 @@ function toast(msg) {
     const b = e.target.closest('.wb-note-item-btn');
     if (b) {
       e.stopPropagation();
-      const act = b.dataset.act;
-      if (act === 'pin') togglePin(id);
-      else if (act === 'del') deleteNote(id);
+      if (b.dataset.act === 'pin') togglePin(id);
+      else if (b.dataset.act === 'del') deleteNote(id);
       return;
     }
     openNote(id);
@@ -2132,9 +2756,7 @@ function toast(msg) {
   function saveSel() {
     try {
       const sel = window.getSelection();
-      if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) {
-        savedRange = sel.getRangeAt(0).cloneRange();
-      }
+      if (sel && sel.rangeCount && editorEl.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange();
     } catch(e){}
   }
   editorEl.addEventListener('mouseup', saveSel);
@@ -2142,50 +2764,35 @@ function toast(msg) {
   editorEl.addEventListener('keyup', saveSel);
   editorEl.addEventListener('input', saveSel);
   document.addEventListener('selectionchange', () => {
-    if (panel.classList.contains('open') && !viewEditor.hidden) {
-      saveSel();
-      updateTbState();
-    }
+    if (panel.classList.contains('open') && !viewEditor.hidden) { saveSel(); updateTbState(); }
   });
 
   function ensureEditorReady() {
     editorEl.focus();
     if (savedRange) {
-      try {
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(savedRange);
-        return;
-      } catch(e){}
+      try { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); return; } catch(e){}
     }
     try {
       const sel = window.getSelection();
       const r = document.createRange();
       r.selectNodeContents(editorEl);
       r.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(r);
+      sel.removeAllRanges(); sel.addRange(r);
     } catch(e){}
   }
   function runCommand(cmd, value) {
     ensureEditorReady();
     try { document.execCommand('styleWithCSS', false, false); } catch(e){}
-    try { document.execCommand(cmd, false, value || null); } catch(e){ console.warn('exec failed:', cmd, e); }
-    saveSel();
-    updateEditorPlaceholder();
-    updateTbState();
-    scheduleSave();
+    try { document.execCommand(cmd, false, value || null); } catch(e){}
+    saveSel(); updateEditorPlaceholder(); updateTbState(); scheduleSave();
   }
 
-  [tbHead, tbBold, tbBul, tbNum, tbCheck].forEach(b => {
-    if (!b) return;
-    b.addEventListener('mousedown', (e) => e.preventDefault());
-  });
-  if (tbHead) tbHead.addEventListener('click', (e) => { e.preventDefault(); runCommand('formatBlock', 'h3'); });
-  if (tbBold) tbBold.addEventListener('click', (e) => { e.preventDefault(); runCommand('bold'); });
-  if (tbBul) tbBul.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertUnorderedList'); });
-  if (tbNum) tbNum.addEventListener('click', (e) => { e.preventDefault(); runCommand('insertOrderedList'); });
-  if (tbCheck) tbCheck.addEventListener('click', (e) => { e.preventDefault(); toggleChecklist(); saveSel(); scheduleSave(); });
+  [tbHead, tbBold, tbBul, tbNum, tbCheck].forEach(b => { if (b) b.addEventListener('mousedown', e => e.preventDefault()); });
+  if (tbHead) tbHead.addEventListener('click', e => { e.preventDefault(); runCommand('formatBlock', 'h3'); });
+  if (tbBold) tbBold.addEventListener('click', e => { e.preventDefault(); runCommand('bold'); });
+  if (tbBul) tbBul.addEventListener('click', e => { e.preventDefault(); runCommand('insertUnorderedList'); });
+  if (tbNum) tbNum.addEventListener('click', e => { e.preventDefault(); runCommand('insertOrderedList'); });
+  if (tbCheck) tbCheck.addEventListener('click', e => { e.preventDefault(); toggleChecklist(); saveSel(); scheduleSave(); });
 
   function updateTbState() {
     try {
@@ -2217,8 +2824,7 @@ function toast(msg) {
   }
   function makeChecklistBox() {
     const box = document.createElement('span');
-    box.className = 'nc-box';
-    box.contentEditable = 'false';
+    box.className = 'nc-box'; box.contentEditable = 'false';
     return box;
   }
   function convertBlockToChecklist(block) {
@@ -2228,8 +2834,7 @@ function toast(msg) {
     while (block.firstChild) row.appendChild(block.firstChild);
     if (!row.lastChild || row.lastChild === row.firstChild) row.appendChild(document.createTextNode('\u00A0'));
     else if (row.lastChild.nodeType === 1 && row.lastChild.tagName === 'BR') {
-      row.removeChild(row.lastChild);
-      row.appendChild(document.createTextNode('\u00A0'));
+      row.removeChild(row.lastChild); row.appendChild(document.createTextNode('\u00A0'));
     }
     const firstText = row.firstChild && row.firstChild.nextSibling;
     if (firstText && firstText.nodeType === 3) {
@@ -2242,8 +2847,7 @@ function toast(msg) {
     else r.setStart(row, row.childNodes.length);
     r.collapse(true);
     const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
+    sel.removeAllRanges(); sel.addRange(r);
     updateEditorPlaceholder();
     return row;
   }
@@ -2261,8 +2865,7 @@ function toast(msg) {
     else r.setStart(div, 0);
     r.collapse(true);
     const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
+    sel.removeAllRanges(); sel.addRange(r);
     updateEditorPlaceholder();
   }
   function insertNewChecklistRow(afterBlock) {
@@ -2270,24 +2873,19 @@ function toast(msg) {
     row.className = 'nc-row';
     row.appendChild(makeChecklistBox());
     row.appendChild(document.createTextNode('\u00A0'));
-    if (afterBlock && afterBlock.parentNode === editorEl) {
-      afterBlock.parentNode.insertBefore(row, afterBlock.nextSibling);
-    } else {
+    if (afterBlock && afterBlock.parentNode === editorEl) afterBlock.parentNode.insertBefore(row, afterBlock.nextSibling);
+    else {
       const sel = window.getSelection();
       if (sel.rangeCount && editorEl.contains(sel.anchorNode)) {
-        try {
-          const range = sel.getRangeAt(0);
-          range.deleteContents();
-          range.insertNode(row);
-        } catch(e) { editorEl.appendChild(row); }
-      } else { editorEl.appendChild(row); }
+        try { const range = sel.getRangeAt(0); range.deleteContents(); range.insertNode(row); }
+        catch(e) { editorEl.appendChild(row); }
+      } else editorEl.appendChild(row);
     }
     const r = document.createRange();
     r.setStart(row, row.childNodes.length);
     r.collapse(true);
     const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
+    sel.removeAllRanges(); sel.addRange(r);
     updateEditorPlaceholder();
     return row;
   }
@@ -2297,11 +2895,8 @@ function toast(msg) {
     if (currentRow) { removeChecklistRow(currentRow); return; }
     const block = getDirectBlockFromSelection();
     if (block) {
-      if (block.tagName === 'UL' || block.tagName === 'OL' || /^H[1-6]$/.test(block.tagName)) {
-        insertNewChecklistRow(block);
-      } else {
-        convertBlockToChecklist(block);
-      }
+      if (block.tagName === 'UL' || block.tagName === 'OL' || /^H[1-6]$/.test(block.tagName)) insertNewChecklistRow(block);
+      else convertBlockToChecklist(block);
       return;
     }
     insertNewChecklistRow();
@@ -2313,8 +2908,7 @@ function toast(msg) {
       box.classList.toggle('checked');
       const row = box.closest('.nc-row');
       if (row) row.classList.toggle('checked-row', box.classList.contains('checked'));
-      scheduleSave();
-      e.preventDefault();
+      scheduleSave(); e.preventDefault();
     }
   });
 
@@ -2322,8 +2916,7 @@ function toast(msg) {
     if (e.key !== 'Enter' || e.shiftKey) return;
     const sel = window.getSelection();
     if (!sel.rangeCount) return;
-    let node = sel.anchorNode;
-    let inRow = null;
+    let node = sel.anchorNode, inRow = null;
     while (node && node !== editorEl) {
       if (node.nodeType === 1 && node.classList && node.classList.contains('nc-row')) { inRow = node; break; }
       node = node.parentNode;
@@ -2336,12 +2929,9 @@ function toast(msg) {
       div.innerHTML = '<br>';
       inRow.parentNode.replaceChild(div, inRow);
       const r = document.createRange();
-      r.setStart(div, 0);
-      r.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(r);
-      updateEditorPlaceholder();
-      scheduleSave();
+      r.setStart(div, 0); r.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r);
+      updateEditorPlaceholder(); scheduleSave();
       return;
     }
     const newRow = document.createElement('div');
@@ -2350,14 +2940,12 @@ function toast(msg) {
     newRow.appendChild(document.createTextNode('\u00A0'));
     inRow.parentNode.insertBefore(newRow, inRow.nextSibling);
     const r = document.createRange();
-    r.setStart(newRow, newRow.childNodes.length);
-    r.collapse(true);
-    sel.removeAllRanges();
-    sel.addRange(r);
+    r.setStart(newRow, newRow.childNodes.length); r.collapse(true);
+    sel.removeAllRanges(); sel.addRange(r);
     scheduleSave();
   });
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
   });
 
@@ -2411,12 +2999,12 @@ function toast(msg) {
   const favGrid = $('#favGrid');
   if (recentGrid) {
     const items = recent.slice(0, 12).map(id => metaIndex[id]).filter(Boolean);
-    if (!items.length) recentGrid.innerHTML = `<div class="wb-empty"><i class="fa-solid fa-compass"></i>هنوز هیچ ابزاری استفاده نکردی!<br>اولین بار که ابزاری رو باز کنی، اینجا لیست می‌شه.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
+    if (!items.length) recentGrid.innerHTML = `<div class="wb-empty"><i class="fa-solid fa-compass"></i>هنوز هیچ ابزاری استفاده نکردی!<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
     else recentGrid.innerHTML = items.map(card).join('');
   }
   if (favGrid) {
     const all = favs.map(id => metaIndex[id]).filter(Boolean);
-    if (!all.length) favGrid.innerHTML = `<div class="wb-empty"><i class="fa-regular fa-star"></i>هنوز ابزاری رو ستاره نکردی.<br>توی جعبه ابزار روی ستاره بزن تا اینجا بیاد.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
+    if (!all.length) favGrid.innerHTML = `<div class="wb-empty"><i class="fa-regular fa-star"></i>هنوز ستاره نکردی.<br><a href="tools.html">رفتن به جعبه ابزار ←</a></div>`;
     else favGrid.innerHTML = all.map(card).join('');
   }
 
@@ -2430,7 +3018,7 @@ function toast(msg) {
     });
   }
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', e => {
     const toolLink = e.target.closest('a.wb-tool-card');
     if (toolLink) {
       const id = toolLink.dataset.toolId;
@@ -2448,7 +3036,7 @@ function toast(msg) {
 (function(){
   const card = document.getElementById('aboutCard');
   if (!card || isSimple()) return;
-  card.addEventListener('mousemove', (e) => {
+  card.addEventListener('mousemove', e => {
     const r = card.getBoundingClientRect();
     card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
     card.style.setProperty('--my', (e.clientY - r.top) + 'px');
@@ -2463,10 +3051,7 @@ function toast(msg) {
   script.onload = function() {
     try {
       const posts = (typeof POSTS !== 'undefined' && Array.isArray(POSTS)) ? POSTS : null;
-      if (!posts || !posts.length) {
-        container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-feather-pointed"></i>هنوز پستی منتشر نشده.<br><a href="blog.html">رفتن به وبلاگ ←</a></div>';
-        return;
-      }
+      if (!posts || !posts.length) { container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-feather-pointed"></i>هنوز پستی منتشر نشده.<br><a href="blog.html">رفتن به وبلاگ ←</a></div>'; return; }
       const sorted = posts.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
       const latest = sorted[0];
       const cleanId = sanitizeUrlId(latest.id);
@@ -2483,25 +3068,18 @@ function toast(msg) {
           <span class="wb-post-date"><i class="fa-regular fa-clock"></i> ${dateStr}</span>
         </div>
       </a>`;
-    } catch (err) {
-      container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-triangle-exclamation"></i>خطا در بارگذاری پست‌ها</div>';
-    }
+    } catch (err) { container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-triangle-exclamation"></i>خطا در بارگذاری</div>'; }
   };
-  script.onerror = function() {
-    container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-feather-pointed"></i>هنوز پستی ثبت نشده.<br><a href="blog.html">رفتن به وبلاگ ←</a></div>';
-  };
+  script.onerror = function() { container.innerHTML = '<div class="wb-empty"><i class="fa-solid fa-feather-pointed"></i>هنوز پستی ثبت نشده.<br><a href="blog.html">رفتن به وبلاگ ←</a></div>'; };
   document.head.appendChild(script);
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', e => {
     const postLink = e.target.closest('a.wb-post');
     if (postLink) {
       const id = postLink.dataset.postId;
       if (id) {
         const target = 'blog.html?id=' + encodeURIComponent(id);
-        if (postLink.getAttribute('href') !== target) {
-          e.preventDefault();
-          location.href = target;
-        }
+        if (postLink.getAttribute('href') !== target) { e.preventDefault(); location.href = target; }
       }
     }
   });
@@ -2545,14 +3123,9 @@ function toast(msg) {
     if (location.hash === '#about') history.pushState(null, '', location.pathname);
   }
   openers.forEach(b => b && b.addEventListener('click', e => { e.preventDefault(); open(); }));
-  if (card) card.addEventListener('click', e => {
-    if (e.target.closest('button') || e.target.closest('a')) return;
-    open();
-  });
+  if (card) card.addEventListener('click', e => { if (e.target.closest('button') || e.target.closest('a')) return; open(); });
   if (closeBtn) closeBtn.addEventListener('click', close);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) close();
-  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay && overlay.classList.contains('open')) close(); });
   if (location.hash === '#about') setTimeout(open, 500);
   window.addEventListener('popstate', () => {
     if (location.hash === '#about') open();
@@ -2560,6 +3133,7 @@ function toast(msg) {
   });
 })();
 
+/* Settings */
 (function(){
   const panel = $('#settingsPanel');
   const openBtn = $('#navSettings');
@@ -2577,9 +3151,7 @@ function toast(msg) {
   });
   if (closeBtn) closeBtn.addEventListener('click', closeSettings);
   panel.addEventListener('click', e => { if (e.target === panel) closeSettings(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && panel.classList.contains('open')) closeSettings();
-  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('open')) closeSettings(); });
 
   const KEY_FS = 'wb_fontsize';
   const sizes = { sm: '14px', md: '16px', lg: '18px' };
@@ -2630,91 +3202,76 @@ function toast(msg) {
   });
 })();
 
-/* Install button in Settings */
+/* Install in settings */
 (function(){
   const btn = document.getElementById('settingsInstallBtn');
   if (!btn) return;
-
   async function refresh() {
     btn.disabled = false;
     btn.classList.remove('installed');
     btn.innerHTML = '<i class="fa-solid fa-download"></i> بررسی...';
-
     let status = 'unavailable';
     if (window.matchMedia('(display-mode: standalone)').matches) status = 'installed';
     else if (window.navigator.standalone === true) status = 'installed';
     else if ('getInstalledRelatedApps' in navigator) {
-      try {
-        const apps = await navigator.getInstalledRelatedApps();
-        if (apps && apps.length > 0) status = 'installed';
-      } catch(e){}
+      try { const apps = await navigator.getInstalledRelatedApps(); if (apps && apps.length > 0) status = 'installed'; } catch(e){}
     }
-
     if (status !== 'installed') {
       if (window.__wbCanInstall && window.__wbCanInstall()) status = 'available';
       else if (/iPad|iPhone|iPod/.test(navigator.userAgent)) status = 'ios';
     }
-
     if (status === 'installed') {
       btn.classList.add('installed');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> نصب شده';
-    } else if (status === 'available') {
-      btn.innerHTML = '<i class="fa-solid fa-download"></i> نصب کن';
-    } else if (status === 'ios') {
-      btn.innerHTML = '<i class="fa-brands fa-apple"></i> راهنمای نصب';
-    } else {
-      btn.innerHTML = '<i class="fa-solid fa-circle-info"></i> راهنما';
-    }
+    } else if (status === 'available') btn.innerHTML = '<i class="fa-solid fa-download"></i> نصب کن';
+    else if (status === 'ios') btn.innerHTML = '<i class="fa-brands fa-apple"></i> راهنما';
+    else btn.innerHTML = '<i class="fa-solid fa-circle-info"></i> راهنما';
     btn.dataset.status = status;
   }
-
   const settingsPanel = document.getElementById('settingsPanel');
   if (settingsPanel) {
-    const observer = new MutationObserver(() => {
-      if (settingsPanel.classList.contains('open')) refresh();
-    });
-    observer.observe(settingsPanel, { attributes: true, attributeFilter: ['class'] });
+    const obs = new MutationObserver(() => { if (settingsPanel.classList.contains('open')) refresh(); });
+    obs.observe(settingsPanel, { attributes: true, attributeFilter: ['class'] });
   }
-
   window.addEventListener('wb-install-available', refresh);
-
   btn.addEventListener('click', async () => {
     const status = btn.dataset.status;
     if (status === 'installed') return;
-
     if (status === 'available' && window.__wbInstallPrompt) {
       btn.disabled = true;
       const orig = btn.innerHTML;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال نصب...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> نصب...';
       const result = await window.__wbInstallPrompt();
       btn.disabled = false;
       btn.innerHTML = orig;
-      if (result === 'accepted' || result === 'installed') {
-        toast('ابزار نصب شد ✦');
-        refresh();
-      }
-    } else if (status === 'ios') {
-      toast('در Safari: دکمه Share → Add to Home Screen');
-    } else {
-      toast('از منوی مرورگر «نصب» یا «Add to Home Screen» را بزنید');
-    }
+      if (result === 'accepted' || result === 'installed') { toast('نصب شد ✦'); refresh(); }
+    } else if (status === 'ios') toast('در Safari: Share → Add to Home Screen');
+    else toast('از منوی مرورگر «نصب» را بزنید');
   });
-
   refresh();
 })();
 
-/* PERSONALIZATION — Layout Customization */
+/* ═══════════════════════════════════════════════
+ * LAYOUT CUSTOMIZATION (flex-order based, no DOM moves)
+ * ═══════════════════════════════════════════════ */
 (function(){
   const LS_KEY = 'wb_layout_v1';
   const main = document.querySelector('.wb-main');
   if (!main) return;
 
-  // Auto-discover all sections by data-section-id attribute
-  // To add a new section: <section data-section-id="myid" data-section-title="..." data-section-icon="fa-...">
-  // It will be automatically added to the customization system
-  const KNOWN_TITLES = { hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر', favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ', about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر' };
-  const KNOWN_ICONS = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left', favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed', about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard' };
+  const KNOWN_TITLES = {
+    hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر',
+    favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ',
+    about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر',
+    calendar:'تقویم ایران', weather:'هواشناسی', calculator:'ماشین‌حساب'
+  };
+  const KNOWN_ICONS = {
+    hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left',
+    favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed',
+    about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard',
+    calendar:'fa-calendar-days', weather:'fa-cloud-sun', calculator:'fa-calculator'
+  };
 
   let state = { version: 1, order: [], hidden: [] };
   let editSnapshot = null;
@@ -2737,7 +3294,7 @@ function toast(msg) {
       }
       if (!title) title = KNOWN_TITLES[id] || id;
       const icon = el.getAttribute('data-section-icon') || KNOWN_ICONS[id] || 'fa-square';
-      list.push({ id, title, icon, el });
+      list.push({ id, title, icon, el, isDefaultHidden: el.hasAttribute('data-default-hidden') });
     });
     return list;
   }
@@ -2745,55 +3302,66 @@ function toast(msg) {
   function migrateLayout() {
     const all = getAllSections();
     const ids = all.map(s => s.id);
+    const defaultHiddenIds = all.filter(s => s.isDefaultHidden).map(s => s.id);
+
     let stored = null;
-    try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (raw) stored = JSON.parse(raw);
-    } catch(e){}
+    try { const raw = localStorage.getItem(LS_KEY); if (raw) stored = JSON.parse(raw); } catch(e){}
 
     if (!stored || stored.version !== 1) {
-      state = { version: 1, order: ids.slice(), hidden: [] };
+      const order = ids.filter(id => !defaultHiddenIds.includes(id));
+      const hidden = defaultHiddenIds.filter(id => ids.includes(id));
+      state = { version: 1, order, hidden };
       return;
     }
 
     const order = (stored.order || []).filter(id => ids.includes(id));
     const hidden = (stored.hidden || []).filter(id => ids.includes(id) && !order.includes(id));
+
+    // Add any new sections
     for (const id of ids) {
-      if (!order.includes(id)) order.push(id);
+      if (order.includes(id) || hidden.includes(id)) continue;
+      if (defaultHiddenIds.includes(id)) hidden.push(id);
+      else order.push(id);
     }
     state = { version: 1, order, hidden };
   }
 
-  function saveLayout() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
-  }
+  function saveLayout() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
 
   function applyLayout() {
     const all = getAllSections();
     const map = {};
     all.forEach(s => { map[s.id] = s.el; });
 
-    let prev = null;
-    const place = (el) => {
-      if (prev) {
-        if (prev.nextSibling !== el) main.insertBefore(el, prev.nextSibling);
-      } else {
-        if (main.firstChild !== el) main.insertBefore(el, main.firstChild);
-      }
-      prev = el;
-    };
+    // Visible sections: order = index
+    state.order.forEach((id, i) => {
+      const el = map[id];
+      if (!el) return;
+      el.style.order = String(i);
+      el.style.display = '';
+      el.removeAttribute('hidden');
+      el.classList.remove('hidden-section');
+    });
 
-    state.order.forEach(id => { if (map[id]) place(map[id]); });
-    state.hidden.forEach(id => { if (map[id]) place(map[id]); });
-
-    all.forEach(s => {
-      const isHidden = state.hidden.includes(s.id);
+    // Hidden sections
+    state.hidden.forEach((id, i) => {
+      const el = map[id];
+      if (!el) return;
+      el.style.order = String(1000 + i);
+      el.removeAttribute('hidden');
       if (inEdit) {
-        s.el.classList.toggle('hidden-section', isHidden);
-        s.el.style.display = '';
+        el.style.display = '';
+        el.classList.add('hidden-section');
       } else {
-        s.el.style.display = isHidden ? 'none' : '';
-        s.el.classList.remove('hidden-section');
+        el.style.display = 'none';
+        el.classList.remove('hidden-section');
+      }
+    });
+
+    // Safety net: any section not in order or hidden
+    all.forEach(s => {
+      if (!state.order.includes(s.id) && !state.hidden.includes(s.id)) {
+        s.el.style.display = 'none';
       }
     });
 
@@ -2890,10 +3458,13 @@ function toast(msg) {
     applyLayout();
   }
   function resetLayout() {
-    if (!confirm('چیدمان به حالت پیش‌فرض برمی‌گردد. ادامه می‌دهید؟')) return;
+    if (!confirm('چیدمان به حالت پیش‌فرض برمی‌گردد. ادامه؟')) return;
     pushUndo();
     const all = getAllSections();
-    state = { version: 1, order: all.map(s => s.id), hidden: [] };
+    const defaultHiddenIds = all.filter(s => s.isDefaultHidden).map(s => s.id);
+    const order = all.filter(s => !s.isDefaultHidden).map(s => s.id);
+    const hidden = all.filter(s => s.isDefaultHidden).map(s => s.id);
+    state = { version: 1, order, hidden };
     removeSectionControls();
     applyLayout();
     injectSectionControls();
@@ -2934,10 +3505,13 @@ function toast(msg) {
     if (undoBtn) undoBtn.disabled = undoStack.length === 0;
     if (redoBtn) redoBtn.disabled = redoStack.length === 0;
     if (resetBtn) {
-      const defaultOrder = getAllSections().map(s => s.id);
+      const all = getAllSections();
+      const defaultOrder = all.filter(s => !s.isDefaultHidden).map(s => s.id);
+      const defaultHidden = all.filter(s => s.isDefaultHidden).map(s => s.id);
       const isDefault = state.order.length === defaultOrder.length
         && state.order.every((id, i) => id === defaultOrder[i])
-        && state.hidden.length === 0;
+        && state.hidden.length === defaultHidden.length
+        && state.hidden.every(id => defaultHidden.includes(id));
       resetBtn.disabled = isDefault;
     }
   }
@@ -2956,7 +3530,7 @@ function toast(msg) {
       const controls = document.createElement('div');
       controls.className = 'wb-edit-controls';
       controls.innerHTML =
-        '<button type="button" class="drag" data-act="drag" title="درگ برای جابجایی"><i class="fa-solid fa-grip-vertical"></i></button>' +
+        '<button type="button" class="drag" data-act="drag" title="درگ"><i class="fa-solid fa-grip-vertical"></i></button>' +
         '<button type="button" data-act="up" title="بالا"><i class="fa-solid fa-chevron-up"></i></button>' +
         '<button type="button" data-act="down" title="پایین"><i class="fa-solid fa-chevron-down"></i></button>' +
         '<button type="button" data-act="hide" title="پنهان"><i class="fa-solid fa-eye-slash"></i></button>';
@@ -3045,13 +3619,11 @@ function toast(msg) {
   function exitEdit(save) {
     if (!inEdit) return;
     inEdit = false;
-
     if (!save && editSnapshot) {
       state.order = editSnapshot.order;
       state.hidden = editSnapshot.hidden;
     }
     editSnapshot = null;
-
     if (save) saveLayout();
 
     removeSectionControls();
@@ -3081,8 +3653,7 @@ function toast(msg) {
       const id = focused.getAttribute('data-section-id');
       if (!id) return;
       e.preventDefault();
-      if (e.key === 'ArrowUp') moveUp(id);
-      else moveDown(id);
+      if (e.key === 'ArrowUp') moveUp(id); else moveDown(id);
       return;
     }
     if (e.altKey && e.key.toLowerCase() === 'h') {
@@ -3096,8 +3667,13 @@ function toast(msg) {
     }
   });
 
+  // Initial setup
   migrateLayout();
   applyLayout();
+  document.body.classList.add('wb-ready');
+
+  // Fallback in case something fails
+  setTimeout(() => document.body.classList.add('wb-ready'), 1500);
 
   const openBtn = document.getElementById('openEditModeBtn');
   if (openBtn) {
@@ -3109,378 +3685,10 @@ function toast(msg) {
     });
   }
 
-  window.__wbLayout = {
-    enterEdit, exitEdit, undo, redo, resetLayout,
-    getState: () => JSON.parse(JSON.stringify(state))
-  };
+  window.__wbLayout = { enterEdit, exitEdit, undo, redo, resetLayout, getState: () => JSON.parse(JSON.stringify(state)) };
 })();
 
-
-
-
-
-
-
-/* ═══ CALENDAR (Iran) ═══ */
-(function(){
-  const section = document.querySelector('[data-section-id="calendar"]');
-  if (!section) return;
-
-  const LS_EVENTS_CACHE = 'wb_cal_events_v1';
-  const LS_CAL_STATE    = 'wb_cal_state_v1';
-
-  // ابزار به‌طور پیش‌فرض پنهان است. کاربر از تنظیمات → شخصی‌سازی صفحه → بازگردانی می‌کند.
-
-  const elPrev   = document.getElementById('calPrev');
-  const elNext   = document.getElementById('calNext');
-  const elTitle  = document.getElementById('calMonthTitle');
-  const elToday  = document.getElementById('calTodayLabel');
-  const elGrid   = document.getElementById('calGrid');
-  const elEvents = document.getElementById('calEvents');
-
-  if (!elGrid) return;
-
-  const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-  const QAMARI_MONTHS = ['محرم','صفر','ربيع‌الاول','ربيع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
-
-  // ── توابع تبدیل تاریخ (از کد اصلی شما) ──
-  function gregToJalali(gy, gm, gd) {
-    const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
-    let jy = (gy <= 1600) ? 0 : 979;
-    gy -= (gy <= 1600) ? 621 : 1600;
-    const gy2 = (gm > 2) ? (gy + 1) : gy;
-    let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + gdm[gm-1];
-    jy += 33 * Math.floor(days/12053); days %= 12053;
-    jy += 4 * Math.floor(days/1461); days %= 1461;
-    jy += Math.floor((days-1)/365);
-    if (days > 365) days = (days-1) % 365;
-    const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
-    const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
-    return [jy, jm, jd];
-  }
-  function jalaliToGreg(jy, jm, jd) {
-    let gy = (jy <= 979) ? 621 : 1600;
-    jy -= (jy <= 979) ? 0 : 979;
-    let days = (365*jy) + (Math.floor(jy/33)*8) + Math.floor(((jy%33)+3)/4) + 78 + jd + ((jm < 7) ? (jm-1)*31 : ((jm-7)*30)+186);
-    gy += 400 * Math.floor(days/146097); days %= 146097;
-    if (days > 36524){ gy += 100 * Math.floor(--days/36524); days %= 36524; if (days >= 365) days++; }
-    gy += 4 * Math.floor(days/1461); days %= 1461;
-    if (days > 365){ gy += Math.floor((days-1)/365); days = (days-1) % 365; }
-    let gd = days + 1;
-    const sa = [0,31,((gy%4===0 && gy%100!==0) || gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31];
-    let gm = 0;
-    for (gm = 1; gm <= 12; gm++){ if (gd <= sa[gm]) break; gd -= sa[gm]; }
-    return [gy, gm, gd];
-  }
-  function gregToHijri(gy, gm, gd) {
-    const jd0 = Math.floor((1461 * (gy + 4800 + Math.floor((gm - 14) / 12))) / 4)
-      + Math.floor((367 * (gm - 2 - 12 * Math.floor((gm - 14) / 12))) / 12)
-      - Math.floor((3 * Math.floor((gy + 4900 + Math.floor((gm - 14) / 12)) / 100)) / 4) + gd - 32075;
-    let l = jd0 - 1948440 + 10632;
-    const n = Math.floor((l - 1) / 10631);
-    l = l - 10631 * n + 354;
-    const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-    const hm = Math.floor((24 * l) / 709);
-    const hd = l - Math.floor((709 * hm) / 24);
-    const hy = 30 * n + j - 30;
-    return [hy, hm, hd];
-  }
-  function jdToHijriString(jy, jm, jd) {
-    try {
-      const [gy, gm, gd] = jalaliToGreg(jy, jm, jd);
-      const [hy, hm, hd] = gregToHijri(gy, gm, gd);
-      return toFa(hd) + ' ' + (QAMARI_MONTHS[hm-1] || '');
-    } catch(e) { return ''; }
-  }
-
-  // ── ذخیره‌ی داده‌ها در localStorage به‌عنوان کش ──
-  let eventsMap = {}; // { '1405-01-13': [{title, isHoliday, categories}] }
-  let currentYear = null;
-
-  function loadCachedEvents(year) {
-    try {
-      const raw = localStorage.getItem(LS_EVENTS_CACHE + '_' + year);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          const map = {};
-          arr.forEach(item => {
-            if (!item || !item.date) return;
-            const key = item.date;
-            if (!map[key]) map[key] = [];
-            map[key].push({
-              title: item.title && (item.title.fa || item.title.en) || '',
-              isHoliday: !!item.isHoliday,
-              categories: item.categories || []
-            });
-          });
-          return map;
-        }
-      }
-    } catch(e){}
-    return null;
-  }
-
-  function saveCachedEvents(year, arr) {
-    try { localStorage.setItem(LS_EVENTS_CACHE + '_' + year, JSON.stringify(arr)); } catch(e){}
-  }
-
-  // ── واکشی از FarsiUI (holidays + events) ──
-  async function fetchYearEvents(year) {
-    const base = 'https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/' + year;
-    const combined = [];
-    const urls = [
-      base + '/holidays.json',
-      base + '/events.json'
-    ];
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { cache: 'reload' });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const items = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
-        items.forEach(it => {
-          if (it && it.date && it.title) {
-            combined.push({
-              date: it.date,
-              title: it.title,
-              isHoliday: !!it.isHoliday,
-              categories: it.categories || []
-            });
-          }
-        });
-      } catch(e) {
-        console.warn('[Calendar] fetch failed:', url, e.message);
-      }
-    }
-    if (combined.length) saveCachedEvents(year, combined);
-
-    const map = {};
-    combined.forEach(item => {
-      const key = item.date;
-      if (!map[key]) map[key] = [];
-      map[key].push({
-        title: item.title.fa || item.title.en || '',
-        isHoliday: item.isHoliday,
-        categories: item.categories
-      });
-    });
-    return map;
-  }
-
-  // ── حالت تقویم (ماه/سال جاری) ──
-  let state = { year: 0, month: 0, selectedDate: null };
-  try {
-    const saved = JSON.parse(localStorage.getItem(LS_CAL_STATE) || 'null');
-    if (saved && saved.year && saved.month) state = saved;
-  } catch(e){}
-
-  if (!state.year) {
-    const now = new Date();
-    const [jy, jm] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    state.year = jy;
-    state.month = jm;
-  }
-
-  function saveState() {
-    try { localStorage.setItem(LS_CAL_STATE, JSON.stringify(state)); } catch(e){}
-  }
-
-  // ── تشخیص روزهای تعطیل رسمی (جمعه و تعطیلات) ──
-  function isFriday(jy, jm, jd) {
-    const [gy, gm, gd] = jalaliToGreg(jy, jm, jd);
-    const d = new Date(gy, gm - 1, gd);
-    return d.getDay() === 5; // 5 = Friday
-  }
-
-  // ── رندر تقویم ──
-  function renderCalendar() {
-    const { year, month } = state;
-    const monthName = JALALI_MONTHS[month - 1] || '';
-
-    elTitle.textContent = monthName + ' ' + toFa(year);
-    if (elToday) {
-      const now = new Date();
-      const [jy, jm, jd] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-      const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }).format(now);
-      elToday.textContent = dayName + ' ' + toFa(jd) + ' ' + JALALI_MONTHS[jm - 1] + ' ' + toFa(jy);
-    }
-
-    // روز اول ماه شمسی در چه روزی از هفته است؟
-    const [gy, gm, gd] = jalaliToGreg(year, month, 1);
-    const firstDay = new Date(gy, gm - 1, gd);
-    let startWeekday = firstDay.getDay(); // 0=Sunday ... 6=Saturday
-    // تبدیل به شمسی: شنبه=0، یکشنبه=1، ... جمعه=6
-    const startCol = (startWeekday + 1) % 7; // Saturday becomes 0
-
-    // تعداد روزهای ماه
-    const isLeap = (function(){
-      const [gy2] = jalaliToGreg(year, 12, 30);
-      const d = new Date(gy2, 2, 21); // 21 March
-      const [jy2] = gregToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      return jy2 === year;
-    })();
-    const daysInMonth = (month <= 6) ? 31 : (month <= 11 ? 30 : (isLeap ? 30 : 29));
-
-    let html = '';
-    for (let i = 0; i < startCol; i++) {
-      html += '<div class="wb-cal-day empty"></div>';
-    }
-
-    const now = new Date();
-    const [todayY, todayM, todayD] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const key = String(year) + '-' + pad2(month) + '-' + pad2(d);
-      const evs = eventsMap[key] || [];
-      const hasHoliday = evs.some(e => e.isHoliday) || isFriday(year, month, d);
-      const isToday = (year === todayY && month === todayM && d === todayD);
-      const isSelected = state.selectedDate === key;
-
-      const qamariStr = jdToHijriString(year, month, d);
-
-      const cls = ['wb-cal-day'];
-      if (isToday) cls.push('today');
-      if (hasHoliday) cls.push('holiday');
-      if (isSelected) cls.push('selected');
-
-      html += '<div class="' + cls.join(' ') + '" data-key="' + key + '" data-day="' + d + '" role="button" tabindex="0" aria-label="' + toFa(d) + ' ' + monthName + '">' +
-        '<span class="wb-cal-day-num">' + toFa(d) + '</span>' +
-        (qamariStr ? '<span class="wb-cal-day-qamari">' + qamariStr + '</span>' : '') +
-        (evs.length ? '<span class="wb-cal-day-dot"></span>' : '') +
-      '</div>';
-    }
-
-    elGrid.innerHTML = html;
-
-    // رویداد کلیک روی روزها
-    elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(dayEl => {
-      dayEl.addEventListener('click', () => selectDay(dayEl.dataset.key));
-      dayEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDay(dayEl.dataset.key); }
-      });
-    });
-
-    // اگر روزی انتخاب شده، دوباره نمایش بده
-    if (state.selectedDate && state.selectedDate.startsWith(String(year) + '-' + pad2(month))) {
-      showEventsFor(state.selectedDate);
-    } else {
-      showEmptyEvents();
-    }
-  }
-
-  // ── انتخاب روز و نمایش مناسبت‌ها ──
-  function selectDay(key) {
-    state.selectedDate = key;
-    saveState();
-    elGrid.querySelectorAll('.wb-cal-day').forEach(el => {
-      el.classList.toggle('selected', el.dataset.key === key);
-    });
-    showEventsFor(key);
-  }
-
-  function showEmptyEvents() {
-    elEvents.innerHTML = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>روی یک روز کلیک کنید تا مناسبت‌های آن را ببینید</span></div>';
-  }
-
-  function showEventsFor(key) {
-    const evs = eventsMap[key] || [];
-    const [y, m, d] = key.split('-').map(Number);
-    const dayName = (function(){
-      try {
-        const [gy, gm, gd] = jalaliToGreg(y, m, d);
-        return new Intl.DateTimeFormat('fa-IR', { weekday: 'long' }).format(new Date(gy, gm - 1, gd));
-      } catch(e) { return ''; }
-    })();
-
-    const dateLabel = dayName + ' ' + toFa(d) + ' ' + (JALALI_MONTHS[m - 1] || '') + ' ' + toFa(y);
-
-    if (!evs.length) {
-      const friday = isFriday(y, m, d);
-      elEvents.innerHTML = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>' + esc(dateLabel) + ' — مناسبت خاصی ثبت نشده است' + (friday ? ' (جمعه)' : '') + '</span></div>';
-      return;
-    }
-
-    const cats = { national: 'ملی', religious: 'مذهبی', cultural: 'فرهنگی', international: 'جهانی', other: 'سایر' };
-    elEvents.innerHTML = evs.map(e => {
-      const catLabel = (e.categories && e.categories.length) ? (cats[e.categories[0]] || '') : '';
-      return '<div class="wb-cal-event-item' + (e.isHoliday ? ' holiday' : '') + '">' +
-        '<i class="fa-solid ' + (e.isHoliday ? 'fa-circle-exclamation' : 'fa-circle-info') + '"></i>' +
-        '<span>' + esc(e.title || '') + '</span>' +
-        (catLabel ? '<span class="wb-cal-event-cat">' + esc(catLabel) + '</span>' : '') +
-      '</div>';
-    }).join('');
-  }
-
-  // ── بارگذاری داده‌ها برای سال ──
-  async function loadYear(year) {
-    currentYear = year;
-    // ابتدا از کش
-    const cached = loadCachedEvents(year);
-    if (cached) {
-      eventsMap = cached;
-      renderCalendar();
-    } else {
-      eventsMap = {};
-      renderCalendar();
-    }
-
-    // سپس واکشی از شبکه (در صورت آنلاین بودن)
-    if (navigator.onLine) {
-      try {
-        const fetched = await fetchYearEvents(year);
-        if (Object.keys(fetched).length) {
-          eventsMap = fetched;
-          renderCalendar();
-          if (state.selectedDate) showEventsFor(state.selectedDate);
-        }
-      } catch(e) { console.warn('[Calendar] loadYear failed:', e); }
-    }
-  }
-
-  // ── دکمه‌های ناوبری ──
-  elPrev.addEventListener('click', () => {
-    state.month--;
-    if (state.month < 1) { state.month = 12; state.year--; }
-    saveState();
-    loadYear(state.year);
-  });
-
-  elNext.addEventListener('click', () => {
-    state.month++;
-    if (state.month > 12) { state.month = 1; state.year++; }
-    saveState();
-    loadYear(state.year);
-  });
-
-  // ── رفرش خودکار وقتی کاربر آنلاین شد ──
-  window.addEventListener('online', () => {
-    if (currentYear) loadYear(currentYear);
-  });
-
-  // ── شروع ──
-  loadYear(state.year);
-
-  // اگر بخش بعداً از حالت پنهان خارج شد، دوباره رندر کن
-  const observer = new MutationObserver(() => {
-    if (section.style.display !== 'none' && !section.hidden) {
-      renderCalendar();
-    }
-  });
-  observer.observe(section, { attributes: true, attributeFilter: ['style', 'hidden'] });
-
-})();
-
-
-
-  
-
-
-
-
-  
-/* Quote of the Day */
+/* Quote */
 (function(){
   const quotes = [
     { t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' },
@@ -3488,16 +3696,12 @@ function toast(msg) {
     { t: 'کد خوب، خودش را مستند می‌کند.', a: 'رابرت مارتین' },
     { t: 'اول مسئله را حل کن، بعد کد بزن.', a: 'جان جانسون' },
     { t: 'هنر، شستنِ غبارِ روزمرگی از روح آدم است.', a: 'پابلو پیکاسو' },
-    { t: 'هرچه ساده‌تر، بهتر. سادگی، بزرگ‌ترین دستاورد است.', a: 'بروس لی' },
+    { t: 'هرچه ساده‌تر، بهتر.', a: 'بروس لی' },
     { t: 'سکوت، موسیقیِ نانوشته‌ی جهان است.', a: 'حافظ' },
-    { t: 'دوست دارم زندگی‌ام را طوری بگذرانم که انگار دارم یک نقاشی می‌کشم.', a: 'ونسان ون گوگ' },
     { t: 'در دل شب، ستاره‌ها نزدیک‌ترند.', a: 'مولانا' },
     { t: 'طراحی خوب، طراحیِ نامرئی است.', a: 'دیتر رامس' },
-    { t: 'زندگی کوتاه است؛ از کدِ بد دوری کن.', a: 'برایان کرنیگن' },
     { t: 'خوب دیدن، نیمی از طراحی کردن است.', a: 'سالوادور دالی' },
-    { t: 'زیبایی در جزئیات است — حتی در کدی که کسی نمی‌بیند.', a: 'مهدی مجاهد' },
-    { t: 'کسی که هر روز چیزی یاد بگیرد، جوان می‌ماند.', a: 'کنفوسیوس' },
-    { t: 'کمتر، اما بهتر. این کل راز طراحی است.', a: 'لودویگ میس ون دروهه' }
+    { t: 'کمتر، اما بهتر.', a: 'لودویگ میس ون دروهه' }
   ];
   const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
   const q = quotes[day % quotes.length];
@@ -3522,16 +3726,12 @@ function toast(msg) {
 (function(){
   const btn = document.getElementById('toTop');
   if (!btn) return;
-  window.addEventListener('scroll', () => {
-    btn.classList.toggle('show', window.scrollY > 500);
-  }, { passive: true });
+  window.addEventListener('scroll', () => { btn.classList.toggle('show', window.scrollY > 500); }, { passive: true });
   btn.addEventListener('click', () => {
     if (document.body.classList.contains('about-open')) {
       const iframe = document.getElementById('aboutIframe');
       try { iframe.contentWindow.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){}
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    } else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
 
@@ -3546,15 +3746,10 @@ function toast(msg) {
   let hasStarted = false;
   let userWantsOn = true;
   let fadeRAF = null;
-  try {
-    const saved = localStorage.getItem(STORE_KEY);
-    if (saved === 'off') userWantsOn = false;
-  } catch(e){}
+  try { const saved = localStorage.getItem(STORE_KEY); if (saved === 'off') userWantsOn = false; } catch(e){}
   function updateUI(){
     const playing = !audio.paused && !audio.ended && hasStarted;
     btn.classList.toggle('playing', playing);
-    btn.setAttribute('aria-label', playing ? 'توقف موسیقی' : 'پخش موسیقی');
-    btn.title = playing ? 'توقف موسیقی' : 'پخش موسیقی';
     icon.className = playing ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
   }
   updateUI();
@@ -3576,15 +3771,13 @@ function toast(msg) {
     const p = audio.play();
     if (p && typeof p.then === 'function'){
       p.then(() => { hasStarted = true; audio.volume = 0; fadeTo(TARGET_VOLUME, FADE_DURATION); updateUI(); removeStartListeners(); }).catch(() => updateUI());
-    } else {
-      try { audio.volume = TARGET_VOLUME; hasStarted = true; updateUI(); removeStartListeners(); } catch(e){}
-    }
+    } else { try { audio.volume = TARGET_VOLUME; hasStarted = true; updateUI(); removeStartListeners(); } catch(e){} }
   }
   function stopMusic(fade){
     if (!fade){ audio.pause(); audio.volume = 0; updateUI(); return; }
     fadeTo(0, 700, () => { audio.pause(); updateUI(); });
   }
-  btn.addEventListener('click', (e) => {
+  btn.addEventListener('click', e => {
     e.stopPropagation();
     if (!hasStarted){ userWantsOn = true; try { localStorage.setItem(STORE_KEY, 'on'); } catch(err){} tryStart(); return; }
     if (audio.paused){
@@ -3605,12 +3798,9 @@ function toast(msg) {
     if (document.hidden){
       wasPlayingBeforeHide = !audio.paused && hasStarted;
       if (wasPlayingBeforeHide){ audio.pause(); updateUI(); }
-    } else if (wasPlayingBeforeHide && userWantsOn && hasStarted){
+    } else if (wasPlayingBeforeHide && userWantsOn && hasStarted) {
       audio.play().then(() => { fadeTo(TARGET_VOLUME, 700); updateUI(); }).catch(()=>{});
     }
-  });
-  audio.addEventListener('error', () => {
-    btn.style.opacity = '.4'; btn.style.cursor = 'not-allowed'; btn.title = 'فایل موسیقی در دسترس نیست';
   });
 })();
 
@@ -3622,7 +3812,7 @@ function toast(msg) {
   window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; document.body.classList.add('has-cursor'); }, { passive: true });
   (function loop(){
     cx += (mx - cx) * .09; cy += (my - cy) * .09;
-    glow.style.transform = 'translate(' + cx + 'px, ' + cy + 'px) translate(-50%,-50%)';
+    glow.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
     requestAnimationFrame(loop);
   })();
 })();
@@ -3655,7 +3845,7 @@ function toast(msg) {
       if (s.y < 0) s.y = h; if (s.y > h) s.y = 0;
       const tw = .65 + .35 * Math.sin(t * s.ts + s.tp);
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(217,194,0,' + (s.a * tw) + ')'; ctx.fill();
+      ctx.fillStyle = `rgba(217,194,0,${s.a * tw})`; ctx.fill();
     });
     requestAnimationFrame(draw);
   }
