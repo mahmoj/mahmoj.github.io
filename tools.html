@@ -5412,6 +5412,689 @@ TOOLS.push({
   }
 });
 
+
+
+
+
+
+
+    
+TOOLS.push({
+  id:'calculator', cat:'general', icon:'fa-solid fa-calculator',
+  title:'ماشین حساب حرفه‌ای', tag:'عمومی',
+  desc:'ماشین حساب ساده و مهندسی با 2nd، Ans، تاریخچه و پشتیبانی از کیبورد.',
+  html:`<style>
+      .calc-wrap{display:flex;flex-direction:column;gap:.55rem;overflow-x:hidden;max-width:100%}
+      .calc-tabs{display:flex;gap:.3rem;padding:.3rem;background:var(--panel);border:1px solid var(--stroke);border-radius:11px}
+      .calc-tab{flex:1;padding:.5rem .5rem;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;white-space:nowrap;min-width:0;overflow:hidden}
+      .calc-tab i{font-size:.72rem;flex:none}
+      .calc-tab:hover{color:var(--text)}
+      .calc-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(217,194,0,.2)}
+      
+      .calc-display{padding:.7rem .9rem;border-radius:13px;background:linear-gradient(140deg,rgba(0,24,48,.7),rgba(0,24,48,.4));border:1px solid var(--stroke);text-align:left;direction:ltr;position:relative;min-height:82px;overflow:hidden}
+      .calc-expr{font-family:"Space Grotesk",ui-monospace,monospace;font-size:.66rem;color:var(--muted);min-height:1.1em;word-break:break-all;line-height:1.4;margin-bottom:.2rem;padding-right:2rem;padding-left:3.2rem}
+      .calc-result{font-family:"Space Grotesk",ui-monospace,monospace;font-size:clamp(1.25rem,5vw,2rem);font-weight:700;color:var(--gold);text-shadow:0 0 28px rgba(217,194,0,.4);word-break:break-all;line-height:1.15;min-height:1.15em}
+      .calc-result.error{color:#ff6b6b;text-shadow:0 0 18px rgba(255,107,107,.4);font-size:.92rem}
+      .calc-copy{position:absolute;top:.5rem;right:.5rem;width:24px;height:24px;border-radius:6px;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:.6rem;transition:.3s;opacity:.5}
+      .calc-display:hover .calc-copy{opacity:1}
+      .calc-copy:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
+      .calc-indicator{position:absolute;top:.5rem;font-size:.55rem;font-weight:900;padding:.1rem .32rem;border-radius:4px;display:none;letter-spacing:.03em}
+      .calc-indicator.on{display:block}
+      .calc-mem-indicator{left:.5rem;color:var(--gold);background:var(--soft)}
+      .calc-second-indicator{left:2.15rem;color:#5FA8D3;background:rgba(95,168,211,.15)}
+      
+      .calc-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:.28rem}
+      .calc-mem-btn{padding:.38rem .25rem;border-radius:7px;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);font-size:.62rem;font-weight:800;cursor:pointer;transition:.25s;font-family:"Space Grotesk",monospace;min-width:0;overflow:hidden}
+      .calc-mem-btn:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
+      
+      .calc-angle{display:flex;gap:.28rem;margin-bottom:.38rem}
+      .calc-angle-btn{flex:1;padding:.38rem .4rem;border-radius:7px;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);font-size:.62rem;font-weight:700;cursor:pointer;transition:.25s;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .calc-angle-btn:hover{color:var(--text)}
+      .calc-angle-btn.active{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+      
+      .calc-grid{display:grid;gap:.28rem;direction:ltr}
+      .calc-grid.simple{grid-template-columns:repeat(4,1fr)}
+      .calc-grid.sci{grid-template-columns:repeat(5,1fr)}
+      .calc-btn{padding:.55rem .15rem;border-radius:9px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-size:.88rem;font-weight:700;cursor:pointer;transition:.15s;font-family:"Space Grotesk",monospace;user-select:none;-webkit-tap-highlight-color:transparent;min-height:46px;display:grid;place-items:center;line-height:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+      .calc-btn:hover{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+      .calc-btn:active{transform:scale(.94)}
+      .calc-btn.op{background:rgba(217,194,0,.08);color:var(--gold)}
+      .calc-btn.fn{font-size:.58rem;background:rgba(95,168,211,.1);color:#5FA8D3;font-family:"Vazirmatn",sans-serif;font-weight:800;padding:.4rem .1rem}
+      .calc-btn.fn:hover{background:rgba(95,168,211,.2);color:#7BC0E0;border-color:#5FA8D3}
+      .calc-btn.eq{background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;border-color:var(--gold);font-size:1.05rem}
+      .calc-btn.eq:hover{background:linear-gradient(140deg,#e6ce0a,#a39000);color:#001830}
+      .calc-btn.danger{color:#ff6b6b}
+      .calc-btn.danger:hover{background:rgba(255,107,107,.1);border-color:#ff6b6b;color:#ff6b6b}
+      .calc-btn.second-toggle{background:rgba(95,168,211,.1);color:#5FA8D3;font-family:"Vazirmatn",sans-serif;font-weight:800;font-size:.58rem;position:relative}
+      .calc-btn.second-toggle.active{background:#5FA8D3;color:#001830;border-color:#5FA8D3}
+      
+      .calc-history{max-height:170px;overflow-y:auto;overflow-x:hidden;padding:.35rem;background:var(--panel);border:1px solid var(--stroke);border-radius:11px;display:none}
+      .calc-history.on{display:block}
+      .calc-history-item{padding:.45rem 2.2rem .45rem .65rem;border-radius:7px;font-family:"Space Grotesk",monospace;font-size:.68rem;cursor:pointer;transition:.2s;display:flex;flex-direction:column;gap:.1rem;text-align:left;direction:ltr;position:relative;overflow:hidden}
+      .calc-history-item:hover{background:var(--soft)}
+      .calc-history-item .h-expr{color:var(--muted);font-size:.62rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .calc-history-item .h-res{color:var(--gold);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .calc-history-item .h-del{position:absolute;top:.35rem;right:.35rem;width:22px;height:22px;border-radius:5px;background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:.6rem;opacity:.6;transition:.2s}
+      .calc-history-item .h-del:hover{color:#ff6b6b;border-color:#ff6b6b;background:rgba(255,107,107,.1);opacity:1}
+      
+      @media (max-width:520px){
+        .calc-wrap{gap:.45rem}
+        .calc-btn{padding:.45rem .1rem;font-size:.78rem;min-height:42px;border-radius:8px}
+        .calc-btn.fn{font-size:.52rem}
+        .calc-btn.eq{font-size:.95rem}
+        .calc-grid{gap:.24rem}
+        .calc-grid.sci{gap:.22rem}
+        .calc-tab{padding:.42rem .4rem;font-size:.66rem;gap:.25rem}
+        .calc-tab i{font-size:.66rem}
+        .calc-display{padding:.6rem .8rem;min-height:74px}
+        .calc-expr{font-size:.6rem;padding-right:1.8rem;padding-left:3rem}
+        .calc-result{font-size:clamp(1.1rem,5.5vw,1.7rem)}
+        .calc-mem-btn{font-size:.58rem;padding:.32rem .2rem}
+        .calc-angle-btn{font-size:.58rem;padding:.32rem .3rem}
+        .calc-indicator{font-size:.5rem}
+      }
+      
+      @media (max-width:380px){
+        .calc-btn{min-height:38px;font-size:.72rem}
+        .calc-btn.fn{font-size:.48rem}
+        .calc-grid.sci{gap:.2rem}
+        .calc-grid.simple{gap:.26rem}
+        .calc-expr{padding-left:2.8rem}
+      }
+    </style>
+    
+    <div class="calc-wrap">
+      <div class="calc-tabs">
+        <button class="calc-tab active" data-mode="simple"><i class="fa-solid fa-calculator"></i> ساده</button>
+        <button class="calc-tab" data-mode="sci"><i class="fa-solid fa-square-root-variable"></i> مهندسی</button>
+      </div>
+      
+      <div class="calc-display">
+        <div class="calc-indicator calc-mem-indicator" id="calcMemIndicator" title="حافظه فعال">M</div>
+        <div class="calc-indicator calc-second-indicator" id="calcSecondIndicator" title="حالت 2nd">2nd</div>
+        <div class="calc-expr" id="calcExpr">0</div>
+        <div class="calc-result" id="calcResult">0</div>
+        <button class="calc-copy" id="calcCopy" title="کپی نتیجه"><i class="fa-solid fa-copy"></i></button>
+      </div>
+      
+      <div class="calc-mem">
+        <button class="calc-mem-btn" data-mem="MC">MC</button>
+        <button class="calc-mem-btn" data-mem="MR">MR</button>
+        <button class="calc-mem-btn" data-mem="M+">M+</button>
+        <button class="calc-mem-btn" data-mem="M-">M−</button>
+      </div>
+      
+      <div id="calcSimple">
+        <div class="calc-grid simple">
+          <button class="calc-btn danger" data-t="C">C</button>
+          <button class="calc-btn danger" data-t="⌫">⌫</button>
+          <button class="calc-btn fn" data-t="%">%</button>
+          <button class="calc-btn op" data-t="÷">÷</button>
+          <button class="calc-btn" data-t="7">7</button>
+          <button class="calc-btn" data-t="8">8</button>
+          <button class="calc-btn" data-t="9">9</button>
+          <button class="calc-btn op" data-t="×">×</button>
+          <button class="calc-btn" data-t="4">4</button>
+          <button class="calc-btn" data-t="5">5</button>
+          <button class="calc-btn" data-t="6">6</button>
+          <button class="calc-btn op" data-t="−">−</button>
+          <button class="calc-btn" data-t="1">1</button>
+          <button class="calc-btn" data-t="2">2</button>
+          <button class="calc-btn" data-t="3">3</button>
+          <button class="calc-btn op" data-t="+">+</button>
+          <button class="calc-btn fn" data-t="±">±</button>
+          <button class="calc-btn" data-t="0">0</button>
+          <button class="calc-btn" data-t=".">.</button>
+          <button class="calc-btn eq" data-t="=">=</button>
+        </div>
+      </div>
+      
+      <div id="calcSci" style="display:none">
+        <div class="calc-angle">
+          <button class="calc-angle-btn active" data-angle="deg">درجه (Deg)</button>
+          <button class="calc-angle-btn" data-angle="rad">رادیان (Rad)</button>
+        </div>
+        <div class="calc-grid sci">
+          <!-- Row 1 -->
+          <button class="calc-btn fn" data-t="sin(" data-alt="asin(" data-alt-label="asin">sin</button>
+          <button class="calc-btn fn" data-t="cos(" data-alt="acos(" data-alt-label="acos">cos</button>
+          <button class="calc-btn fn" data-t="tan(" data-alt="atan(" data-alt-label="atan">tan</button>
+          <button class="calc-btn fn" data-t="log(" data-alt="exp10(" data-alt-label="10ˣ">log</button>
+          <button class="calc-btn fn" data-t="ln(" data-alt="exp(" data-alt-label="eˣ">ln</button>
+          
+          <!-- Row 2 -->
+          <button class="calc-btn fn" data-t="√(" data-alt="^2" data-alt-label="x²">√</button>
+          <button class="calc-btn fn" data-t="^" data-alt="cbrt(" data-alt-label="∛">xʸ</button>
+          <button class="calc-btn fn" data-t="(">(</button>
+          <button class="calc-btn fn" data-t=")">)</button>
+          <button class="calc-btn fn" data-t="%">%</button>
+          
+          <!-- Row 3 -->
+          <button class="calc-btn" data-t="7">7</button>
+          <button class="calc-btn" data-t="8">8</button>
+          <button class="calc-btn" data-t="9">9</button>
+          <button class="calc-btn op" data-t="÷">÷</button>
+          <button class="calc-btn danger" data-t="C">C</button>
+          
+          <!-- Row 4 -->
+          <button class="calc-btn" data-t="4">4</button>
+          <button class="calc-btn" data-t="5">5</button>
+          <button class="calc-btn" data-t="6">6</button>
+          <button class="calc-btn op" data-t="×">×</button>
+          <button class="calc-btn fn" data-t="±" data-alt="^-1" data-alt-label="1/x">±</button>
+          
+          <!-- Row 5 -->
+          <button class="calc-btn" data-t="1">1</button>
+          <button class="calc-btn" data-t="2">2</button>
+          <button class="calc-btn" data-t="3">3</button>
+          <button class="calc-btn op" data-t="−">−</button>
+          <button class="calc-btn danger" data-t="⌫">⌫</button>
+          
+          <!-- Row 6 -->
+          <button class="calc-btn" data-t="0">0</button>
+          <button class="calc-btn" data-t=".">.</button>
+          <button class="calc-btn fn" data-t="π" data-alt="τ" data-alt-label="τ">π</button>
+          <button class="calc-btn op" data-t="+">+</button>
+          <button class="calc-btn eq" data-t="=">=</button>
+          
+          <!-- Row 7 -->
+          <button class="calc-btn second-toggle" data-second>2nd</button>
+          <button class="calc-btn fn" data-t="e" data-alt="sinh(" data-alt-label="sinh">e</button>
+          <button class="calc-btn fn" data-t="Ans" data-alt="cosh(" data-alt-label="cosh">Ans</button>
+          <button class="calc-btn fn" data-t="abs(" data-alt="tanh(" data-alt-label="tanh">|x|</button>
+          <button class="calc-btn fn" data-t="!" data-alt="φ" data-alt-label="φ">n!</button>
+        </div>
+      </div>
+      
+      <div class="btnrow">
+        <button class="btn ghost sm" id="calcHistoryBtn"><span><i class="fa-solid fa-clock-rotate-left"></i> تاریخچه</span></button>
+        <button class="btn ghost sm" id="calcClearHistBtn"><span><i class="fa-solid fa-trash"></i> پاک کردن</span></button>
+      </div>
+      <div class="calc-history" id="calcHistory"></div>
+      <p class="hint" style="text-align:center"><i class="fa-solid fa-keyboard"></i> کیبورد: Enter = | Esc = پاک | Backspace = حذف</p>
+    </div>`,
+  init(){
+    const elExpr = document.getElementById('calcExpr');
+    const elResult = document.getElementById('calcResult');
+    const elHistory = document.getElementById('calcHistory');
+    const elCopy = document.getElementById('calcCopy');
+    const elMemInd = document.getElementById('calcMemIndicator');
+    const elSecondInd = document.getElementById('calcSecondIndicator');
+    if (!elExpr || !elResult) return;
+
+    let expression = '';
+    let lastResult = null;
+    let angleMode = 'deg';
+    let secondMode = false;
+    let history = [];
+    let memory = 0;
+    let justEvaluated = false;
+
+    try { history = JSON.parse(localStorage.getItem('calc_history') || '[]'); } catch(e) { history = []; }
+    try { memory = parseFloat(localStorage.getItem('calc_memory') || '0') || 0; } catch(e) { memory = 0; }
+
+    const FUNC_NAMES = ['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','log','ln','log2','sqrt','cbrt','abs','exp','exp10','floor','ceil','round'];
+    const CONSTS = { pi: Math.PI, e: Math.E, phi: (1 + Math.sqrt(5)) / 2, tau: Math.PI * 2 };
+    const OPS = {
+      '+': { prec: 1, right: false, fn: (a,b) => a + b },
+      '-': { prec: 1, right: false, fn: (a,b) => a - b },
+      '*': { prec: 2, right: false, fn: (a,b) => a * b },
+      '/': { prec: 2, right: false, fn: (a,b) => a / b },
+      '%': { prec: 2, right: false, fn: (a,b) => a % b },
+      '^': { prec: 4, right: true, fn: (a,b) => Math.pow(a, b) }
+    };
+
+    function isFunc(name) { return FUNC_NAMES.includes(name); }
+
+    function tokenize(str) {
+      const tokens = [];
+      let i = 0;
+      while (i < str.length) {
+        const c = str[i];
+        if (/\s/.test(c)) { i++; continue; }
+        if (/\d/.test(c) || (c === '.' && /\d/.test(str[i+1] || ''))) {
+          let num = '';
+          while (i < str.length && /[\d.]/.test(str[i])) num += str[i++];
+          if ((str[i] === 'e' || str[i] === 'E') && /[\d+\-]/.test(str[i+1] || '')) {
+            num += str[i++];
+            if (str[i] === '+' || str[i] === '-') num += str[i++];
+            while (i < str.length && /\d/.test(str[i])) num += str[i++];
+          }
+          tokens.push({ t: 'num', v: parseFloat(num) });
+          continue;
+        }
+        if (/[a-zA-Z]/.test(c)) {
+          let name = '';
+          while (i < str.length && /[a-zA-Z0-9_]/.test(str[i])) name += str[i++];
+          tokens.push({ t: 'name', v: name });
+          continue;
+        }
+        if ('+-*/^(),%!'.includes(c)) { tokens.push({ t: 'op', v: c }); i++; continue; }
+        i++;
+      }
+      return tokens;
+    }
+
+    function isValueEnd(tok) {
+      if (tok.t === 'num') return true;
+      if (tok.t === 'name' && !isFunc(tok.v.toLowerCase())) return true;
+      if (tok.t === 'op' && tok.v === ')') return true;
+      return false;
+    }
+    function isValueStart(tok) {
+      if (tok.t === 'num') return true;
+      if (tok.t === 'name') return true;
+      if (tok.t === 'op' && tok.v === '(') return true;
+      return false;
+    }
+    function addImplicitMult(tokens) {
+      const result = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const curr = tokens[i];
+        const prev = result[result.length - 1];
+        if (prev && isValueEnd(prev) && isValueStart(curr)) result.push({ t: 'op', v: '*' });
+        result.push(curr);
+      }
+      return result;
+    }
+
+    function factorial(n) {
+      if (n < 0 || !Number.isInteger(n)) return NaN;
+      if (n > 170) return Infinity;
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function callFunc(name, args, mode) {
+      const a = args[0];
+      const toRad = x => mode === 'deg' ? x * Math.PI / 180 : x;
+      const fromRad = x => mode === 'deg' ? x * 180 / Math.PI : x;
+      switch (name) {
+        case 'sin': return Math.sin(toRad(a));
+        case 'cos': return Math.cos(toRad(a));
+        case 'tan': return Math.tan(toRad(a));
+        case 'asin': return fromRad(Math.asin(a));
+        case 'acos': return fromRad(Math.acos(a));
+        case 'atan': return fromRad(Math.atan(a));
+        case 'sinh': return Math.sinh(a);
+        case 'cosh': return Math.cosh(a);
+        case 'tanh': return Math.tanh(a);
+        case 'log': return Math.log10(a);
+        case 'ln': return Math.log(a);
+        case 'log2': return Math.log2(a);
+        case 'sqrt': return Math.sqrt(a);
+        case 'cbrt': return Math.cbrt(a);
+        case 'abs': return Math.abs(a);
+        case 'exp': return Math.exp(a);
+        case 'exp10': return Math.pow(10, a);
+        case 'floor': return Math.floor(a);
+        case 'ceil': return Math.ceil(a);
+        case 'round': return Math.round(a);
+      }
+      return NaN;
+    }
+
+    function evaluate(str, mode) {
+      let tokens = tokenize(str);
+      if (!tokens.length) return 0;
+      tokens = addImplicitMult(tokens);
+      const output = [];
+      const stack = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (tok.t === 'num') output.push(tok);
+        else if (tok.t === 'name') {
+          const lower = tok.v.toLowerCase();
+          if (CONSTS[lower] !== undefined) output.push({ t: 'num', v: CONSTS[lower] });
+          else if (isFunc(lower)) stack.push({ t: 'func', v: lower });
+          else throw new Error('نامشخص: ' + tok.v);
+        } else if (tok.t === 'op') {
+          const op = tok.v;
+          if (op === '(') stack.push(tok);
+          else if (op === ')') {
+            while (stack.length && stack[stack.length-1].v !== '(') output.push(stack.pop());
+            if (stack.length) stack.pop();
+            if (stack.length && stack[stack.length-1].t === 'func') output.push(stack.pop());
+          } else if (op === '!') output.push(tok);
+          else if (OPS[op]) {
+            while (stack.length && stack[stack.length-1].t === 'op' && OPS[stack[stack.length-1].v] &&
+                   ((!OPS[op].right && OPS[stack[stack.length-1].v].prec >= OPS[op].prec) ||
+                    (OPS[op].right && OPS[stack[stack.length-1].v].prec > OPS[op].prec))) {
+              output.push(stack.pop());
+            }
+            stack.push(tok);
+          }
+        }
+      }
+      while (stack.length) {
+        const top = stack.pop();
+        if (top.v === '(' || top.v === ')') continue;
+        output.push(top);
+      }
+      const vals = [];
+      for (const tok of output) {
+        if (tok.t === 'num') vals.push(tok.v);
+        else if (tok.t === 'op') {
+          if (tok.v === '!') {
+            const a = vals.pop();
+            if (a === undefined) throw new Error('عبارت ناقص');
+            vals.push(factorial(a));
+          } else {
+            const b = vals.pop();
+            const a = vals.pop();
+            if (a === undefined || b === undefined) throw new Error('عبارت ناقص');
+            vals.push(OPS[tok.v].fn(a, b));
+          }
+        } else if (tok.t === 'func') {
+          const a = vals.pop();
+          if (a === undefined) throw new Error('عبارت ناقص');
+          vals.push(callFunc(tok.v, [a], mode));
+        }
+      }
+      if (vals.length !== 1) throw new Error('عبارت نامعتبر');
+      return vals[0];
+    }
+
+    function formatNumber(n) {
+      if (typeof n !== 'number' || Number.isNaN(n)) return 'NaN';
+      if (!isFinite(n)) return n > 0 ? '∞' : '-∞';
+      if (n === 0) return '0';
+      const abs = Math.abs(n);
+      if (abs >= 1e15 || (abs < 1e-10 && abs > 0)) return n.toExponential(6);
+      let s = n.toPrecision(12);
+      if (s.includes('.') && !s.includes('e')) {
+        s = s.replace(/\.?0+$/, '');
+        if (s.endsWith('.')) s = s.slice(0, -1);
+      }
+      return s;
+    }
+
+    function render() {
+      let display = expression || '0';
+      display = display.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+      elExpr.textContent = display;
+      if (!expression.trim()) {
+        elResult.textContent = '0';
+        elResult.classList.remove('error');
+        lastResult = null;
+        return;
+      }
+      try {
+        const r = evaluate(expression, angleMode);
+        elResult.textContent = formatNumber(r);
+        elResult.classList.remove('error');
+        lastResult = r;
+      } catch(e) {
+        elResult.textContent = '…';
+        elResult.classList.remove('error');
+        lastResult = null;
+      }
+    }
+
+    function isFreshStart(text) {
+      if (/^[0-9.]$/.test(text)) return true;
+      const fresh = ['(', 'π', 'e', 'τ', 'φ', '√(', '∛(', 'cbrt(', 'sin(', 'cos(', 'tan(', 'asin(', 'acos(', 'atan(', 'sinh(', 'cosh(', 'tanh(', 'log(', 'ln(', 'log2(', 'abs(', 'exp(', 'exp10(', 'Ans'];
+      if (fresh.includes(text)) return true;
+      if (text === '^2') return false;
+      return false;
+    }
+
+    function insert(text) {
+      if (justEvaluated) {
+        if (isFreshStart(text)) expression = '';
+        justEvaluated = false;
+      }
+      if (text === 'Ans') {
+        if (lastResult === null) {
+          if (typeof toast === 'function') toast('هنوز نتیجه‌ای نداری');
+          return;
+        }
+        text = String(lastResult);
+      }
+      if (expression === '0' && /^[0-9]$/.test(text)) expression = '';
+      let ins = text;
+      if (text === '×') ins = '*';
+      else if (text === '÷') ins = '/';
+      else if (text === '−') ins = '-';
+      else if (text === 'π') ins = 'pi';
+      else if (text === 'φ') ins = 'phi';
+      else if (text === 'τ') ins = 'tau';
+      else if (text === '√(') ins = 'sqrt(';
+      else if (text === '∛(') ins = 'cbrt(';
+      expression += ins;
+      render();
+    }
+
+    function backspace() {
+      justEvaluated = false;
+      if (!expression) return;
+      let i = expression.length - 1;
+      while (i >= 0 && /[a-zA-Z0-9_.]/.test(expression[i])) i--;
+      if (i < expression.length - 1) expression = expression.slice(0, i + 1);
+      else expression = expression.slice(0, -1);
+      render();
+    }
+
+    function clearAll() {
+      expression = '';
+      justEvaluated = false;
+      render();
+    }
+
+    function equals() {
+      if (!expression.trim()) return;
+      try {
+        const r = evaluate(expression, angleMode);
+        const result = formatNumber(r);
+        history.unshift({
+          expr: expression.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'),
+          result: result,
+          ts: Date.now()
+        });
+        history = history.slice(0, 30);
+        try { localStorage.setItem('calc_history', JSON.stringify(history)); } catch(e) {}
+        expression = String(r);
+        justEvaluated = true;
+        render();
+        updateHistory();
+        if (typeof toast === 'function') toast('نتیجه: ' + result);
+      } catch(e) {
+        elResult.textContent = 'خطا';
+        elResult.classList.add('error');
+        lastResult = null;
+        justEvaluated = false;
+      }
+    }
+
+    function toggleSign() {
+      const m = expression.match(/(\d+\.?\d*)$/);
+      if (!m) {
+        if (expression.startsWith('-')) expression = expression.slice(1);
+        else if (expression) expression = '-' + expression;
+        else expression = '-';
+        render();
+        return;
+      }
+      const startIdx = expression.length - m[0].length;
+      const before = expression.slice(0, startIdx);
+      const lastChar = before[before.length - 1] || '';
+      if (before.endsWith('(-')) expression = before.slice(0, -2) + m[0];
+      else if (lastChar === '-') {
+        if (before.endsWith('--')) expression = before.slice(0, -2) + m[0];
+        else expression = before.slice(0, -1) + '+' + m[0];
+      } else if (lastChar === '+') expression = before.slice(0, -1) + '-' + m[0];
+      else expression = before + '(-' + m[0] + ')';
+      render();
+    }
+
+    function handleButton(text) {
+      if (text === '=') return equals();
+      if (text === 'C') return clearAll();
+      if (text === '⌫') return backspace();
+      if (text === '±') return toggleSign();
+      if (text === '%') {
+        if (expression) {
+          try {
+            const r = evaluate(expression, angleMode);
+            expression = String(r / 100);
+            justEvaluated = true;
+            render();
+            return;
+          } catch(e) {}
+        }
+        insert('%');
+        return;
+      }
+      insert(text);
+    }
+
+    function handleMem(cmd) {
+      try {
+        if (cmd === 'MC') { memory = 0; if (typeof toast === 'function') toast('حافظه پاک شد'); }
+        else if (cmd === 'MR') { expression += String(memory); justEvaluated = false; render(); if (typeof toast === 'function') toast('بازیابی: ' + formatNumber(memory)); }
+        else if (cmd === 'M+') { const r = expression.trim() ? evaluate(expression, angleMode) : 0; memory += r; if (typeof toast === 'function') toast('حافظه: ' + formatNumber(memory)); }
+        else if (cmd === 'M-') { const r = expression.trim() ? evaluate(expression, angleMode) : 0; memory -= r; if (typeof toast === 'function') toast('حافظه: ' + formatNumber(memory)); }
+        try { localStorage.setItem('calc_memory', String(memory)); } catch(e) {}
+        if (elMemInd) elMemInd.classList.toggle('on', memory !== 0);
+      } catch(e) { if (typeof toast === 'function') toast('عملیات ناموفق'); }
+    }
+
+    function toggleSecond() {
+      secondMode = !secondMode;
+      document.querySelectorAll('.calc-btn').forEach(btn => {
+        if (btn.dataset.t && btn.dataset.alt) {
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+          btn.textContent = secondMode ? (btn.dataset.altLabel || btn.dataset.alt) : btn.dataset.origLabel;
+        }
+        if (btn.hasAttribute('data-second')) btn.classList.toggle('active', secondMode);
+      });
+      if (elSecondInd) elSecondInd.classList.toggle('on', secondMode);
+    }
+
+    function updateHistory() {
+      if (!history.length) {
+        elHistory.innerHTML = '<div style="text-align:center;padding:.9rem;color:var(--muted);font-size:.7rem">تاریخچه خالی است</div>';
+        return;
+      }
+      elHistory.innerHTML = history.map((h, i) =>
+        '<div class="calc-history-item" data-idx="' + i + '">' +
+          '<span class="h-expr">' + h.expr.replace(/</g, '&lt;') + '</span>' +
+          '<span class="h-res">= ' + h.result + '</span>' +
+          '<button class="h-del" data-del="' + i + '" title="حذف">✕</button>' +
+        '</div>'
+      ).join('');
+      elHistory.querySelectorAll('.calc-history-item').forEach(el => {
+        el.addEventListener('click', (ev) => {
+          if (ev.target.classList.contains('h-del')) return;
+          const idx = parseInt(el.dataset.idx);
+          expression = history[idx].result;
+          justEvaluated = true;
+          render();
+          if (typeof toast === 'function') toast('بازیابی از تاریخچه');
+        });
+      });
+      elHistory.querySelectorAll('.h-del').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const idx = parseInt(btn.dataset.del);
+          history.splice(idx, 1);
+          try { localStorage.setItem('calc_history', JSON.stringify(history)); } catch(e) {}
+          updateHistory();
+        });
+      });
+    }
+
+    document.querySelectorAll('.calc-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.mode;
+        document.getElementById('calcSimple').style.display = mode === 'simple' ? '' : 'none';
+        document.getElementById('calcSci').style.display = mode === 'sci' ? '' : 'none';
+      });
+    });
+
+    document.querySelectorAll('.calc-angle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.calc-angle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        angleMode = btn.dataset.angle;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.calc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.hasAttribute('data-second')) { toggleSecond(); return; }
+        let text = btn.dataset.t;
+        if (secondMode && btn.dataset.alt) text = btn.dataset.alt;
+        handleButton(text);
+      });
+    });
+
+    document.querySelectorAll('.calc-mem-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleMem(btn.dataset.mem));
+    });
+
+    elCopy.addEventListener('click', () => {
+      if (lastResult === null) return;
+      const text = String(lastResult);
+      if (typeof copy === 'function') return copy(text, 'کپی شد ✦');
+      navigator.clipboard.writeText(text).then(() => {
+        if (typeof toast === 'function') toast('کپی شد ✦');
+      }).catch(() => {});
+    });
+
+    document.getElementById('calcHistoryBtn').addEventListener('click', () => {
+      elHistory.classList.toggle('on');
+      if (elHistory.classList.contains('on')) updateHistory();
+    });
+
+    document.getElementById('calcClearHistBtn').addEventListener('click', () => {
+      if (!history.length) { if (typeof toast === 'function') toast('تاریخچه خالی است'); return; }
+      if (confirm('تمام تاریخچه پاک شود؟')) {
+        history = [];
+        try { localStorage.removeItem('calc_history'); } catch(e) {}
+        updateHistory();
+        if (typeof toast === 'function') toast('تاریخچه پاک شد');
+      }
+    });
+
+    if (window.__calcKeyHandler) document.removeEventListener('keydown', window.__calcKeyHandler);
+    window.__calcKeyHandler = function(e) {
+      const modal = document.getElementById('modal');
+      if (!modal || !modal.classList.contains('open')) return;
+      if (!document.querySelector('.calc-wrap')) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.target.isContentEditable) return;
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) { insert(k); e.preventDefault(); }
+      else if (k === '.') { insert('.'); e.preventDefault(); }
+      else if (k === '+') { insert('+'); e.preventDefault(); }
+      else if (k === '-') { insert('−'); e.preventDefault(); }
+      else if (k === '*') { insert('×'); e.preventDefault(); }
+      else if (k === '/') { insert('÷'); e.preventDefault(); }
+      else if (k === '(' || k === ')') { insert(k); e.preventDefault(); }
+      else if (k === '^') { insert('^'); e.preventDefault(); }
+      else if (k === '!') { insert('!'); e.preventDefault(); }
+      else if (k === 'Enter' || k === '=') { equals(); e.preventDefault(); }
+      else if (k === 'Backspace') { backspace(); e.preventDefault(); }
+      else if (k === 'Escape') { clearAll(); e.preventDefault(); }
+    };
+    document.addEventListener('keydown', window.__calcKeyHandler);
+
+    if (elMemInd) elMemInd.classList.toggle('on', memory !== 0);
+    render();
+    updateHistory();
+  }
+});
+
+
+
+
+  
+
 TOOLS.push({
   id:'percent', cat:'general', icon:'fa-solid fa-percent',
   title:'ماشین‌حساب درصد', tag:'عمومی',
