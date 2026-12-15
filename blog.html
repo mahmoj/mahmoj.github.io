@@ -603,6 +603,36 @@ footer a{color:var(--gold);font-weight:700}
   .post-tags .post-tag{background: #f0f0f0 !important;border: 1px solid #ddd !important;color: #555 !important}
   .post-page-title{page-break-after: avoid}
 }
+
+
+/* ══════ CHEATSHEET TABLE ══════ */
+.pc-cheatsheet{margin:.9rem 0 1.2rem;border-radius:12px;border:1px solid var(--stroke);overflow:hidden;background:rgba(217,194,0,.03)}
+.pc-cs-table{width:100%;border-collapse:collapse;font-size:calc(.78rem * var(--read-scale));transition:font-size .25s var(--ease)}
+.pc-cs-table th{background:rgba(217,194,0,.1);color:var(--gold);font-weight:800;text-align:right;padding:.55rem .75rem;border-bottom:1px solid var(--stroke);font-size:calc(.7rem * var(--read-scale));letter-spacing:.02em}
+.pc-cs-table th:last-child{width:46px;text-align:center;padding:.55rem .35rem}
+.pc-cs-table td{padding:.5rem .75rem;border-bottom:1px solid var(--stroke);vertical-align:middle;line-height:1.6}
+.pc-cs-table tr:last-child td{border-bottom:0}
+.pc-cs-table tbody tr:hover{background:rgba(255,255,255,.025)}
+.pc-cs-table tr.cs-category-row td{background:rgba(217,194,0,.06);color:var(--gold);font-weight:800;font-size:calc(.72rem * var(--read-scale));padding:.55rem .75rem;text-align:right}
+.pc-cs-table tr.cs-category-row:hover{background:rgba(217,194,0,.08)}
+.cs-title{color:var(--text);font-weight:600}
+.cs-cmd{font-family:"Space Grotesk",ui-monospace,monospace;direction:ltr;text-align:right;white-space:nowrap}
+.cs-cmd code{background:rgba(217,194,0,.08);color:var(--gold);padding:.18rem .55rem;border-radius:6px;font-size:calc(.72rem * var(--read-scale));border:1px solid rgba(217,194,0,.2);display:inline-block;transition:font-size .25s var(--ease)}
+.cs-copy{text-align:center;width:46px;padding:.5rem .35rem !important}
+.pc-cs-copy{width:28px;height:28px;border-radius:7px;background:rgba(217,194,0,.08);border:1px solid rgba(217,194,0,.3);color:var(--gold);cursor:pointer;display:grid;place-items:center;font-size:.65rem;transition:.2s;font-family:inherit}
+.pc-cs-copy:hover{background:var(--gold);color:#001830;border-color:var(--gold);transform:scale(1.08)}
+.pc-cs-copy:active{transform:scale(.94)}
+.pc-cs-copy i{pointer-events:none}
+@media (max-width:520px){.cs-cmd code{font-size:calc(.66rem * var(--read-scale))}.pc-cs-table th:first-child{padding:.5rem .5rem}.pc-cs-table td{padding:.45rem .5rem}}
+@media print{
+  .pc-cheatsheet{border:1px solid #ccc !important;background:#fafafa !important;page-break-inside:avoid}
+  .pc-cs-table th{background:#eee !important;color:#333 !important;border-bottom:1px solid #ccc !important}
+  .pc-cs-table td{color:#222 !important;border-bottom:1px solid #ddd !important}
+  .pc-cs-table tr.cs-category-row td{background:#f0f0f0 !important;color:#111 !important;border-bottom:1px solid #ccc !important}
+  .cs-cmd code{background:#f0f0f0 !important;color:#111 !important;border:1px solid #ddd !important}
+  .pc-cs-copy,.pc-cs-table th:last-child,.pc-cs-table td.cs-copy{display:none !important}
+}
+  
 </style>
 
 <link rel="manifest" href="manifest.json">
@@ -1080,6 +1110,34 @@ function renderContentBlocks(content){
         </div>`;
       case 'code':
         return `<pre class="pc-code"><code>${esc(block.value)}</code></pre>`;
+      
+      
+
+case 'cheatsheet':
+  return `<div class="pc-cheatsheet">
+    <table class="pc-cs-table">
+      <thead><tr>
+        <th>عنوان</th>
+        <th>کامند</th>
+        <th>کپی</th>
+      </tr></thead>
+      <tbody>
+        ${(block.items || []).map(it => {
+          if (it.category) {
+            return `<tr class="cs-category-row"><td colspan="3">${esc(it.category)}</td></tr>`;
+          }
+          return `<tr>
+            <td class="cs-title">${esc(it.title)}</td>
+            <td class="cs-cmd"><code>${esc(it.cmd)}</code></td>
+            <td class="cs-copy"><button class="pc-cs-copy" type="button" data-copy="${esc(it.cmd)}" title="کپی"><i class="fa-solid fa-copy"></i></button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+
+        
+      
       default: return '';
     }
   }).join('');
@@ -1102,6 +1160,18 @@ function bindContentEvents(container){
       if (text) copy(text, 'پرامپت کپی شد ✦');
     });
   });
+
+
+container.querySelectorAll('.pc-cs-copy').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const text = btn.dataset.copy || '';
+    if (text) copy(text, 'کپی شد: ' + text);
+  });
+});
+
+
+  
 }
 
 /* ══════ نمایش تک‌پست ══════ */
