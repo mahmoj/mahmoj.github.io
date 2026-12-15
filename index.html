@@ -1424,8 +1424,11 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
 /* ═══ MARKET (Currency + Gold + Coin) — Dual-Source ═══ */
 
 
-  
-/* ═══ MARKET (Currency from TGJU + Gold/Coin from 24ayar) ═══ */
+
+
+
+
+  /* ═══ MARKET — Currency (call1.tgju.org) + Gold/Coin (24ayar.gold) ═══ */
 (function(){
   const section = document.querySelector('[data-section-id="market"]');
   if (!section) return;
@@ -1438,19 +1441,17 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   if (!currencyList || !goldList || !coinList) return;
 
   /* ── منابع ── */
-  // ارزها: TGJU (از ایران قابل دسترسی)
-  const TGJU_CURRENCY = 'https://api.tgju.org/v1/market/indicator/summary-table-data/';
-  // طلا/سکه: 24ayar.gold (از ایران قابل دسترسی)
-  const GOLD_SOURCE = 'https://24ayar.gold/api/rates.php';
+  const CURRENCY_URL = 'https://call1.tgju.org/ajax.json';
+  const GOLD_URL     = 'https://24ayar.gold/api/rates.php';
 
   const CURRENCIES = [
-    { code: 'price_dollar_rl',  name: 'دلار آمریکا', flag: '🇺🇸' },
-    { code: 'price_eur',        name: 'یورو', flag: '🇪🇺' },
-    { code: 'price_gbp',        name: 'پوند انگلیس', flag: '🇬🇧' },
-    { code: 'price_aed',        name: 'درهم امارات', flag: '🇦🇪' },
-    { code: 'price_try',        name: 'لیر ترکیه', flag: '🇹🇷' },
-    { code: 'price_iqd',        name: 'دینار عراق', flag: '🇮🇶' },
-    { code: 'price_cny',        name: 'یوان چین', flag: '🇨🇳' }
+    { key: 'price_dollar_rl', name: 'دلار آمریکا', flag: '🇺🇸' },
+    { key: 'price_eur',       name: 'یورو', flag: '🇪🇺' },
+    { key: 'price_gbp',       name: 'پوند انگلیس', flag: '🇬🇧' },
+    { key: 'price_aed',       name: 'درهم امارات', flag: '🇦🇪' },
+    { key: 'price_try',       name: 'لیر ترکیه', flag: '🇹🇷' },
+    { key: 'price_iqd',       name: 'دینار عراق', flag: '🇮🇶' },
+    { key: 'price_cny',       name: 'یوان چین', flag: '🇨🇳' }
   ];
 
   const GOLD_ITEMS = [
@@ -1458,14 +1459,13 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     { id: 'ounce',   name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
     { id: 'mesghal', name: 'مثقال طلا', sub: '۴.۶۸ گرم', icon: 'fa-weight-hanging' }
   ];
-
   const COIN_ITEMS = [
     { id: 'coin',  name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' },
     { id: 'bahar', name: 'سکه بهار آزادی', sub: 'طرح قدیم', icon: 'fa-coins' },
     { id: 'half',  name: 'نیم سکه', sub: '', icon: 'fa-coins' }
   ];
 
-  const CACHE_KEY = 'wb_market_cache_v4';
+  const CACHE_KEY = 'wb_market_cache_v5';
 
   /* ── ابزار نمایش ── */
   const fmtPrice = n => (n == null || isNaN(n)) ? '—' : toFa(Math.round(n).toLocaleString('en-US').replace(/,/g, '،'));
@@ -1495,22 +1495,19 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     return `<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>${esc(msg)}</div>`;
   }
 
-  /* ── واکشی ارزها از TGJU (تک‌درخواست) ── */
+  /* ── واکشی ارزها از call1.tgju.org ── */
   async function fetchCurrencies() {
-    // TGJU یک endpoint برای خلاصه بازار دارد
-    const url = TGJU_CURRENCY + 'price_dollar_rl,price_eur,price_gbp,price_aed,price_try,price_iqd,price_cny';
-    const res = await fetch(url, { cache: 'reload' });
+    const res = await fetch(CURRENCY_URL, { cache: 'reload' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    // ساختار TGJU: { current: { price_dollar_rl: { value, change, ... } } }
+    // ساختار: { current: { price_dollar_rl: { value: "..." }, ... } }
     const current = data.current || data;
     const map = {};
     CURRENCIES.forEach(c => {
-      const item = current[c.code];
+      const item = current[c.key];
       if (item && item.value != null) {
-        // TGJU قیمت را به ریال می‌دهد → تومان
-        map[c.code] = {
-          price: parseFloat(item.value) / 10,
+        map[c.key] = {
+          price: parseFloat(item.value) / 10, // ریال → تومان
           change: item.change != null ? parseFloat(item.change) : null
         };
       }
@@ -1518,10 +1515,10 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     return map;
   }
 
-  /* ── واکشی طلا و سکه از 24ayar (تک‌درخواست) ── */
+  /* ── واکشی طلا و سکه از 24ayar.gold ── */
   async function fetchGoldAndCoin() {
     const ids = [...GOLD_ITEMS, ...COIN_ITEMS].map(x => x.id).join(',');
-    const url = GOLD_SOURCE + '?ids=' + ids + '&pretty=1';
+    const url = GOLD_URL + '?ids=' + ids + '&pretty=1';
     const res = await fetch(url, { cache: 'reload' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
@@ -1542,11 +1539,10 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   /* ── واکشی حباب (اختیاری) ── */
   async function fetchBubble() {
     try {
-      const res = await fetch(GOLD_SOURCE + '?bubble=1', { cache: 'reload' });
+      const res = await fetch(GOLD_URL + '?bubble=1', { cache: 'reload' });
       if (!res.ok) return null;
       const json = await res.json();
       if (!json || !json.ok || !json.data) return null;
-      // حباب معمولاً به شکل { bubble: { gold18: { bubble, bubble_pct } } }
       const b = json.data.bubble || json.data;
       return b.gold18?.bubble_pct ?? b.gold18?.bubble ?? null;
     } catch { return null; }
@@ -1557,7 +1553,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     // ارزها
     let curHtml = '';
     CURRENCIES.forEach(c => {
-      const d = currencies[c.code];
+      const d = currencies[c.key];
       if (d && d.price != null) curHtml += renderRow(c, d.price, d.change);
     });
     currencyList.innerHTML = curHtml || renderError('داده‌ای موجود نیست');
