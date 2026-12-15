@@ -1419,124 +1419,268 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
 })();
 
 /* Market: Currency + Gold + Coin */
+
+
+/* ═══ MARKET (Currency + Gold + Coin) — Dual-Source ═══ */
 (function(){
-  const section = document.querySelector('[data-section-id="market"]'); if (!section) return;
-  const LS_CACHE = 'wb_market_cache_v2';
-  const currencyList = $('#currencyList'), goldList = $('#goldList'), coinList = $('#coinList');
-  const updated = $('#marketUpdated'), refreshBtn = $('#marketRefreshBtn');
+  const section = document.querySelector('[data-section-id="market"]');
+  if (!section) return;
+
+  const currencyList = $('#currencyList');
+  const goldList     = $('#goldList');
+  const coinList     = $('#coinList');
+  const updated      = $('#marketUpdated');
+  const refreshBtn   = $('#marketRefreshBtn');
   if (!currencyList || !goldList || !coinList) return;
 
-  const CURRENCIES = [
-    { code: 'usd', name: 'دلار آمریکا', flag: '🇺🇸' },
-    { code: 'eur', name: 'یورو', flag: '🇪🇺' },
-    { code: 'iqd', name: 'دینار عراق', flag: '🇮🇶' },
-    { code: 'try', name: 'لیر ترکیه', flag: '🇹🇷' },
-    { code: 'gbp', name: 'پوند انگلیس', flag: '🇬🇧' },
-    { code: 'aed', name: 'درهم امارات', flag: '🇦🇪' },
-    { code: 'cny', name: 'یوان چین', flag: '🇨🇳' }
-  ];
-  const GOLD = [
-    { key: 'gold18', name: 'طلای ۱۸ عیار', sub: 'هر گرم', icon: 'fa-ring' },
-    { key: 'goldOunce', name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
-    { key: 'mesghal', name: 'مثقال طلا', sub: '۴.۶۸ گرم', icon: 'fa-weight-hanging' },
-    { key: 'goldBubble', name: 'حباب طلا', sub: 'طلای ۱۸ عیار', icon: 'fa-chart-line' }
-  ];
-  const COINS = [
-    { key: 'coinFull', name: 'سکه تمام', sub: 'طرح جدید', icon: 'fa-coins' },
-    { key: 'coinHalf', name: 'نیم سکه', sub: '', icon: 'fa-coins' },
-    { key: 'coinBahar', name: 'سکه بهار آزادی', sub: 'طرح قدیم', icon: 'fa-coins' },
-    { key: 'coinEmami', name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' }
-  ];
+  /* ── پیکربندی منابع ── */
+  // ارزها از priceto.day
+  const CURRENCY_SOURCE = 'https://api.priceto.day/v1/latest/irr/';
+  const CURRENCY_CODES  = ['usd','eur','gbp','aed','try','iqd','cny'];
+  const CURRENCY_META = {
+    usd: { name: 'دلار آمریکا', flag: '🇺🇸' },
+    eur: { name: 'یورو', flag: '🇪🇺' },
+    gbp: { name: 'پوند انگلیس', flag: '🇬🇧' },
+    aed: { name: 'درهم امارات', flag: '🇦🇪' },
+    try: { name: 'لیر ترکیه', flag: '🇹🇷' },
+    iqd: { name: 'دینار عراق', flag: '🇮🇶' },
+    cny: { name: 'یوان چین', flag: '🇨🇳' }
+  };
 
-  function fmtPrice(n) { if (n === null || n === undefined || isNaN(n)) return '—'; return toFa(Math.round(n).toLocaleString('en-US').replace(/,/g, '،')); }
+  // طلا و سکه از 24ayar.gold
+  const GOLD_SOURCE = 'https://24ayar.gold/api/rates.php';
+  const GOLD_IDS    = 'gold18,ounce,mesghal,coin,bahar,half,emami';
+  const GOLD_META = {
+    gold18:  { name: 'طلای ۱۸ عیار', sub: 'هر گرم', icon: 'fa-ring' },
+    ounce:   { name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
+    mesghal: { name: 'مثقال طلا', sub: '۴.۶۸ گرم', icon: 'fa-weight-hanging' },
+    coin:    { name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' },
+    bahar:   { name: 'سکه بهار آزادی', sub: 'طرح قدیم', icon: 'fa-coins' },
+    half:    { name: 'نیم سکه', sub: '', icon: 'fa-coins' },
+    emami:   { name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' }
+  };
+  // حباب طلا از 24ayar (فیلد جداگانه)
+  const BUBBLE_ID = 'bubble';
+
+  const CACHE_KEY = 'wb_market_cache_v3';
+
+  /* ── ابزارهای نمایش ── */
+  const fmtPrice = n => (n == null || isNaN(n)) ? '—' : toFa(Math.round(n).toLocaleString('en-US').replace(/,/g, '،'));
+
   function changeBadge(pct) {
-    if (pct === null || pct === undefined || isNaN(pct)) return '<span class="wb-market-change flat"><i class="fa-solid fa-minus"></i></span>';
+    if (pct == null || isNaN(pct)) return '<span class="wb-market-change flat"><i class="fa-solid fa-minus"></i></span>';
     const a = Math.abs(pct).toFixed(2);
-    if (pct > 0.05) return '<span class="wb-market-change up"><i class="fa-solid fa-arrow-up"></i> ' + toFa(a) + '٪</span>';
-    if (pct < -0.05) return '<span class="wb-market-change down"><i class="fa-solid fa-arrow-down"></i> ' + toFa(a) + '٪</span>';
+    if (pct > 0.05)  return `<span class="wb-market-change up"><i class="fa-solid fa-arrow-up"></i> ${toFa(a)}٪</span>`;
+    if (pct < -0.05) return `<span class="wb-market-change down"><i class="fa-solid fa-arrow-down"></i> ${toFa(a)}٪</span>`;
     return '<span class="wb-market-change flat"><i class="fa-solid fa-minus"></i> ۰٪</span>';
   }
-  function renderRow(asset, price, changePct) {
-    const ic = asset.flag ? '<span style="font-size:1.1rem;line-height:1">' + asset.flag + '</span>' : '<i class="fa-solid ' + (asset.icon || 'fa-coins') + '"></i>';
-    const ph = '<div class="wb-market-price-wrap"><div class="wb-market-price">' + fmtPrice(price) + '</div><div class="wb-market-unit">تومان</div></div>';
-    const sh = asset.sub ? '<div class="wb-market-sub">' + esc(asset.sub) + '</div>' : '';
-    return '<div class="wb-market-row"><div class="wb-market-icon">' + ic + '</div><div class="wb-market-info"><div class="wb-market-name">' + esc(asset.name) + '</div>' + sh + '</div>' + ph + changeBadge(changePct) + '</div>';
-  }
-  async function fetchPricetoDay(asset) {
-    try { const r = await fetch('https://api.priceto.day/v1/latest/irr/' + asset, { cache: 'reload' }); if (!r.ok) return null; const d = await r.json(); let price = null, change = null; if (typeof d === 'number') price = d; else if (d.price !== undefined) price = d.price; else if (d.value !== undefined) price = d.value; else if (d.data && d.data.price !== undefined) price = d.data.price; else if (Array.isArray(d) && d[0] && d[0].price !== undefined) price = d[0].price; if (price === null) return null; if (d.change_percent !== undefined) change = parseFloat(d.change_percent); else if (d.changePercent !== undefined) change = parseFloat(d.changePercent); return { price: price / 10, change: change }; } catch(e) { return null; }
-  }
-  async function fetch24ayar() {
-    try { const r = await fetch('https://24ayar.gold/api/v1/prices', { cache: 'reload' }); if (!r.ok) return null; const d = await r.json(); return d && d.data ? d.data : null; } catch(e) { return null; }
-  }
-  function getFrom24(gold24, keys) {
-    if (!gold24) return null;
-    for (const k of keys) { if (gold24[k] !== undefined) { const v = gold24[k]; if (typeof v === 'number') return v; if (typeof v === 'object' && v.price !== undefined) return parseFloat(v.price); } }
-    return null;
+
+  function renderRow(meta, price, changePct) {
+    const icon = meta.flag
+      ? `<span style="font-size:1.1rem;line-height:1">${meta.flag}</span>`
+      : `<i class="fa-solid ${meta.icon || 'fa-coins'}"></i>`;
+    const sub  = meta.sub ? `<div class="wb-market-sub">${esc(meta.sub)}</div>` : '';
+    return `<div class="wb-market-row">
+      <div class="wb-market-icon">${icon}</div>
+      <div class="wb-market-info"><div class="wb-market-name">${esc(meta.name)}</div>${sub}</div>
+      <div class="wb-market-price-wrap"><div class="wb-market-price">${fmtPrice(price)}</div><div class="wb-market-unit">تومان</div></div>
+      ${changeBadge(changePct)}
+    </div>`;
   }
 
+  function renderError(msg) {
+    return `<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>${esc(msg)}</div>`;
+  }
+
+  /* ── واکشی ارزها (تک‌درخواست برای همه) ── */
+  async function fetchCurrencies() {
+    // priceto.day از درخواست چندتایی پشتیبانی می‌کند (با کاما جدا می‌شوند)
+    const url = CURRENCY_SOURCE + CURRENCY_CODES.join(',');
+    const res = await fetch(url, { cache: 'reload' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    // پاسخ می‌تواند آرایه یا آبجکت باشد
+    const items = Array.isArray(data) ? data : Object.values(data);
+    const map = {};
+    items.forEach(item => {
+      if (!item) return;
+      const code = (item.symbol || item.code || '').toLowerCase();
+      if (!code) return;
+      const price = item.price ?? item.value ?? item.last ?? null;
+      if (price == null) return;
+      map[code] = {
+        price: price / 10,                 // ریال → تومان
+        change: item.change_pct ?? item.changePercent ?? null
+      };
+    });
+    return map;
+  }
+
+  /* ── واکشی طلا و سکه (تک‌درخواست) ── */
+  async function fetchGoldAndCoin() {
+    const url = GOLD_SOURCE + '?ids=' + GOLD_IDS + '&pretty=1';
+    const res = await fetch(url, { cache: 'reload' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json || !json.ok || !json.data) throw new Error('Invalid gold response');
+    const data = Array.isArray(json.data) ? json.data : [json.data];
+    const map = {};
+    data.forEach(item => {
+      if (!item || !item.id) return;
+      map[item.id] = {
+        price: item.price ?? null,
+        change: item.change_pct ?? item.change_pct ?? null
+      };
+    });
+    return map;
+  }
+
+  /* ── واکشی حباب طلا (اختیاری، سبک) ── */
+  async function fetchBubble() {
+    try {
+      const res = await fetch(GOLD_SOURCE + '?bubble=1', { cache: 'reload' });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (!json || !json.ok || !json.data) return null;
+      // حباب معمولاً به شکل { bubble: { gold18: { ... }, coin: { ... } } } است
+      const b = json.data.bubble || json.data;
+      const goldBubble = b.gold18?.bubble ?? b.gold18?.bubble_pct ?? null;
+      return goldBubble;
+    } catch { return null; }
+  }
+
+  /* ── رندر کامل ── */
+  function render(currencies, goldMap, bubblePct) {
+    // ارزها
+    let curHtml = '';
+    CURRENCY_CODES.forEach(code => {
+      const meta = CURRENCY_META[code];
+      const d = currencies[code];
+      if (meta && d && d.price != null) {
+        curHtml += renderRow(meta, d.price, d.change);
+      }
+    });
+    currencyList.innerHTML = curHtml || renderError('داده‌ای موجود نیست');
+
+    // طلا (به‌جز حباب که جدا می‌آید)
+    const goldIds = ['gold18','ounce','mesghal'];
+    let goldHtml = '';
+    goldIds.forEach(id => {
+      const meta = GOLD_META[id];
+      const d = goldMap[id];
+      if (meta && d && d.price != null) {
+        goldHtml += renderRow(meta, d.price, d.change);
+      }
+    });
+    // حباب طلا به‌عنوان ردیف آخر
+    if (bubblePct != null && goldHtml) {
+      goldHtml += `<div class="wb-market-row">
+        <div class="wb-market-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="wb-market-info"><div class="wb-market-name">حباب طلا</div><div class="wb-market-sub">نسبت به طلای ۱۸</div></div>
+        <div class="wb-market-price-wrap"><div class="wb-market-price">${toFa(Math.abs(bubblePct).toFixed(1))}٪</div></div>
+        <span class="wb-market-change flat"><i class="fa-solid fa-minus"></i></span>
+      </div>`;
+    }
+    goldList.innerHTML = goldHtml || renderError('داده‌ای موجود نیست');
+
+    // سکه‌ها
+    const coinIds = ['coin','bahar','half','emami'];
+    let coinHtml = '';
+    coinIds.forEach(id => {
+      const meta = GOLD_META[id];
+      const d = goldMap[id];
+      if (meta && d && d.price != null) {
+        coinHtml += renderRow(meta, d.price, d.change);
+      }
+    });
+    coinList.innerHTML = coinHtml || renderError('داده‌ای موجود نیست');
+
+    if (updated) {
+      updated.textContent = 'آخرین به‌روزرسانی: ' + new Intl.DateTimeFormat('fa-IR', {
+        hour: '2-digit', minute: '2-digit'
+      }).format(new Date());
+    }
+  }
+
+  /* ── ذخیره و بازیابی کش ── */
+  function saveCache(currencies, goldMap, bubblePct) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        currencies, gold: goldMap, bubble: bubblePct,
+        timestamp: Date.now()
+      }));
+    } catch(e){}
+  }
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (d && d.currencies && d.gold) {
+        render(d.currencies, d.gold, d.bubble);
+        if (updated && d.timestamp) {
+          updated.textContent = 'آخرین به‌روزرسانی: ' + new Intl.DateTimeFormat('fa-IR', {
+            hour: '2-digit', minute: '2-digit'
+          }).format(new Date(d.timestamp));
+        }
+        return true;
+      }
+    } catch(e){}
+    return false;
+  }
+
+  /* ── بارگذاری اصلی (موازی و سریع) ── */
   async function loadAll() {
-    let cache = null; try { const r = localStorage.getItem(LS_CACHE); if (r) cache = JSON.parse(r); } catch(e){}
-    if (cache) renderFromData(cache);
-    if (!navigator.onLine) { if (!cache) showError(); return; }
-    const nd = { currencies: {}, gold: {}, coins: {}, timestamp: Date.now() };
-    const prevC = (cache && cache.currencies) || {}, prevG = (cache && cache.gold) || {}, prevCo = (cache && cache.coins) || {};
-
-    const cRes = await Promise.all(CURRENCIES.map(c => fetchPricetoDay(c.code).then(r => ({ c, r }))));
-    cRes.forEach(({ c, r }) => { if (r && r.price !== null) { let ch = r.change; if (ch === null && prevC[c.code] && prevC[c.code].price) ch = ((r.price - prevC[c.code].price) / prevC[c.code].price) * 100; nd.currencies[c.code] = { price: r.price, change: ch }; } else if (prevC[c.code]) nd.currencies[c.code] = prevC[c.code]; });
-
-    const g24 = await fetch24ayar();
-    if (g24) {
-      const g18 = getFrom24(g24, ['gold_18', 'gold18', 'geram18', '18']);
-      if (g18 !== null) nd.gold.gold18 = { price: g18, change: null };
-      const ounce = getFrom24(g24, ['gold_ounce', 'ounce', 'ons', 'ons_gold']);
-      if (ounce !== null) nd.gold.goldOunce = { price: ounce, change: null };
-      const mesh = getFrom24(g24, ['mesghal', 'mesghal_gold', 'mesghal18']);
-      if (mesh !== null) nd.gold.mesghal = { price: mesh, change: null };
-      const bub = getFrom24(g24, ['bubble', 'gold_bubble']);
-      if (bub !== null) nd.gold.goldBubble = { price: bub, change: null };
-      const cFull = getFrom24(g24, ['sekeh_full', 'coin_full', 'sekeh']);
-      if (cFull !== null) nd.coins.coinFull = { price: cFull, change: null };
-      const cHalf = getFrom24(g24, ['sekeh_half', 'coin_half', 'half']);
-      if (cHalf !== null) nd.coins.coinHalf = { price: cHalf, change: null };
-      const cBahar = getFrom24(g24, ['sekeh_bahar', 'coin_bahar', 'bahar']);
-      if (cBahar !== null) nd.coins.coinBahar = { price: cBahar, change: null };
-      const cEmami = getFrom24(g24, ['sekeh_emami', 'coin_emami', 'emami']);
-      if (cEmami !== null) nd.coins.coinEmami = { price: cEmami, change: null };
+    // ۱. نمایش فوری از کش
+    const hasCache = loadCache();
+    // ۲. اگر آفلاین، فقط کش
+    if (!navigator.onLine) {
+      if (!hasCache) {
+        currencyList.innerHTML = renderError('عدم دسترسی به اینترنت');
+        goldList.innerHTML = renderError('عدم دسترسی به اینترنت');
+        coinList.innerHTML = renderError('عدم دسترسی به اینترنت');
+      }
+      return;
     }
-
-    const pGold = { gold18: ['gold18', 'gold_18', 'geram18'], goldOunce: ['gold_ounce', 'ounce', 'ons'], mesghal: ['mesghal', 'mesghal18'], goldBubble: ['gold_bubble', 'bubble'] };
-    const pCoin = { coinFull: ['sekeh', 'coin_full', 'sekeh_full'], coinHalf: ['sekeh_half', 'coin_half', 'half'], coinBahar: ['sekeh_bahar', 'coin_bahar', 'bahar'], coinEmami: ['sekeh_emami', 'coin_emami', 'emami'] };
-    const missG = GOLD.filter(g => !nd.gold[g.key]);
-    if (missG.length) {
-      const res = await Promise.all(missG.map(g => { const codes = pGold[g.key] || [g.key]; return Promise.all(codes.map(c => fetchPricetoDay(c))).then(rs => ({ g, hit: rs.find(r => r && r.price !== null) })); }));
-      res.forEach(({ g, hit }) => { if (hit) { let ch = hit.change; if (ch === null && prevG[g.key] && prevG[g.key].price) ch = ((hit.price - prevG[g.key].price) / prevG[g.key].price) * 100; nd.gold[g.key] = { price: hit.price, change: ch }; } else if (prevG[g.key]) nd.gold[g.key] = prevG[g.key]; });
+    // ۳. واکشی موازی از دو منبع مستقل
+    try {
+      const [currencies, goldMap, bubblePct] = await Promise.all([
+        fetchCurrencies(),
+        fetchGoldAndCoin(),
+        fetchBubble()
+      ]);
+      render(currencies, goldMap, bubblePct);
+      saveCache(currencies, goldMap, bubblePct);
+    } catch (err) {
+      console.warn('[Market] fetch error:', err);
+      if (!hasCache) {
+        currencyList.innerHTML = renderError('خطا در دریافت اطلاعات');
+        goldList.innerHTML = renderError('خطا در دریافت اطلاعات');
+        coinList.innerHTML = renderError('خطا در دریافت اطلاعات');
+      }
     }
-    const missCo = COINS.filter(c => !nd.coins[c.key]);
-    if (missCo.length) {
-      const res = await Promise.all(missCo.map(c => { const codes = pCoin[c.key] || [c.key]; return Promise.all(codes.map(cd => fetchPricetoDay(cd))).then(rs => ({ c, hit: rs.find(r => r && r.price !== null) })); }));
-      res.forEach(({ c, hit }) => { if (hit) { let ch = hit.change; if (ch === null && prevCo[c.key] && prevCo[c.key].price) ch = ((hit.price - prevCo[c.key].price) / prevCo[c.key].price) * 100; nd.coins[c.key] = { price: hit.price, change: ch }; } else if (prevCo[c.key]) nd.coins[c.key] = prevCo[c.key]; });
-    }
-    if (cache) { if (cache.gold) Object.keys(cache.gold).forEach(k => { if (!nd.gold[k]) nd.gold[k] = cache.gold[k]; }); if (cache.coins) Object.keys(cache.coins).forEach(k => { if (!nd.coins[k]) nd.coins[k] = cache.coins[k]; }); }
-    try { localStorage.setItem(LS_CACHE, JSON.stringify(nd)); } catch(e){}
-    renderFromData(nd);
   }
 
-  function renderFromData(d) {
-    let curH = ''; CURRENCIES.forEach(c => { const v = d.currencies && d.currencies[c.code]; if (v && v.price !== null) curH += renderRow(c, v.price, v.change); });
-    currencyList.innerHTML = curH || '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>داده‌ای موجود نیست<small>اتصال خود را بررسی کنید</small></div>';
-    let gH = ''; GOLD.forEach(g => { const v = d.gold && d.gold[g.key]; if (v && v.price !== null) gH += renderRow(g, v.price, v.change); });
-    goldList.innerHTML = gH || '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>داده‌ای موجود نیست</div>';
-    let coH = ''; COINS.forEach(c => { const v = d.coins && d.coins[c.key]; if (v && v.price !== null) coH += renderRow(c, v.price, v.change); });
-    coinList.innerHTML = coH || '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>داده‌ای موجود نیست</div>';
-    if (updated && d.timestamp) updated.textContent = 'آخرین به‌روزرسانی: ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date(d.timestamp));
-  }
-  function showError() { const e = '<div class="wb-market-error"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت</div>'; currencyList.innerHTML = e; goldList.innerHTML = e; coinList.innerHTML = e; }
+  /* ── رویدادها ── */
   if (refreshBtn) refreshBtn.addEventListener('click', loadAll);
-  loadAll();
-  addEventListener('online', () => { if (section.style.display !== 'none') loadAll(); });
-  const obs = new MutationObserver(() => { if (section.style.display !== 'none' && !section.hidden) loadAll(); });
+
+  addEventListener('online', () => {
+    if (section.style.display !== 'none') loadAll();
+  });
+
+  // وقتی بخش نمایش داده شد، یک بار لود کن
+  const obs = new MutationObserver(() => {
+    if (section.style.display !== 'none' && !section.hidden) loadAll();
+  });
   obs.observe(section, { attributes: true, attributeFilter: ['style', 'hidden'] });
+
+  // شروع اولیه
+  loadAll();
 })();
+
+
+
+  
 
 /* Crypto */
 (function(){
