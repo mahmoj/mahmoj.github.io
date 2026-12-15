@@ -422,4 +422,84 @@ The final result must be the EXACT SAME PHOTOGRAPH, with maximum achievable clar
   ]
 },
 
+{
+  id: 'chatgpt-cheatsheet',
+  category: 'edu',
+  title: 'چیت‌شیت کامل ChatGPT — ۴۵ اسلش کامند متن و تصویر',
+  date: '2026-12-15T10:00:00',
+  thumbnail: null,
+  tags: ['ChatGPT', 'هوش مصنوعی', 'پرامپت', 'چیت‌شیت', 'آموزش'],
+  content: [
+    { type: 'text', value: 'چیت‌شیت (Cheat Sheet) چیه؟ به جای نوشتن ۲۰ تا ۳۰ خط پرامپت طولانی برای یه کار ساده، می‌تونی از کلیدواژه‌های آماده (Slash Commands) استفاده کنی. کافیه قبل از متنت یکی از این کدها رو بنویسی تا ChatGPT دقیقاً با همون شخصیت، لحن و ساختاری که می‌خوای جوابت رو بده.' },
+    { type: 'quote', value: 'روی دکمه «کپی» هر کامند کلیک کن، مستقیم توی ChatGPT پیست کن و بعد از یه فاصله، متن خودت رو بنویس. حتی می‌تونی چند کامند رو با هم ترکیب کنی!', author: 'راهنمای استفاده' },
+    { type: 'text', value: 'در این چیت‌شیت، ۳۰ اسلش کامند برای متن و ۱۵ اسلش کامند برای تصویر گردآوری شده — از شخصیت‌سازی و سئو تا ترمیم عکس‌های قدیمی و نورپردازی سینمایی.' },
+
+    { type: 'heading', value: '🎭 شخصیت‌سازی و لحن' },
+    { type: 'prompt', lang: 'en', title: 'نوشتن طبیعی و شبیه انسان', value: '/human' },
+    { type: 'prompt', lang: 'en', title: 'پاسخ دقیق در سطح متخصص', value: '/expert' },
+    { type: 'prompt', lang: 'en', title: 'تحلیل با ذهنیت یه بنیان‌گذار', value: '/ceo' },
+    { type: 'prompt', lang: 'en', title: 'پیدا کردن نقاط ضعف و ایرادها', value: '/critic' },
+    { type: 'prompt', lang: 'en', title: 'توضیح شفاف و ساده', value: '/teacher' },
+    { type: 'prompt', lang: 'en', title: 'توضیح مثل اینکه من پنج ساله‌ام', value: '/eli5' },
+    { type: 'prompt', lang: 'en', title: 'متن بازاریابی و فروش متقاعدکننده', value: '/copywriter' },
+
+    { type: 'heading', value: '📝 تولید محتوا و سئو' },
+    { type: 'prompt', lang: 'en', title: 'ایده‌های محتوای پربازدید و وایرال', value: '/viral' },
+    { type: 'prompt', lang: 'en', title: 'نوشتن محتوای بهینه‌شده برای گوگل', value: '/seo' },
+    { type: 'prompt', lang: 'en', title: 'خلاصه کردن متن‌های خیلی طولانی', value: '/summarize' },
+    { type: 'prompt', lang: 'en', title: 'گسترش دادن و اضافه کردن جزئیات', value: '/expand' },
+    { type: 'prompt', lang: 'en', title: 'ترجمه دقیق به هر زبانی', value: '/translate' },
+    { type: 'prompt', lang: 'en', title: 'بهتر کردن گرامر و شفافیت متن', value: '/improve' },
+    { type: 'prompt', lang: 'en', title: 'ساده‌تر و قابل‌فهم‌تر کردن', value: '/simplify' },
+
+    { type: 'heading', value: '💻 برنامه‌نویسی و حل مسئله' },
+    { type: 'prompt', lang: 'en', title: 'نوشتن کد با هر زبان برنامه‌نویسی', value: '/code' },
+    { type: 'prompt', lang: 'en', title: 'پیدا کردن و رفع خطاهای کد', value: '/debug' },
+    { type: 'prompt', lang: 'en', title: 'توضیح دادن کد خط به خط', value: '/explaincode' },
+    { type: 'prompt', lang: 'en', title: 'برنامه‌ریزی بلندمدت و استراتژیک', value: '/strategy' },
+    { type: 'prompt', lang: 'en', title: 'تحقیق عمیق و همه‌جانبه', value: '/research' },
+    { type: 'prompt', lang: 'en', title: 'طوفان فکری و ایده‌های خلاقانه', value: '/brainstorm' },
+
+    { type: 'heading', value: '📐 ساختار و فرمت' },
+    { type: 'prompt', lang: 'en', title: 'کوتاه‌ترین و خلاصه‌ترین پاسخ ممکن', value: '/brief' },
+    { type: 'prompt', lang: 'en', title: 'مقایسه کردن مزایا و معایب', value: '/compare' },
+    { type: 'prompt', lang: 'en', title: 'ساخت لیست یا بولت‌پوینت مرتب', value: '/list' },
+    { type: 'prompt', lang: 'en', title: 'تبدیل کردن اطلاعات به فرمت جدول', value: '/table' },
+    { type: 'prompt', lang: 'en', title: 'ساخت طرح کلی و تیتربندی', value: '/outline' },
+    { type: 'prompt', lang: 'en', title: 'بهتر کردن پرامپت خود شما', value: '/promptengineer' },
+
+    { type: 'heading', value: '💼 کار و استخدام' },
+    { type: 'prompt', lang: 'en', title: 'نوشتن ایمیل‌های خیلی حرفه‌ای', value: '/email' },
+    { type: 'prompt', lang: 'en', title: 'نوشتن رزومه و نامه پوششی', value: '/coverletter' },
+    { type: 'prompt', lang: 'en', title: 'آماده کردن شما برای سوالات مصاحبه', value: '/interview' },
+    { type: 'prompt', lang: 'en', title: 'انگیزه و الهام‌بخشی', value: '/motivate' },
+
+    { type: 'heading', value: '🛠 ترمیم و بازسازی تصویر' },
+    { type: 'prompt', lang: 'en', title: 'احیای عکس‌های قدیمی و داغون', value: '/restore' },
+    { type: 'prompt', lang: 'en', title: 'رنگی‌کردن تصاویر سیاه و سفید', value: '/colorize' },
+    { type: 'prompt', lang: 'en', title: 'رفع خط‌وخش، لکه‌ها و پارگی‌ها', value: '/repair' },
+
+    { type: 'heading', value: '💎 کیفیت و نور' },
+    { type: 'prompt', lang: 'en', title: 'افزایش شدید رزولوشن بدون افت کیفیت', value: '/upscale' },
+    { type: 'prompt', lang: 'en', title: 'بالابردن شفافیت، شارپنس و دیتیل کلی', value: '/enhance' },
+    { type: 'prompt', lang: 'en', title: 'حذف گرین و نویزهای مزاحم', value: '/denoise' },
+    { type: 'prompt', lang: 'en', title: 'بازتنظیم زاویه و روشنایی نور', value: '/relight' },
+    { type: 'prompt', lang: 'en', title: 'نورپردازی دراماتیک و سینمایی', value: '/cinematic-lighting' },
+    { type: 'prompt', lang: 'en', title: 'بالانس رنگ، کنتراست و White Balance', value: '/color-correct' },
+
+    { type: 'heading', value: '✂️ دستکاری و روتوش' },
+    { type: 'prompt', lang: 'en', title: 'روتوش نرم پوست و چهره', value: '/retouch' },
+    { type: 'prompt', lang: 'en', title: 'واضح‌کردن و تفکیک جزئیات صورت', value: '/face-enhance' },
+    { type: 'prompt', lang: 'en', title: 'پاک‌کردن یک‌کلیکه بک‌گراند', value: '/remove-background' },
+    { type: 'prompt', lang: 'en', title: 'تعویض پس‌زمینه با محیط دلخواه', value: '/change-background' },
+    { type: 'prompt', lang: 'en', title: 'حذف اشیا و افراد مزاحم از کادر', value: '/remove-object' },
+    { type: 'prompt', lang: 'en', title: 'تغییر کامل استایل هنری عکس (سایبرپانک، وینتیج، کمیک و...)', value: '/restyle' },
+
+    { type: 'heading', value: '🎁 ترفند پرو' },
+    { type: 'prompt', lang: 'en', title: 'ترکیب کامندها — هم‌زمان ترمیم و رنگی‌کردن', value: '/restore + /colorize' },
+    { type: 'text', value: 'می‌تونی کامندها رو با هم ترکیب کنی تا ChatGPT چند کار رو هم‌زمان انجام بده. مثلاً /restore + /colorize روی یه عکس قدیمی، هم ترمیمش می‌کنه و هم رنگی تحویل می‌ده. یا /seo + /viral که هم محتوای بهینه برای گوگل می‌نویسه و هم ایده‌ی وایرال می‌ده.' }
+  ]
+}
+
+  
 ];
