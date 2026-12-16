@@ -2326,171 +2326,146 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
 
 
 
-  /* ═══ راهنمای شخصی‌سازی (خودکفا) ═══ */
+  /* ═══ نشانگرهای مرحله‌ای شخصی‌سازی (خودکفا) ═══ */
 (function(){
-  if (window.__wbTourInit) return;
-  window.__wbTourInit = true;
-
-  const SEEN_KEY = 'wb_tour_personalize_v1';
-  const isEdit = () => document.body.classList.contains('wb-edit-mode');
+  if (window.__wbStepBadges) return;
+  window.__wbStepBadges = true;
 
   // ── استایل ──
   const style = document.createElement('style');
   style.textContent = `
-    .wb-tour{
-      position:fixed;top:calc(var(--header-h) + 14px);left:50%;transform:translateX(-50%) translateY(-14px);
-      z-index:1400;display:flex;align-items:center;gap:.7rem;
-      padding:.7rem .9rem .7rem 1.1rem;border-radius:16px;
-      background:rgba(0,24,48,.96);border:1px solid rgba(217,194,0,.5);
-      backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
-      box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(217,194,0,.12);
-      max-width:calc(100vw - 2rem);opacity:0;visibility:hidden;pointer-events:none;
-      transition:opacity .4s var(--ease),transform .5s var(--ease),visibility .4s;
-      font-size:.78rem;line-height:1.7;
+    .wb-badge{
+      position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;
+      border-radius:99px;background:var(--gold);color:#001830;
+      font-family:"Readex Pro","Space Grotesk",monospace;font-size:.62rem;font-weight:900;
+      display:flex;align-items:center;justify-content:center;line-height:1;
+      box-shadow:0 0 12px rgba(217,194,0,.65);border:2px solid #001830;z-index:5;
+      pointer-events:none;
     }
-    .wb-tour.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-    .wb-tour-arrow{position:absolute;top:-7px;left:50%;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:rgba(0,24,48,.96);border-left:1px solid rgba(217,194,0,.5);border-top:1px solid rgba(217,194,0,.5);border-radius:3px 0 0 0}
-    .wb-tour-icon{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-size:.95rem;box-shadow:0 0 18px rgba(217,194,0,.4)}
-    .wb-tour-body{flex:1;min-width:0}
-    .wb-tour-title{font-weight:900;color:var(--text);font-size:.8rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-    .wb-tour-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 .35rem;border-radius:99px;background:var(--gold);color:#001830;font-weight:900;font-size:.7rem;font-family:"Readex Pro","Space Grotesk",monospace;box-shadow:0 0 14px rgba(217,194,0,.55)}
-    .wb-tour-text{color:var(--muted);font-size:.68rem;line-height:1.6;margin-top:.1rem}
-    .wb-tour-btn{flex:none;display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .85rem;border-radius:10px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-weight:800;font-size:.7rem;border:0;cursor:pointer;font-family:inherit;transition:.3s var(--ease);box-shadow:0 6px 18px rgba(217,194,0,.3);white-space:nowrap}
-    .wb-tour-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(217,194,0,.5)}
-    .wb-tour-btn i{font-size:.75em}
-    .wb-tour-close{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:transparent;border:1px solid var(--stroke);color:var(--muted);font-size:.72rem;cursor:pointer;transition:.2s}
-    .wb-tour-close:hover{color:var(--gold);border-color:var(--gold);background:var(--soft)}
-    @media (max-width:640px){
-      .wb-tour{top:calc(var(--header-h) + 8px);padding:.6rem .7rem;gap:.5rem;border-radius:14px;flex-wrap:wrap}
-      .wb-tour-icon{width:30px;height:30px;font-size:.8rem}
-      .wb-tour-title{font-size:.72rem}
-      .wb-tour-text{font-size:.62rem}
-      .wb-tour-btn{padding:.42rem .7rem;font-size:.64rem}
-      .wb-tour-close{width:24px;height:24px;font-size:.66rem}
+    .wb-badge-inline{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:22px;height:22px;padding:0 6px;margin-inline-start:.55rem;
+      border-radius:99px;background:var(--gold);color:#001830;
+      font-family:"Readex Pro","Space Grotesk",monospace;font-size:.68rem;font-weight:900;
+      box-shadow:0 0 14px rgba(217,194,0,.55);vertical-align:middle;flex:none;
     }
-    @media (prefers-reduced-motion:reduce){.wb-tour{transition:none!important}}
+    .wb-badge-pulse{animation:wbBadgePulse 2.2s ease-in-out infinite}
+    @keyframes wbBadgePulse{
+      0%,100%{box-shadow:0 0 0 0 rgba(217,194,0,.55),0 0 12px rgba(217,194,0,.65)}
+      50%{box-shadow:0 0 0 7px rgba(217,194,0,0),0 0 12px rgba(217,194,0,.65)}
+    }
+    .wb-badge-hide{display:none!important}
   `;
   document.head.appendChild(style);
-
-  // ── ساخت کادر ──
-  const box = document.createElement('div');
-  box.className = 'wb-tour';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'راهنمای شخصی‌سازی');
-  box.innerHTML =
-    '<span class="wb-tour-arrow"></span>' +
-    '<span class="wb-tour-icon"><i class="fa-solid fa-sliders"></i></span>' +
-    '<div class="wb-tour-body">' +
-      '<div class="wb-tour-title">' +
-        '<span>بخش‌های اضافه‌نشده:</span>' +
-        '<span class="wb-tour-count" id="wbTourCount">۰</span>' +
-      '</div>' +
-      '<div class="wb-tour-text">با زدن دکمهٔ شخصی‌سازی، بخش‌های مخفی را فعال کن.</div>' +
-    '</div>' +
-    '<button type="button" class="wb-tour-btn" id="wbTourBtn"><i class="fa-solid fa-sliders"></i> شخصی‌سازی</button>' +
-    '<button type="button" class="wb-tour-close" id="wbTourClose" aria-label="بستن راهنما"><i class="fa-solid fa-xmark"></i></button>';
-  document.body.appendChild(box);
-
-  const countEl = box.querySelector('#wbTourCount');
-  const tourBtn = box.querySelector('#wbTourBtn');
-  const tourClose = box.querySelector('#wbTourClose');
 
   // ── شمارش بخش‌های مخفی ──
   function hiddenCount() {
     try {
-      const st = window.__wbLayout && window.__wbLayout.getState ? window.__wbLayout.getState() : null;
-      if (st && Array.isArray(st.hidden)) return st.hidden.length;
+      if (window.__wbLayout && window.__wbLayout.getState) {
+        const st = window.__wbLayout.getState();
+        if (st && Array.isArray(st.hidden)) return st.hidden.length;
+      }
     } catch(e){}
-    // fallback: شمارش سکشن‌های hidden در DOM
     return document.querySelectorAll('[data-section-id][hidden], .wb-section[style*="display: none"]').length;
   }
 
-  function refreshCount() {
-    const n = hiddenCount();
-    if (countEl) countEl.textContent = toFa(n);
-    // اگر صفر شد، کادر را مخفی کن (چون چیزی برای فعال کردن نیست)
-    if (n === 0 && !isEdit()) {
-      box.classList.remove('show');
-    }
+  // ── ساخت badge ──
+  const burger = document.getElementById('burger');
+  const navSettings = document.getElementById('navSettings');
+  const openEditBtn = document.getElementById('openEditModeBtn');
+
+  // ۱) کنار دکمهٔ منو (همبرگر)
+  let b1 = null;
+  if (burger && burger.parentElement) {
+    b1 = document.createElement('span');
+    b1.className = 'wb-badge';
+    burger.appendChild(b1);
   }
 
-  // ── نمایش/مخفی ──
-  function show() {
-    if (isEdit()) return;
-    if (hiddenCount() === 0) return;
-    box.classList.add('show');
+  // ۲) کنار «تنظیمات» در منوی بازشو
+  let b2 = null;
+  if (navSettings) {
+    b2 = document.createElement('span');
+    b2.className = 'wb-badge-inline';
+    navSettings.appendChild(b2);
   }
-  function hide() { box.classList.remove('show'); }
+
+  // ۳) کنار «شخصی‌سازی صفحه» در تنظیمات
+  let b3 = null;
+  if (openEditBtn) {
+    b3 = document.createElement('span');
+    b3.className = 'wb-badge-inline';
+    // دکمهٔ شخصی‌سازی داخل .wb-setting-row است؛ badge را کنار خود دکمه می‌گذاریم
+    openEditBtn.appendChild(b3);
+  }
+
+  // ── به‌روزرسانی عددها ──
+  function refresh() {
+    const n = hiddenCount();
+    const txt = toFa(n);
+    [b1, b2, b3].forEach(b => {
+      if (!b) return;
+      if (n > 0) {
+        b.textContent = txt;
+        b.classList.remove('wb-badge-hide');
+      } else {
+        b.classList.add('wb-badge-hide');
+      }
+    });
+    // پالس فقط روی badge منو (مرحله اول) تا کاربر متوجه شود
+    if (b1) b1.classList.toggle('wb-badge-pulse', n > 0);
+  }
 
   // ── رویدادها ──
-  tourBtn.addEventListener('click', () => {
-    hide();
-    // مسیر: تنظیمات → شخصی‌سازی
-    const openEdit = document.getElementById('openEditModeBtn');
-    if (openEdit) {
-      const sp = document.getElementById('settingsPanel');
-      if (sp) sp.classList.remove('open');
-      document.body.classList.remove('lock');
-      openEdit.click();
-    } else {
-      // fallback: اگر دکمه نبود، مستقیم enterEdit
-      if (window.__wbLayout && window.__wbLayout.enterEdit) window.__wbLayout.enterEdit();
-    }
-  });
-
-  tourClose.addEventListener('click', () => {
-    hide();
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch(e){}
-  });
-
-  // ── observer: با تغییر چیدمان، عدد را به‌روز کن ──
-  const mo = new MutationObserver(() => { refreshCount(); });
-  mo.observe(document.querySelector('.wb-main') || document.body, {
-    attributes: true, attributeFilter: ['style', 'hidden', 'class'], subtree: true
-  });
-
-  // ── راه‌اندازی ──
-  function boot() {
-    refreshCount();
-    let seen = false;
-    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch(e){}
-    // اگر قبلاً دیده، باز هم نشان بده ولی فقط یک بار در هر نشست
-    const sessionKey = 'wb_tour_shown_session';
-    let shownThisSession = false;
-    try { shownThisSession = sessionStorage.getItem(sessionKey) === '1'; } catch(e){}
-    if (!shownThisSession && !isEdit() && hiddenCount() > 0) {
-      setTimeout(() => {
-        show();
-        try { sessionStorage.setItem(sessionKey, '1'); } catch(e){}
-      }, 1200);
-    }
+  // وقتی کاربر دکمهٔ منو را زد، badge روی منو را برای همیشه بردار (چون راهنما را دید)
+  if (burger) {
+    burger.addEventListener('click', () => {
+      if (b1 && !b1.classList.contains('wb-badge-hide')) {
+        b1.classList.add('wb-badge-hide');
+        try { localStorage.setItem('wb_burger_badge_seen', '1'); } catch(e){}
+      }
+    });
   }
 
-  // صبر کن تا welcome بسته شود
+  // وقتی کاربر روی «تنظیمات» زد، badge منو مخفی می‌ماند و badge تنظیمات را پالس کن
+  if (navSettings) {
+    navSettings.addEventListener('click', () => {
+      if (b3) b3.classList.add('wb-badge-pulse');
+      if (b1) b1.classList.add('wb-badge-hide');
+      try { localStorage.setItem('wb_nav_badge_seen', '1'); } catch(e){}
+    });
+  }
+
+  // اگر کاربر قبلاً badge منو را دیده، از اول مخفی باشد
+  try {
+    if (localStorage.getItem('wb_burger_badge_seen') === '1' && b1) b1.classList.add('wb-badge-hide');
+  } catch(e){}
+
+  // ── observer: با تغییر چیدمان، عدد را به‌روز کن ──
+  const main = document.querySelector('.wb-main') || document.body;
+  const mo = new MutationObserver(() => { refresh(); });
+  mo.observe(main, { attributes: true, attributeFilter: ['style', 'hidden', 'class'], subtree: true });
+
+  // ── راه‌اندازی اولیه بعد از بسته شدن welcome ──
+  function boot() { refresh(); }
   const welcome = document.getElementById('wbWelcome');
   if (welcome && !welcome.hidden) {
     const wObs = new MutationObserver(() => {
       if (welcome.hidden || !welcome.classList.contains('show')) {
         wObs.disconnect();
-        setTimeout(boot, 600);
+        setTimeout(boot, 400);
       }
     });
     wObs.observe(welcome, { attributes: true, attributeFilter: ['hidden', 'class'] });
-    // اگر تا ۶ ثانیه welcome بسته نشد، باز هم boot کن
-    setTimeout(() => { try { wObs.disconnect(); } catch(e){} boot(); }, 6000);
+    setTimeout(() => { try { wObs.disconnect(); } catch(e){} boot(); }, 5000);
   } else {
     boot();
   }
 
-  // اگر کاربر وارد حالت ویرایش شد، کادر را مخفی کن
-  const editObs = new MutationObserver(() => {
-    if (isEdit()) hide();
-  });
-  editObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-  // ── API عمومی ──
-  window.__wbTour = { show, hide, refreshCount, hiddenCount };
+  window.__wbStepBadgesRefresh = refresh;
 })();
+
+  
 </script>
 <script src="ptr.js"></script>
   
