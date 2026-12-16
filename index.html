@@ -1429,16 +1429,10 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
 
 
 
-  /* ═══ MARKET — Currency (call1.tgju.org) + Gold/Coin (24ayar.gold) ═══ */
-
-  /* ═══ MARKET — Navasan-API (GitHub Raw) ═══ */
 
 
 
-
-
-
-/* ═══ MARKET — Navasan-API (auto-mapping) ═══ */
+  /* ═══ MARKET — Navasan-API (auto-mapping) + محاسبهٔ نوسان با localStorage ═══ */
 (function(){
   const section = document.querySelector('[data-section-id="market"]');
   if (!section) return;
@@ -1449,6 +1443,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   const FIAT_URL = 'https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/fiat.json';
   const GOLD_URL = 'https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/gold.json';
   const CACHE_KEY = 'wb_market_cache_v10';
+  const PREV_KEY  = 'wb_market_prev_prices_v1';
 
   const CURRENCIES = [
     { keys: ['usd', 'usd_irr', 'dollar'], name: 'دلار آمریکا', flag: '🇺🇸' },
@@ -1460,7 +1455,6 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     { keys: ['cny', 'cny_irr'], name: 'یوان چین', flag: '🇨🇳' }
   ];
 
-  // طلا: از regex استفاده می‌کنیم تا مستقل از نام دقیق کلید باشه
   const GOLD_PATTERNS = [
     { match: /^(xau|ounce|ons|gold_ounce|ons_gold)/i, name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
     { match: /^(geram18|gold_?18|gold18|18)/i, name: 'طلای ۱۸ عیار', sub: 'هر گرم', icon: 'fa-ring' },
@@ -1473,10 +1467,10 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     { match: /^(nim|nim_?sekkeh|half|coin_?half)/i, name: 'نیم سکه', sub: '', icon: 'fa-coins' },
     { match: /^(rob|rob_?sekkeh|quarter|coin_?quarter)/i, name: 'ربع سکه', sub: '', icon: 'fa-coins' }
   ];
-  // حباب‌ها: از نمایش حذف می‌شوند (فقط عدد درصدی هستن، نه قیمت)
   const BUBBLE_PATTERN = /^bub_/i;
 
   const fmt = n => (n == null || isNaN(n)) ? '—' : toFa(Math.round(n).toLocaleString('en-US').replace(/,/g, '،'));
+
   function badge(pct) {
     if (pct == null || isNaN(pct)) return '<span class="wb-market-change flat"><i class="fa-solid fa-minus"></i></span>';
     const a = Math.abs(pct).toFixed(2);
@@ -1484,13 +1478,27 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     if (pct < -0.05) return '<span class="wb-market-change down"><i class="fa-solid fa-arrow-down"></i> ' + toFa(a) + '٪</span>';
     return '<span class="wb-market-change flat"><i class="fa-solid fa-minus"></i> ۰٪</span>';
   }
-  function row(meta, price, change) {
+
+  // قیمت به تومان: API ریالی است → تقسیم بر ۱۰
+  function row(meta, priceRial, change) {
     const icon = meta.flag ? '<span style="font-size:1.1rem">' + meta.flag + '</span>' : '<i class="fa-solid ' + (meta.icon || 'fa-coins') + '"></i>';
-    return '<div class="wb-market-row"><div class="wb-market-icon">' + icon + '</div><div class="wb-market-info"><div class="wb-market-name">' + esc(meta.name) + '</div>' + (meta.sub ? '<div class="wb-market-sub">' + esc(meta.sub) + '</div>' : '') + '</div><div class="wb-market-price-wrap"><div class="wb-market-price">' + fmt(price) + '</div><div class="wb-market-unit">تومان</div></div>' + badge(change) + '</div>';
+    const toman = priceRial != null ? priceRial / 10 : null;
+    return '<div class="wb-market-row">' +
+      '<div class="wb-market-icon">' + icon + '</div>' +
+      '<div class="wb-market-info">' +
+        '<div class="wb-market-name">' + esc(meta.name) + '</div>' +
+        (meta.sub ? '<div class="wb-market-sub">' + esc(meta.sub) + '</div>' : '') +
+      '</div>' +
+      '<div class="wb-market-price-wrap">' +
+        '<div class="wb-market-price">' + fmt(toman) + '</div>' +
+        '<div class="wb-market-unit">تومان</div>' +
+      '</div>' +
+      badge(change) +
+    '</div>';
   }
+
   function err(m) { return '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(m) + '</div>'; }
 
-  // استخراج قیمت و تغییر از هر شکلی از داده
   function extractPrice(d) {
     if (d == null) return null;
     if (typeof d === 'number') return d;
@@ -1501,13 +1509,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     }
     return null;
   }
-  function extractChange(d) {
-    if (d == null || typeof d !== 'object') return null;
-    const c = d.change ?? d.change_pct ?? d.changePercent ?? d.pct ?? d.diff ?? null;
-    return c != null ? parseFloat(String(c).replace(/,/g, '')) : null;
-  }
 
-  // پیدا کردن مقدار با اولین کلید منطبق
   function findValue(map, keys) {
     for (const k of keys) {
       if (map[k] != null) return { key: k, value: map[k] };
@@ -1517,11 +1519,58 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     return null;
   }
 
+  // محاسبهٔ نوسان نسبت به آخرین بازدید (ذخیره در localStorage)
+  function computeChanges(fiat, gold) {
+    let prev = {};
+    try { prev = JSON.parse(localStorage.getItem(PREV_KEY) || '{}'); } catch(e){}
+    const changes = { fiat: {}, gold: {}, coin: {} };
+
+    if (fiat && prev.fiat) {
+      Object.keys(fiat).forEach(k => {
+        const price = extractPrice(fiat[k]);
+        const old = prev.fiat[k];
+        if (price != null && old > 0) {
+          changes.fiat[k] = ((price - old) / old) * 100;
+        }
+      });
+    }
+    if (gold && prev.gold) {
+      Object.keys(gold).forEach(k => {
+        const price = extractPrice(gold[k]);
+        const old = prev.gold[k];
+        if (price != null && old > 0 && !BUBBLE_PATTERN.test(k)) {
+          const pct = ((price - old) / old) * 100;
+          if (COIN_PATTERNS.some(p => p.match.test(k))) changes.coin[k] = pct;
+          else if (GOLD_PATTERNS.some(p => p.match.test(k))) changes.gold[k] = pct;
+        }
+      });
+    }
+
+    // ذخیرهٔ قیمت‌های فعلی برای دفعهٔ بعد
+    const newPrev = { fiat: {}, gold: {}, timestamp: Date.now() };
+    if (fiat) Object.keys(fiat).forEach(k => {
+      const p = extractPrice(fiat[k]); if (p != null) newPrev.fiat[k] = p;
+    });
+    if (gold) Object.keys(gold).forEach(k => {
+      const p = extractPrice(gold[k]); if (p != null) newPrev.gold[k] = p;
+    });
+    try { localStorage.setItem(PREV_KEY, JSON.stringify(newPrev)); } catch(e){}
+
+    return changes;
+  }
+
   async function loadAll() {
     let cache = null;
     try { const r = localStorage.getItem(CACHE_KEY); if (r) cache = JSON.parse(r); } catch(e){}
     if (cache) render(cache.fiat, cache.gold);
-    if (!navigator.onLine) { if (!cache) { currencyList.innerHTML = err('عدم دسترسی به اینترنت'); goldList.innerHTML = err('عدم دسترسی به اینترنت'); coinList.innerHTML = err('عدم دسترسی به اینترنت'); } return; }
+    if (!navigator.onLine) {
+      if (!cache) {
+        currencyList.innerHTML = err('عدم دسترسی به اینترنت');
+        goldList.innerHTML = err('عدم دسترسی به اینترنت');
+        coinList.innerHTML = err('عدم دسترسی به اینترنت');
+      }
+      return;
+    }
     try {
       const [fiatRes, goldRes] = await Promise.all([
         fetch(FIAT_URL, { cache: 'reload' }),
@@ -1535,51 +1584,56 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
       if (updated) updated.textContent = 'آخرین به‌روزرسانی: ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
     } catch (e) {
       console.warn('[Market]', e);
-      if (!cache) { currencyList.innerHTML = err('خطا در دریافت اطلاعات'); goldList.innerHTML = err('خطا در دریافت اطلاعات'); coinList.innerHTML = err('خطا در دریافت اطلاعات'); }
+      if (!cache) {
+        currencyList.innerHTML = err('خطا در دریافت اطلاعات');
+        goldList.innerHTML = err('خطا در دریافت اطلاعات');
+        coinList.innerHTML = err('خطا در دریافت اطلاعات');
+      }
     }
   }
 
   function render(fiat, gold) {
+    const changes = computeChanges(fiat, gold);
+
     // ارزها
     let h = '';
     CURRENCIES.forEach(c => {
       const found = findValue(fiat, c.keys);
       if (found) {
         const price = extractPrice(found.value);
-        const change = extractChange(found.value);
+        const change = changes.fiat[found.key] ?? null;
         if (price != null) h += row(c, price, change);
       }
     });
     currencyList.innerHTML = h || err('داده‌ای موجود نیست');
 
-    // طلا: با regex روی کلیدها
-    const goldKeys = Object.keys(gold);
+    // طلا
+    const goldKeys = Object.keys(gold || {});
     const goldRows = [];
     GOLD_PATTERNS.forEach(pat => {
       const key = goldKeys.find(k => pat.match.test(k));
       if (key) {
         const price = extractPrice(gold[key]);
-        const change = extractChange(gold[key]);
+        const change = changes.gold[key] ?? null;
         if (price != null) goldRows.push({ meta: pat, price, change });
       }
     });
-    // اگر پیدا نشد، همه‌ی کلیدهای غیر سکه و غیر حباب رو نشون بده
     if (!goldRows.length) {
       goldKeys.filter(k => !BUBBLE_PATTERN.test(k) && !COIN_PATTERNS.some(p => p.match.test(k))).forEach(k => {
         const price = extractPrice(gold[k]);
-        const change = extractChange(gold[k]);
+        const change = changes.gold[k] ?? null;
         if (price != null) goldRows.push({ meta: { name: k, icon: 'fa-coins' }, price, change });
       });
     }
     goldList.innerHTML = goldRows.length ? goldRows.map(r => row(r.meta, r.price, r.change)).join('') : err('داده‌ای موجود نیست');
 
-    // سکه: با regex
+    // سکه
     const coinRows = [];
     COIN_PATTERNS.forEach(pat => {
       const key = goldKeys.find(k => pat.match.test(k));
       if (key) {
         const price = extractPrice(gold[key]);
-        const change = extractChange(gold[key]);
+        const change = changes.coin[key] ?? null;
         if (price != null) coinRows.push({ meta: pat, price, change });
       }
     });
