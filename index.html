@@ -1431,6 +1431,13 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   /* ═══ MARKET — Currency (call1.tgju.org) + Gold/Coin (24ayar.gold) ═══ */
 
   /* ═══ MARKET — Navasan-API (GitHub Raw) ═══ */
+
+
+
+
+
+
+/* ═══ MARKET — Navasan-API (auto-mapping) ═══ */
 (function(){
   const section = document.querySelector('[data-section-id="market"]');
   if (!section) return;
@@ -1440,27 +1447,33 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
 
   const FIAT_URL = 'https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/fiat.json';
   const GOLD_URL = 'https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/gold.json';
-  const CACHE_KEY = 'wb_market_cache_v9';
+  const CACHE_KEY = 'wb_market_cache_v10';
 
   const CURRENCIES = [
-    { key: 'usd', name: 'دلار آمریکا', flag: '🇺🇸' },
-    { key: 'eur', name: 'یورو', flag: '🇪🇺' },
-    { key: 'gbp', name: 'پوند انگلیس', flag: '🇬🇧' },
-    { key: 'aed', name: 'درهم امارات', flag: '🇦🇪' },
-    { key: 'try', name: 'لیر ترکیه', flag: '🇹🇷' },
-    { key: 'iqd', name: 'دینار عراق', flag: '🇮🇶' },
-    { key: 'cny', name: 'یوان چین', flag: '🇨🇳' }
+    { keys: ['usd', 'usd_irr', 'dollar'], name: 'دلار آمریکا', flag: '🇺🇸' },
+    { keys: ['eur', 'eur_irr'], name: 'یورو', flag: '🇪🇺' },
+    { keys: ['gbp', 'gbp_irr'], name: 'پوند انگلیس', flag: '🇬🇧' },
+    { keys: ['aed', 'aed_irr'], name: 'درهم امارات', flag: '🇦🇪' },
+    { keys: ['try', 'try_irr'], name: 'لیر ترکیه', flag: '🇹🇷' },
+    { keys: ['iqd', 'iqd_irr'], name: 'دینار عراق', flag: '🇮🇶' },
+    { keys: ['cny', 'cny_irr'], name: 'یوان چین', flag: '🇨🇳' }
   ];
-  const GOLD_ITEMS = [
-    { key: 'geram18', name: 'طلای ۱۸ عیار', sub: 'هر گرم', icon: 'fa-ring' },
-    { key: 'ons', name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
-    { key: 'mesghal', name: 'مثقال طلا', sub: '۴.۶۸ گرم', icon: 'fa-weight-hanging' }
+
+  // طلا: از regex استفاده می‌کنیم تا مستقل از نام دقیق کلید باشه
+  const GOLD_PATTERNS = [
+    { match: /^(xau|ounce|ons|gold_ounce|ons_gold)/i, name: 'انس طلا', sub: 'هر اونس', icon: 'fa-globe' },
+    { match: /^(geram18|gold_?18|gold18|18)/i, name: 'طلای ۱۸ عیار', sub: 'هر گرم', icon: 'fa-ring' },
+    { match: /^(geram24|gold_?24|gold24|24)/i, name: 'طلای ۲۴ عیار', sub: 'هر گرم', icon: 'fa-ring' },
+    { match: /^(mesghal)/i, name: 'مثقال طلا', sub: '۴.۶۸ گرم', icon: 'fa-weight-hanging' }
   ];
-  const COIN_ITEMS = [
-    { key: 'sekee', name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' },
-    { key: 'sekeb', name: 'سکه بهار آزادی', sub: 'طرح قدیم', icon: 'fa-coins' },
-    { key: 'nim', name: 'نیم سکه', sub: '', icon: 'fa-coins' }
+  const COIN_PATTERNS = [
+    { match: /^(sekkeh|sekee|emami|coin_?emami|sekeh_?emami)/i, name: 'سکه امامی', sub: 'طرح جدید', icon: 'fa-coins' },
+    { match: /^(sekeb|sekkeh_?bahar|coin_?bahar|bahar)/i, name: 'سکه بهار آزادی', sub: 'طرح قدیم', icon: 'fa-coins' },
+    { match: /^(nim|nim_?sekkeh|half|coin_?half)/i, name: 'نیم سکه', sub: '', icon: 'fa-coins' },
+    { match: /^(rob|rob_?sekkeh|quarter|coin_?quarter)/i, name: 'ربع سکه', sub: '', icon: 'fa-coins' }
   ];
+  // حباب‌ها: از نمایش حذف می‌شوند (فقط عدد درصدی هستن، نه قیمت)
+  const BUBBLE_PATTERN = /^bub_/i;
 
   const fmt = n => (n == null || isNaN(n)) ? '—' : toFa(Math.round(n).toLocaleString('en-US').replace(/,/g, '،'));
   function badge(pct) {
@@ -1475,6 +1488,33 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     return '<div class="wb-market-row"><div class="wb-market-icon">' + icon + '</div><div class="wb-market-info"><div class="wb-market-name">' + esc(meta.name) + '</div>' + (meta.sub ? '<div class="wb-market-sub">' + esc(meta.sub) + '</div>' : '') + '</div><div class="wb-market-price-wrap"><div class="wb-market-price">' + fmt(price) + '</div><div class="wb-market-unit">تومان</div></div>' + badge(change) + '</div>';
   }
   function err(m) { return '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(m) + '</div>'; }
+
+  // استخراج قیمت و تغییر از هر شکلی از داده
+  function extractPrice(d) {
+    if (d == null) return null;
+    if (typeof d === 'number') return d;
+    if (typeof d === 'string') { const n = parseFloat(d.replace(/,/g, '')); return isNaN(n) ? null : n; }
+    if (typeof d === 'object') {
+      const p = d.sell ?? d.price ?? d.value ?? d.last ?? d.p ?? null;
+      return p != null ? parseFloat(String(p).replace(/,/g, '')) : null;
+    }
+    return null;
+  }
+  function extractChange(d) {
+    if (d == null || typeof d !== 'object') return null;
+    const c = d.change ?? d.change_pct ?? d.changePercent ?? d.pct ?? d.diff ?? null;
+    return c != null ? parseFloat(String(c).replace(/,/g, '')) : null;
+  }
+
+  // پیدا کردن مقدار با اولین کلید منطبق
+  function findValue(map, keys) {
+    for (const k of keys) {
+      if (map[k] != null) return { key: k, value: map[k] };
+      const found = Object.keys(map).find(x => x.toLowerCase() === k.toLowerCase());
+      if (found) return { key: found, value: map[found] };
+    }
+    return null;
+  }
 
   async function loadAll() {
     let cache = null;
@@ -1502,38 +1542,47 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     // ارزها
     let h = '';
     CURRENCIES.forEach(c => {
-      const d = fiat[c.key];
-      if (d) {
-        const price = typeof d === 'object' ? (d.sell || d.price || d.value) : d;
-        const change = typeof d === 'object' ? d.change : null;
-        if (price != null) h += row(c, parseFloat(price), change);
+      const found = findValue(fiat, c.keys);
+      if (found) {
+        const price = extractPrice(found.value);
+        const change = extractChange(found.value);
+        if (price != null) h += row(c, price, change);
       }
     });
     currencyList.innerHTML = h || err('داده‌ای موجود نیست');
 
-    // طلا
-    h = '';
-    GOLD_ITEMS.forEach(g => {
-      const d = gold[g.key];
-      if (d) {
-        const price = typeof d === 'object' ? (d.sell || d.price || d.value) : d;
-        const change = typeof d === 'object' ? d.change : null;
-        if (price != null) h += row(g, parseFloat(price), change);
+    // طلا: با regex روی کلیدها
+    const goldKeys = Object.keys(gold);
+    const goldRows = [];
+    GOLD_PATTERNS.forEach(pat => {
+      const key = goldKeys.find(k => pat.match.test(k));
+      if (key) {
+        const price = extractPrice(gold[key]);
+        const change = extractChange(gold[key]);
+        if (price != null) goldRows.push({ meta: pat, price, change });
       }
     });
-    goldList.innerHTML = h || err('داده‌ای موجود نیست');
+    // اگر پیدا نشد، همه‌ی کلیدهای غیر سکه و غیر حباب رو نشون بده
+    if (!goldRows.length) {
+      goldKeys.filter(k => !BUBBLE_PATTERN.test(k) && !COIN_PATTERNS.some(p => p.match.test(k))).forEach(k => {
+        const price = extractPrice(gold[k]);
+        const change = extractChange(gold[k]);
+        if (price != null) goldRows.push({ meta: { name: k, icon: 'fa-coins' }, price, change });
+      });
+    }
+    goldList.innerHTML = goldRows.length ? goldRows.map(r => row(r.meta, r.price, r.change)).join('') : err('داده‌ای موجود نیست');
 
-    // سکه
-    h = '';
-    COIN_ITEMS.forEach(c => {
-      const d = gold[c.key];
-      if (d) {
-        const price = typeof d === 'object' ? (d.sell || d.price || d.value) : d;
-        const change = typeof d === 'object' ? d.change : null;
-        if (price != null) h += row(c, parseFloat(price), change);
+    // سکه: با regex
+    const coinRows = [];
+    COIN_PATTERNS.forEach(pat => {
+      const key = goldKeys.find(k => pat.match.test(k));
+      if (key) {
+        const price = extractPrice(gold[key]);
+        const change = extractChange(gold[key]);
+        if (price != null) coinRows.push({ meta: pat, price, change });
       }
     });
-    coinList.innerHTML = h || err('داده‌ای موجود نیست');
+    coinList.innerHTML = coinRows.length ? coinRows.map(r => row(r.meta, r.price, r.change)).join('') : err('داده‌ای موجود نیست');
   }
 
   if (refreshBtn) refreshBtn.addEventListener('click', loadAll);
@@ -1542,6 +1591,8 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   obs.observe(section, { attributes: true, attributeFilter: ['style', 'hidden'] });
   loadAll();
 })();
+
+  
 
 
 
@@ -1799,44 +1850,373 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
 })();
 
 /* Layout */
+/* ═══ LAYOUT CUSTOMIZATION ═══ */
 (function(){
-  const LK = 'wb_layout_v1'; const main = document.querySelector('.wb-main'); if (!main) return;
-  const KT = { hero: 'ساعت و تاریخ', prayer: 'اوقات شرعی', recent: 'ابزارهای اخیر', favorites: 'مورد علاقه‌ها', cta: 'همه ابزارها', blog: 'آخرین مطلب وبلاگ', about: 'درباره من', quote: 'جمله روز', keys: 'کلیدهای میانبر', calendar: 'تقویم ایران', weather: 'هواشناسی', market: 'ارز و طلا', crypto: 'ارز دیجیتال', aqi: 'کیفیت هوا' };
-  const KI = { hero: 'fa-clock', prayer: 'fa-mosque', recent: 'fa-clock-rotate-left', favorites: 'fa-star', cta: 'fa-toolbox', blog: 'fa-feather-pointed', about: 'fa-user', quote: 'fa-quote-right', keys: 'fa-keyboard', calendar: 'fa-calendar-days', weather: 'fa-cloud-sun', market: 'fa-money-bill-trend-up', crypto: 'fa-bitcoin', aqi: 'fa-wind' };
-  let state = { version: 1, order: [], hidden: [] }, editSnapshot = null, inEdit = false, autoSave = false;
-  const undoStack = [], redoStack = []; let dragSourceId = null, editBar = null;
-  function gAS() { const l = []; main.querySelectorAll('[data-section-id]').forEach(el => { const id = el.getAttribute('data-section-id'); if (!id) return; let t = el.getAttribute('data-section-title'); if (!t) { const h = el.querySelector('h2'); if (h && h.textContent.trim()) t = h.textContent.trim(); } if (!t) t = KT[id] || id; const ic = el.getAttribute('data-section-icon') || KI[id] || 'fa-square'; l.push({ id, title: t, icon: ic, el, isDH: el.hasAttribute('data-default-hidden') }); }); return l; }
-  function mL() { const all = gAS(), ids = all.map(s => s.id), dhi = all.filter(s => s.isDH).map(s => s.id); let stored = null; try { const r = localStorage.getItem(LK); if (r) stored = JSON.parse(r); } catch(e){} if (!stored || stored.version !== 1) { const o = ids.filter(id => !dhi.includes(id)); const h = dhi.filter(id => ids.includes(id)); state = { version: 1, order: o, hidden: h }; return; } const o = (stored.order || []).filter(id => ids.includes(id)); const h = (stored.hidden || []).filter(id => ids.includes(id) && !o.includes(id)); for (const id of ids) { if (o.includes(id) || h.includes(id)) continue; if (dhi.includes(id)) h.push(id); else o.push(id); } state = { version: 1, order: o, hidden: h }; }
-  function sL() { try { localStorage.setItem(LK, JSON.stringify(state)); } catch(e){} }
-  function aL() {
-    const all = gAS(); const map = {}; all.forEach(s => map[s.id] = s.el);
-    state.order.forEach((id, i) => { const el = map[id]; if (!el) return; el.style.order = String(i); el.style.display = ''; el.removeAttribute('hidden'); el.classList.remove('hidden-section'); });
-    state.hidden.forEach((id, i) => { const el = map[id]; if (!el) return; el.style.order = String(1000 + i); el.removeAttribute('hidden'); if (inEdit) { el.style.display = ''; el.classList.add('hidden-section'); } else { el.style.display = 'none'; el.classList.remove('hidden-section'); } });
-    all.forEach(s => { if (!state.order.includes(s.id) && !state.hidden.includes(s.id)) s.el.style.display = 'none'; });
-    if (autoSave && inEdit) sL(); uEB();
+  const LK = 'wb_layout_v1';
+  const main = document.querySelector('.wb-main');
+  if (!main) return;
+
+  const KT = { hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر', favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ', about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر', calendar:'تقویم ایران', weather:'هواشناسی', market:'ارز و طلا', crypto:'ارز دیجیتال', aqi:'کیفیت هوا' };
+  const KI = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left', favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed', about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard', calendar:'fa-calendar-days', weather:'fa-cloud-sun', market:'fa-money-bill-trend-up', crypto:'fa-bitcoin', aqi:'fa-wind' };
+
+  let state = { version: 1, order: [], hidden: [] };
+  let editSnapshot = null;
+  let inEdit = false;
+  let autoSave = false;
+  const undoStack = [], redoStack = [];
+  let dragSourceId = null, editBar = null;
+
+  function getAllSections() {
+    const l = [];
+    main.querySelectorAll('[data-section-id]').forEach(el => {
+      const id = el.getAttribute('data-section-id');
+      if (!id) return;
+      let t = el.getAttribute('data-section-title');
+      if (!t) { const h = el.querySelector('h2'); if (h && h.textContent.trim()) t = h.textContent.trim(); }
+      if (!t) t = KT[id] || id;
+      const ic = el.getAttribute('data-section-icon') || KI[id] || 'fa-square';
+      l.push({ id, title: t, icon: ic, el, isDH: el.hasAttribute('data-default-hidden') });
+    });
+    return l;
   }
-  function fS(id) { const el = main.querySelector('[data-section-id="' + id + '"]'); if (!el) return; el.classList.add('wb-edit-flash'); setTimeout(() => el.classList.remove('wb-edit-flash'), 650); }
-  function pU() { undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() })); if (undoStack.length > 20) undoStack.shift(); redoStack.length = 0; uEB(); }
-  function mU(id) { const i = state.order.indexOf(id); if (i <= 0) return; pU(); [state.order[i-1], state.order[i]] = [state.order[i], state.order[i-1]]; aL(); fS(id); }
-  function mD(id) { const i = state.order.indexOf(id); if (i < 0 || i >= state.order.length - 1) return; pU(); [state.order[i+1], state.order[i]] = [state.order[i], state.order[i+1]]; aL(); fS(id); }
-  function hS(id) { if (state.hidden.includes(id)) return; pU(); state.order = state.order.filter(x => x !== id); state.hidden.push(id); rSC(); aL(); iSC(); aL(); }
-  function rS(id) { if (!state.hidden.includes(id)) return; pU(); state.hidden = state.hidden.filter(x => x !== id); state.order.push(id); rSC(); aL(); iSC(); aL(); fS(id); }
-  function mB(di, ti) { if (di === ti) return; const dh = state.hidden.includes(di), th = state.hidden.includes(ti); if (dh !== th) return; pU(); const list = dh ? state.hidden : state.order; const f = list.indexOf(di), t = list.indexOf(ti); if (f < 0 || t < 0) return; list.splice(f, 1); list.splice(t, 0, di); aL(); fS(di); }
-  function u() { if (!undoStack.length) return; redoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() })); const p = JSON.parse(undoStack.pop()); state.order = p.order; state.hidden = p.hidden; rSC(); aL(); iSC(); aL(); }
-  function r() { if (!redoStack.length) return; undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() })); const n = JSON.parse(redoStack.pop()); state.order = n.order; state.hidden = n.hidden; rSC(); aL(); iSC(); aL(); }
-  function rL() { if (!confirm('چیدمان به حالت پیش‌فرض برمی‌گردد؟')) return; pU(); const all = gAS(); const dhi = all.filter(s => s.isDH).map(s => s.id); const o = all.filter(s => !s.isDH).map(s => s.id); const h = all.filter(s => s.isDH).map(s => s.id); state = { version: 1, order: o, hidden: h }; rSC(); aL(); iSC(); aL(); toast('چیدمان بازنشانی شد'); }
-  function cEB() { editBar = document.createElement('div'); editBar.className = 'wb-edit-bar'; editBar.innerHTML = '<button type="button" id="wbEditReset" title="بازنشانی"><i class="fa-solid fa-rotate-left"></i></button><button type="button" id="wbEditUndo" title="واگرد"><i class="fa-solid fa-arrow-rotate-left"></i></button><button type="button" id="wbEditRedo" title="ازنو"><i class="fa-solid fa-arrow-rotate-right"></i></button><span class="divider"></span><label class="autosave"><input type="checkbox" id="wbEditAutosave"> ذخیره خودکار</label><span class="divider"></span><button type="button" id="wbEditCancel" class="reset"><i class="fa-solid fa-xmark"></i> لغو</button><button type="button" id="wbEditSave" class="save"><i class="fa-solid fa-check"></i> ذخیره</button>'; document.body.appendChild(editBar); editBar.querySelector('#wbEditSave').addEventListener('click', () => eE(true)); editBar.querySelector('#wbEditCancel').addEventListener('click', () => eE(false)); editBar.querySelector('#wbEditReset').addEventListener('click', rL); editBar.querySelector('#wbEditUndo').addEventListener('click', u); editBar.querySelector('#wbEditRedo').addEventListener('click', r); editBar.querySelector('#wbEditAutosave').addEventListener('change', e => { autoSave = e.target.checked; if (autoSave) sL(); }); }
-  function uEB() { if (!editBar) return; const uB = editBar.querySelector('#wbEditUndo'), rB = editBar.querySelector('#wbEditRedo'), rsB = editBar.querySelector('#wbEditReset'); if (uB) uB.disabled = undoStack.length === 0; if (rB) rB.disabled = redoStack.length === 0; if (rsB) { const all = gAS(); const dO = all.filter(s => !s.isDH).map(s => s.id); const dH = all.filter(s => s.isDH).map(s => s.id); const isDef = state.order.length === dO.length && state.order.every((id, i) => id === dO[i]) && state.hidden.length === dH.length && state.hidden.every(id => dH.includes(id)); rsB.disabled = isDef; } }
-  function iSC() { gAS().forEach(s => { s.el.classList.add('wb-edit-section'); s.el.tabIndex = -1; const t = document.createElement('div'); t.className = 'wb-edit-section-title'; t.innerHTML = '<i class="fa-solid ' + s.icon + '"></i><span>' + esc(s.title) + '</span>'; s.el.appendChild(t); const c = document.createElement('div'); c.className = 'wb-edit-controls'; c.innerHTML = '<button type="button" class="drag" data-act="drag" title="درگ"><i class="fa-solid fa-grip-vertical"></i></button><button type="button" data-act="up" title="بالا"><i class="fa-solid fa-chevron-up"></i></button><button type="button" data-act="down" title="پایین"><i class="fa-solid fa-chevron-down"></i></button><button type="button" data-act="hide" title="پنهان"><i class="fa-solid fa-eye-slash"></i></button>'; s.el.appendChild(c); c.querySelector('[data-act="up"]').addEventListener('click', e => { e.stopPropagation(); mU(s.id); }); c.querySelector('[data-act="down"]').addEventListener('click', e => { e.stopPropagation(); mD(s.id); }); c.querySelector('[data-act="hide"]').addEventListener('click', e => { e.stopPropagation(); hS(s.id); }); const h = c.querySelector('[data-act="drag"]'); h.draggable = true; h.addEventListener('dragstart', e => { dragSourceId = s.id; try { e.dataTransfer.setData('text/plain', s.id); } catch(err){} e.dataTransfer.effectAllowed = 'move'; s.el.classList.add('dragging'); }); h.addEventListener('dragend', () => { s.el.classList.remove('dragging'); document.querySelectorAll('.wb-edit-section').forEach(x => x.classList.remove('drag-over')); dragSourceId = null; }); s.el.addEventListener('dragover', e => { if (!dragSourceId || dragSourceId === s.id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; s.el.classList.add('drag-over'); }); s.el.addEventListener('dragleave', e => { if (!s.el.contains(e.relatedTarget)) s.el.classList.remove('drag-over'); }); s.el.addEventListener('drop', e => { e.preventDefault(); s.el.classList.remove('drag-over'); let di = dragSourceId; try { di = e.dataTransfer.getData('text/plain') || di; } catch(err){} if (!di || di === s.id) return; mB(di, s.id); }); if (state.hidden.includes(s.id)) { const rB = document.createElement('button'); rB.type = 'button'; rB.className = 'wb-edit-restore'; rB.innerHTML = '<i class="fa-solid fa-plus"></i> بازگردانی'; rB.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;padding:8px 16px;border-radius:10px;background:linear-gradient(140deg,#D9C200,#8a7a00);color:#001830;font-weight:800;font-size:.78rem;border:0;cursor:pointer;box-shadow:0 6px 20px rgba(217,194,0,.4)'; rB.addEventListener('click', e => { e.stopPropagation(); rS(s.id); }); s.el.appendChild(rB); } }); }
-  function rSC() { main.querySelectorAll('.wb-edit-section').forEach(el => { el.classList.remove('wb-edit-section', 'dragging', 'drag-over', 'hidden-section'); const c = el.querySelector('.wb-edit-controls'); if (c) c.remove(); const t = el.querySelector('.wb-edit-section-title'); if (t) t.remove(); const r = el.querySelector('.wb-edit-restore'); if (r) r.remove(); }); }
-  function eE(save) { if (inEdit) return; inEdit = true; editSnapshot = JSON.parse(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() })); undoStack.length = 0; redoStack.length = 0; autoSave = false; document.body.classList.add('wb-edit-mode'); cEB(); aL(); iSC(); aL(); document.querySelectorAll('.wb-ai.open, .wb-note.open').forEach(el => el.classList.remove('open')); const f = main.querySelector('[data-section-id]'); if (f) f.focus(); }
-  function xE(save) { if (!inEdit) return; inEdit = false; if (!save && editSnapshot) { state.order = editSnapshot.order; state.hidden = editSnapshot.hidden; } editSnapshot = null; if (save) sL(); rSC(); if (editBar) { editBar.remove(); editBar = null; } document.body.classList.remove('wb-edit-mode'); aL(); if (save) toast('چیدمان ذخیره شد ✦'); }
-  document.addEventListener('keydown', e => { if (!inEdit) return; if (e.key === 'Escape') { e.preventDefault(); if (confirm('تغییرات ذخیره نشوند؟')) xE(false); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); u(); return; } if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); r(); return; } if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { const f = document.activeElement && document.activeElement.closest('[data-section-id]'); if (!f) return; const id = f.getAttribute('data-section-id'); if (!id) return; e.preventDefault(); if (e.key === 'ArrowUp') mU(id); else mD(id); return; } if (e.altKey && e.key.toLowerCase() === 'h') { const f = document.activeElement && document.activeElement.closest('[data-section-id]'); if (!f) return; const id = f.getAttribute('data-section-id'); if (!id) return; e.preventDefault(); if (state.hidden.includes(id)) rS(id); else hS(id); } });
-  mL(); aL(); document.body.classList.add('wb-ready');
+
+  function migrateLayout() {
+    const all = getAllSections();
+    const ids = all.map(s => s.id);
+    const dhi = all.filter(s => s.isDH).map(s => s.id);
+    let stored = null;
+    try { const r = localStorage.getItem(LK); if (r) stored = JSON.parse(r); } catch(e){}
+    if (!stored || stored.version !== 1) {
+      const o = ids.filter(id => !dhi.includes(id));
+      const h = dhi.filter(id => ids.includes(id));
+      state = { version: 1, order: o, hidden: h };
+      return;
+    }
+    const o = (stored.order || []).filter(id => ids.includes(id));
+    const h = (stored.hidden || []).filter(id => ids.includes(id) && !o.includes(id));
+    for (const id of ids) {
+      if (o.includes(id) || h.includes(id)) continue;
+      if (dhi.includes(id)) h.push(id); else o.push(id);
+    }
+    state = { version: 1, order: o, hidden: h };
+  }
+
+  function saveLayout() {
+    try { localStorage.setItem(LK, JSON.stringify(state)); } catch(e){}
+  }
+
+  function applyLayout() {
+    const all = getAllSections();
+    const map = {};
+    all.forEach(s => { map[s.id] = s.el; });
+    state.order.forEach((id, i) => {
+      const el = map[id]; if (!el) return;
+      el.style.order = String(i);
+      el.style.display = '';
+      el.removeAttribute('hidden');
+      el.classList.remove('hidden-section');
+    });
+    state.hidden.forEach((id, i) => {
+      const el = map[id]; if (!el) return;
+      el.style.order = String(1000 + i);
+      el.removeAttribute('hidden');
+      if (inEdit) { el.style.display = ''; el.classList.add('hidden-section'); }
+      else { el.style.display = 'none'; el.classList.remove('hidden-section'); }
+    });
+    all.forEach(s => {
+      if (!state.order.includes(s.id) && !state.hidden.includes(s.id)) s.el.style.display = 'none';
+    });
+    if (autoSave && inEdit) saveLayout();
+    updateEditBarState();
+  }
+
+  function flashSection(id) {
+    const el = main.querySelector('[data-section-id="' + id + '"]');
+    if (!el) return;
+    el.classList.add('wb-edit-flash');
+    setTimeout(() => el.classList.remove('wb-edit-flash'), 650);
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    if (undoStack.length > 20) undoStack.shift();
+    redoStack.length = 0;
+    updateEditBarState();
+  }
+
+  function moveUp(id) {
+    const i = state.order.indexOf(id);
+    if (i <= 0) return;
+    pushUndo();
+    [state.order[i-1], state.order[i]] = [state.order[i], state.order[i-1]];
+    applyLayout();
+    flashSection(id);
+  }
+  function moveDown(id) {
+    const i = state.order.indexOf(id);
+    if (i < 0 || i >= state.order.length - 1) return;
+    pushUndo();
+    [state.order[i+1], state.order[i]] = [state.order[i], state.order[i+1]];
+    applyLayout();
+    flashSection(id);
+  }
+  function hideSection(id) {
+    if (state.hidden.includes(id)) return;
+    pushUndo();
+    state.order = state.order.filter(x => x !== id);
+    state.hidden.push(id);
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function restoreSection(id) {
+    if (!state.hidden.includes(id)) return;
+    pushUndo();
+    state.hidden = state.hidden.filter(x => x !== id);
+    state.order.push(id);
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+    flashSection(id);
+  }
+  function moveBefore(di, ti) {
+    if (di === ti) return;
+    const dh = state.hidden.includes(di), th = state.hidden.includes(ti);
+    if (dh !== th) return;
+    pushUndo();
+    const list = dh ? state.hidden : state.order;
+    const f = list.indexOf(di), t = list.indexOf(ti);
+    if (f < 0 || t < 0) return;
+    list.splice(f, 1);
+    list.splice(t, 0, di);
+    applyLayout();
+    flashSection(di);
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    const p = JSON.parse(undoStack.pop());
+    state.order = p.order;
+    state.hidden = p.hidden;
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    const n = JSON.parse(redoStack.pop());
+    state.order = n.order;
+    state.hidden = n.hidden;
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+  }
+  function resetLayout() {
+    if (!confirm('چیدمان به حالت پیش‌فرض برمی‌گردد؟')) return;
+    pushUndo();
+    const all = getAllSections();
+    const dhi = all.filter(s => s.isDH).map(s => s.id);
+    const o = all.filter(s => !s.isDH).map(s => s.id);
+    const h = all.filter(s => s.isDH).map(s => s.id);
+    state = { version: 1, order: o, hidden: h };
+    removeSectionControls();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+    toast('چیدمان بازنشانی شد');
+  }
+
+  function createEditBar() {
+    editBar = document.createElement('div');
+    editBar.className = 'wb-edit-bar';
+    editBar.innerHTML =
+      '<button type="button" id="wbEditReset" title="بازنشانی"><i class="fa-solid fa-rotate-left"></i></button>' +
+      '<button type="button" id="wbEditUndo" title="واگرد"><i class="fa-solid fa-arrow-rotate-left"></i></button>' +
+      '<button type="button" id="wbEditRedo" title="ازنو"><i class="fa-solid fa-arrow-rotate-right"></i></button>' +
+      '<span class="divider"></span>' +
+      '<label class="autosave"><input type="checkbox" id="wbEditAutosave"> ذخیره خودکار</label>' +
+      '<span class="divider"></span>' +
+      '<button type="button" id="wbEditCancel" class="reset"><i class="fa-solid fa-xmark"></i> لغو</button>' +
+      '<button type="button" id="wbEditSave" class="save"><i class="fa-solid fa-check"></i> ذخیره</button>';
+    document.body.appendChild(editBar);
+    editBar.querySelector('#wbEditSave').addEventListener('click', () => exitEdit(true));
+    editBar.querySelector('#wbEditCancel').addEventListener('click', () => exitEdit(false));
+    editBar.querySelector('#wbEditReset').addEventListener('click', resetLayout);
+    editBar.querySelector('#wbEditUndo').addEventListener('click', undo);
+    editBar.querySelector('#wbEditRedo').addEventListener('click', redo);
+    editBar.querySelector('#wbEditAutosave').addEventListener('change', e => {
+      autoSave = e.target.checked;
+      if (autoSave) saveLayout();
+    });
+  }
+
+  function updateEditBarState() {
+    if (!editBar) return;
+    const uB = editBar.querySelector('#wbEditUndo');
+    const rB = editBar.querySelector('#wbEditRedo');
+    const rsB = editBar.querySelector('#wbEditReset');
+    if (uB) uB.disabled = undoStack.length === 0;
+    if (rB) rB.disabled = redoStack.length === 0;
+    if (rsB) {
+      const all = getAllSections();
+      const dO = all.filter(s => !s.isDH).map(s => s.id);
+      const dH = all.filter(s => s.isDH).map(s => s.id);
+      const isDef = state.order.length === dO.length &&
+        state.order.every((id, i) => id === dO[i]) &&
+        state.hidden.length === dH.length &&
+        state.hidden.every(id => dH.includes(id));
+      rsB.disabled = isDef;
+    }
+  }
+
+  function injectSectionControls() {
+    getAllSections().forEach(s => {
+      s.el.classList.add('wb-edit-section');
+      s.el.tabIndex = -1;
+      const t = document.createElement('div');
+      t.className = 'wb-edit-section-title';
+      t.innerHTML = '<i class="fa-solid ' + s.icon + '"></i><span>' + esc(s.title) + '</span>';
+      s.el.appendChild(t);
+      const c = document.createElement('div');
+      c.className = 'wb-edit-controls';
+      c.innerHTML =
+        '<button type="button" class="drag" data-act="drag" title="درگ"><i class="fa-solid fa-grip-vertical"></i></button>' +
+        '<button type="button" data-act="up" title="بالا"><i class="fa-solid fa-chevron-up"></i></button>' +
+        '<button type="button" data-act="down" title="پایین"><i class="fa-solid fa-chevron-down"></i></button>' +
+        '<button type="button" data-act="hide" title="پنهان"><i class="fa-solid fa-eye-slash"></i></button>';
+      s.el.appendChild(c);
+      c.querySelector('[data-act="up"]').addEventListener('click', e => { e.stopPropagation(); moveUp(s.id); });
+      c.querySelector('[data-act="down"]').addEventListener('click', e => { e.stopPropagation(); moveDown(s.id); });
+      c.querySelector('[data-act="hide"]').addEventListener('click', e => { e.stopPropagation(); hideSection(s.id); });
+      const h = c.querySelector('[data-act="drag"]');
+      h.draggable = true;
+      h.addEventListener('dragstart', e => {
+        dragSourceId = s.id;
+        try { e.dataTransfer.setData('text/plain', s.id); } catch(err){}
+        e.dataTransfer.effectAllowed = 'move';
+        s.el.classList.add('dragging');
+      });
+      h.addEventListener('dragend', () => {
+        s.el.classList.remove('dragging');
+        document.querySelectorAll('.wb-edit-section').forEach(x => x.classList.remove('drag-over'));
+        dragSourceId = null;
+      });
+      s.el.addEventListener('dragover', e => {
+        if (!dragSourceId || dragSourceId === s.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        s.el.classList.add('drag-over');
+      });
+      s.el.addEventListener('dragleave', e => {
+        if (!s.el.contains(e.relatedTarget)) s.el.classList.remove('drag-over');
+      });
+      s.el.addEventListener('drop', e => {
+        e.preventDefault();
+        s.el.classList.remove('drag-over');
+        let di = dragSourceId;
+        try { di = e.dataTransfer.getData('text/plain') || di; } catch(err){}
+        if (!di || di === s.id) return;
+        moveBefore(di, s.id);
+      });
+      if (state.hidden.includes(s.id)) {
+        const rB = document.createElement('button');
+        rB.type = 'button';
+        rB.className = 'wb-edit-restore';
+        rB.innerHTML = '<i class="fa-solid fa-plus"></i> بازگردانی';
+        rB.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;padding:8px 16px;border-radius:10px;background:linear-gradient(140deg,#D9C200,#8a7a00);color:#001830;font-weight:800;font-size:.78rem;border:0;cursor:pointer;box-shadow:0 6px 20px rgba(217,194,0,.4)';
+        rB.addEventListener('click', e => { e.stopPropagation(); restoreSection(s.id); });
+        s.el.appendChild(rB);
+      }
+    });
+  }
+
+  function removeSectionControls() {
+    main.querySelectorAll('.wb-edit-section').forEach(el => {
+      el.classList.remove('wb-edit-section', 'dragging', 'drag-over', 'hidden-section');
+      const c = el.querySelector('.wb-edit-controls'); if (c) c.remove();
+      const t = el.querySelector('.wb-edit-section-title'); if (t) t.remove();
+      const r = el.querySelector('.wb-edit-restore'); if (r) r.remove();
+    });
+  }
+
+  function enterEdit() {
+    if (inEdit) return;
+    inEdit = true;
+    editSnapshot = JSON.parse(JSON.stringify({ order: state.order.slice(), hidden: state.hidden.slice() }));
+    undoStack.length = 0;
+    redoStack.length = 0;
+    autoSave = false;
+    document.body.classList.add('wb-edit-mode');
+    createEditBar();
+    applyLayout();
+    injectSectionControls();
+    applyLayout();
+    document.querySelectorAll('.wb-ai.open, .wb-note.open').forEach(el => el.classList.remove('open'));
+    const f = main.querySelector('[data-section-id]');
+    if (f) f.focus();
+  }
+
+  function exitEdit(save) {
+    if (!inEdit) return;
+    inEdit = false;
+    if (!save && editSnapshot) {
+      state.order = editSnapshot.order;
+      state.hidden = editSnapshot.hidden;
+    }
+    editSnapshot = null;
+    if (save) saveLayout();
+    removeSectionControls();
+    if (editBar) { editBar.remove(); editBar = null; }
+    document.body.classList.remove('wb-edit-mode');
+    applyLayout();
+    if (save) toast('چیدمان ذخیره شد ✦');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!inEdit) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (confirm('تغییرات ذخیره نشوند؟')) exitEdit(false); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); return; }
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      const f = document.activeElement && document.activeElement.closest('[data-section-id]');
+      if (!f) return;
+      const id = f.getAttribute('data-section-id'); if (!id) return;
+      e.preventDefault();
+      if (e.key === 'ArrowUp') moveUp(id); else moveDown(id);
+      return;
+    }
+    if (e.altKey && e.key.toLowerCase() === 'h') {
+      const f = document.activeElement && document.activeElement.closest('[data-section-id]');
+      if (!f) return;
+      const id = f.getAttribute('data-section-id'); if (!id) return;
+      e.preventDefault();
+      if (state.hidden.includes(id)) restoreSection(id); else hideSection(id);
+    }
+  });
+
+  migrateLayout();
+  applyLayout();
+  document.body.classList.add('wb-ready');
   setTimeout(() => document.body.classList.add('wb-ready'), 1500);
-  const ob = document.getElementById('openEditModeBtn'); if (ob) ob.addEventListener('click', () => { const sp = document.getElementById('settingsPanel'); if (sp) sp.classList.remove('open'); document.body.classList.remove('lock'); setTimeout(eE, 200); });
-  window.__wbLayout = { enterEdit: eE, exitEdit: xE, undo: u, redo: r, resetLayout: rL, getState: () => JSON.parse(JSON.stringify(state)) };
+
+  const ob = document.getElementById('openEditModeBtn');
+  if (ob) ob.addEventListener('click', () => {
+    const sp = document.getElementById('settingsPanel');
+    if (sp) sp.classList.remove('open');
+    document.body.classList.remove('lock');
+    setTimeout(enterEdit, 200);
+  });
+
+  window.__wbLayout = { enterEdit, exitEdit, undo, redo, resetLayout, getState: () => JSON.parse(JSON.stringify(state)) };
 })();
+
+
+        
 
 (function(){
   const q = [{ t: 'سادگی، نهایتِ پیچیدگی است.', a: 'لئوناردو داوینچی' }, { t: 'طراحی فقط ظاهر نیست؛ نحوهٔ کار کردن است.', a: 'استیو جابز' }, { t: 'کد خوب، خودش را مستند می‌کند.', a: 'رابرت مارتین' }, { t: 'اول مسئله را حل کن، بعد کد بزن.', a: 'جان جانسون' }, { t: 'هنر، شستنِ غبارِ روزمرگی از روح آدم است.', a: 'پابلو پیکاسو' }, { t: 'هرچه ساده‌تر، بهتر.', a: 'بروس لی' }, { t: 'سکوت، موسیقیِ نانوشته‌ی جهان است.', a: 'حافظ' }, { t: 'در دل شب، ستاره‌ها نزدیک‌ترند.', a: 'مولانا' }, { t: 'طراحی خوب، طراحیِ نامرئی است.', a: 'دیتر رامس' }, { t: 'خوب دیدن، نیمی از طراحی کردن است.', a: 'سالوادور دالی' }, { t: 'کمتر، اما بهتر.', a: 'لودویگ میس ون دروهه' }];
