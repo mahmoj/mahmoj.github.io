@@ -1484,7 +1484,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   }
   function row(meta, priceRial, change) {
     const icon = meta.flag ? '<span style="font-size:1.1rem">' + meta.flag + '</span>' : '<i class="fa-solid ' + (meta.icon || 'fa-coins') + '"></i>';
-    const toman = priceRial != null ? priceRial / 10 : null;
+    const toman = priceRial != null ? priceRial : null;
     return '<div class="wb-market-row"><div class="wb-market-icon">' + icon + '</div><div class="wb-market-info"><div class="wb-market-name">' + esc(meta.name) + '</div></div><div class="wb-market-price-wrap"><div class="wb-market-price">' + fmt(toman) + '</div><div class="wb-market-unit">تومان</div></div>' + badge(change) + '</div>';
   }
   function err(m) { return '<div class="wb-market-error"><i class="fa-solid fa-triangle-exclamation"></i>' + esc(m) + '</div>'; }
