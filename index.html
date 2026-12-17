@@ -1286,7 +1286,12 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     if (state.selectedDate && state.selectedDate.startsWith(String(year) + '-' + pad2(month))) showEvents(state.selectedDate); else showEmpty();
     updateCd();
   }
-  function select(key) { state.selectedDate = key; saveState(); elGrid.querySelectorAll('.wb-cal-day').forEach(el => el.classList.toggle('selected', el.dataset.key === key)); showEvents(key); }
+  function select(key) {
+  state.selectedDate = key;
+  saveState();
+  elGrid.querySelectorAll('.wb-cal-day').forEach(el => el.classList.toggle('selected', el.dataset.key === key));
+  showEvents(key);
+}
   function showEmpty() { elEvents.innerHTML = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>روی یک روز کلیک کنید</span></div>'; }
   function showEvents(key) {
     const evs = eventsMap[key] || [], pers = personalMap[key] || [];
