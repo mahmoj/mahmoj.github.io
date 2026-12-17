@@ -2443,7 +2443,8 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
 
 
 
-/* ═══ شخصی‌سازی: نمای تار شیشه‌ای برای بخش‌های مخفی (با حفظ عنوان و کنترل‌ها) ═══ */
+
+  /* ═══ شخصی‌سازی: نمای تار شیشه‌ای برای بخش‌های مخفی (فقط عنوان سمت چپ + بدون بریدگی) ═══ */
 (function(){
   if (window.__wbHiddenGlass) return;
   window.__wbHiddenGlass = true;
@@ -2452,13 +2453,13 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
   style.textContent = `
     .wb-edit-section.hidden-section{
       position:relative!important;
-      overflow:hidden!important;
+      overflow:visible!important;          /* جلوگیری از بریده شدن محتوا و دکمه‌ها */
       border-style:dashed!important;
       border-color:rgba(217,194,0,.45)!important;
       opacity:1!important;
     }
 
-    /* فقط محتوای اصلی ابزار تار می‌شود — عنوان و کنترل‌ها و اورلی مستثنی هستند */
+    /* محتوای ابزار تار شود */
     .wb-edit-section.hidden-section > *:not(.wb-edit-section-title):not(.wb-edit-controls):not(.wb-hidden-glass-overlay){
       filter:blur(5px) saturate(.5) brightness(.6);
       pointer-events:none!important;
@@ -2466,7 +2467,7 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
       transition:filter .3s ease;
     }
 
-    /* عنوان بالای ابزار (سمت چپ) روی شیشه باقی می‌ماند */
+    /* عنوان سمت چپ روی شیشه بماند */
     .wb-edit-section.hidden-section > .wb-edit-section-title{
       z-index:8!important;
       filter:none!important;
@@ -2474,17 +2475,14 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
       pointer-events:none!important;
     }
 
-    /* کنترل‌های بالا (درگ / بالا / پایین / مخفی) هم روی شیشه می‌مانند */
+    /* دکمه‌های کنترل سمت راست در حالت مخفی کاملاً حذف شوند */
     .wb-edit-section.hidden-section > .wb-edit-controls{
-      z-index:9!important;
-      filter:none!important;
-      opacity:1!important;
-      pointer-events:auto!important;
+      display:none!important;
     }
 
     .wb-hidden-glass-overlay{
       position:absolute;
-      inset:0;
+      inset:14px;                           /* کمی فاصله از لبه‌ها تا دکمه و متن بریده نشوند */
       z-index:6;
       display:flex;
       flex-direction:column;
@@ -2494,8 +2492,9 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
       background:rgba(0,13,24,.28);
       backdrop-filter:blur(3px);
       -webkit-backdrop-filter:blur(3px);
-      border-radius:inherit;
+      border-radius:14px;
       pointer-events:none;
+      overflow:visible;                     /* متن و دکمه کامل دیده شوند */
     }
 
     .wb-hidden-glass-btn{
@@ -2529,6 +2528,7 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
       line-height:1.6;
     }
     @media (max-width:640px){
+      .wb-hidden-glass-overlay{inset:10px}
       .wb-hidden-glass-btn{padding:.45rem .85rem;font-size:.7rem}
       .wb-hidden-glass-hint{font-size:.56rem}
     }
@@ -2588,7 +2588,7 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
 
   window.__wbHiddenGlassSync = syncHiddenSections;
   setTimeout(syncHiddenSections, 500);
-})();
+})();    
   
 
 
