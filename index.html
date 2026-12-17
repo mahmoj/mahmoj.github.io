@@ -1295,6 +1295,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   function showEmpty() { elEvents.innerHTML = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>روی یک روز کلیک کنید</span></div>'; }
   function showEvents(key) {
     const evs = eventsMap[key] || [], pers = personalMap[key] || [];
+    console.log('SHOW EVENTS', key, evs);
     const [y, m, d] = key.split('-').map(Number); const dn = dayName(y, m, d);
     const lbl = dn + ' ' + toFa(d) + ' ' + (JM[m - 1] || '') + ' ' + toFa(y);
     let html = '';
@@ -1313,7 +1314,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     }
     elEvents.querySelectorAll('.wb-cal-event-del').forEach(btn => { btn.addEventListener('click', () => { const idx = parseInt(btn.dataset.delIdx); if (isNaN(idx)) return; if (!confirm('حذف شود؟')) return; personalMap[key].splice(idx, 1); if (!personalMap[key].length) delete personalMap[key]; savePers(); showEvents(key); render(); toast('حذف شد'); }); });
   }
-  console.log('SHOW EVENTS', key, evs);
+
   function updateCd() {
     if (!elCountdown) return; const now = new Date(); const [ty, tm, td] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate()); const tk = String(ty) + '-' + pad2(tm) + '-' + pad2(td);
     let bestKey = null, bestDiff = Infinity, bestTitle = '';
