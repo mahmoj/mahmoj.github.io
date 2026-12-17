@@ -2285,7 +2285,7 @@ const KI = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left',
     setTimeout(enterEdit, 200);
   });
 
-  window.__wbLayout = { enterEdit, exitEdit, undo, redo, resetLayout, getState: () => JSON.parse(JSON.stringify(state)) };
+  window.__wbLayout = { enterEdit, exitEdit, undo, redo, resetLayout, restoreSection, getState: () => JSON.parse(JSON.stringify(state)) };
 })();
 
 
@@ -2436,6 +2436,151 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
   } else boot();
 
   window.__wbStepBadgesRefresh = refresh;
+})();
+
+
+
+  /* ═══ شخصی‌سازی: نمای تار شیشه‌ای برای بخش‌های مخفی ═══ */
+(function(){
+  if (window.__wbHiddenGlass) return;
+  window.__wbHiddenGlass = true;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .wb-edit-section.hidden-section{
+      position:relative!important;
+      overflow:hidden!important;
+      border-style:dashed!important;
+      border-color:rgba(217,194,0,.45)!important;
+      opacity:1!important;
+    }
+    .wb-edit-section.hidden-section > *:not(.wb-edit-section-title):not(.wb-edit-controls):not(.wb-hidden-glass-overlay){
+      filter:blur(5px) saturate(.5) brightness(.6);
+      pointer-events:none!important;
+      user-select:none!important;
+      transition:filter .3s ease;
+    }
+    .wb-hidden-glass-overlay{
+      position:absolute;
+      inset:0;
+      z-index:6;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:.6rem;
+      background:rgba(0,13,24,.35);
+      backdrop-filter:blur(4px);
+      -webkit-backdrop-filter:blur(4px);
+      border-radius:inherit;
+      pointer-events:none;
+    }
+    .wb-hidden-glass-btn{
+      pointer-events:auto;
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.55rem 1.1rem;
+      border-radius:99px;
+      background:linear-gradient(140deg,var(--gold),#8a7a00);
+      color:#001830;
+      font-weight:800;
+      font-size:.78rem;
+      border:0;
+      cursor:pointer;
+      box-shadow:0 6px 22px rgba(217,194,0,.45);
+      transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+      font-family:inherit;
+      white-space:nowrap;
+    }
+    .wb-hidden-glass-btn:hover{
+      transform:translateY(-2px) scale(1.03);
+      box-shadow:0 10px 30px rgba(217,194,0,.6);
+    }
+    .wb-hidden-glass-btn i{font-size:.8em}
+    .wb-hidden-glass-hint{
+      font-size:.62rem;
+      color:var(--muted);
+      text-align:center;
+      max-width:80%;
+      line-height:1.6;
+    }
+    @media (max-width:640px){
+      .wb-hidden-glass-btn{padding:.45rem .85rem;font-size:.7rem}
+      .wb-hidden-glass-hint{font-size:.56rem}
+    }
+  `;
+  document.head.appendChild(style);
+
+  // ── تزریق overlay به بخش‌های مخفی ──
+  function syncHiddenSections() {
+    const inEdit = document.body.classList.contains('wb-edit-mode');
+    document.querySelectorAll('.wb-edit-section').forEach(sec => {
+      const isHidden = sec.classList.contains('hidden-section');
+      const oldOverlay = sec.querySelector(':scope > .wb-hidden-glass-overlay');
+      const oldRestore = sec.querySelector(':scope > .wb-edit-restore');
+
+      // اگر در حالت ویرایش نیست، overlay لازم نیست
+      if (!inEdit) {
+        if (oldOverlay) oldOverlay.remove();
+        return;
+      }
+
+      if (!isHidden) {
+        if (oldOverlay) oldOverlay.remove();
+        return;
+      }
+
+      // مخفی است: دکمهٔ قدیمی restore را حذف کن
+      if (oldRestore) oldRestore.remove();
+
+      if (!oldOverlay) {
+        const ov = document.createElement('div');
+        ov.className = 'wb-hidden-glass-overlay';
+        const title = sec.getAttribute('data-section-title') || 'این بخش';
+        ov.innerHTML =
+          '<button type="button" class="wb-hidden-glass-btn"><i class="fa-solid fa-plus"></i><span>افزودن به صفحه</span></button>' +
+          '<span class="wb-hidden-glass-hint">این بخش مخفی است — برای نمایش دوباره روی دکمه بزن</span>';
+        ov.querySelector('.wb-hidden-glass-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          const id = sec.getAttribute('data-section-id');
+          if (!id) return;
+          // از API چیدمان استفاده کن
+          if (window.__wbLayout && typeof window.__wbLayout.restoreSection === 'function') {
+            window.__wbLayout.restoreSection(id);
+          } else {
+            // fallback: از دکمهٔ restore داخلی استفاده کن
+            const r = sec.querySelector(':scope > .wb-edit-restore');
+            if (r) r.click();
+          }
+          setTimeout(syncHiddenSections, 50);
+        });
+        sec.appendChild(ov);
+      }
+    });
+  }
+
+  // ── MutationObserver روی body و main ──
+  const main = document.querySelector('.wb-main') || document.body;
+  const mo = new MutationObserver(() => {
+    requestAnimationFrame(syncHiddenSections);
+  });
+  mo.observe(main, { attributes: true, attributeFilter: ['class', 'style', 'hidden'], subtree: true });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // بعد از هر بار ورود به حالت ویرایش هم یک بار sync کن
+  const bodyObs = new MutationObserver(() => {
+    if (document.body.classList.contains('wb-edit-mode')) {
+      setTimeout(syncHiddenSections, 100);
+    } else {
+      // از حالت ویرایش خارج شد → overlayها را پاک کن
+      document.querySelectorAll('.wb-hidden-glass-overlay').forEach(el => el.remove());
+    }
+  });
+  bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  window.__wbHiddenGlassSync = syncHiddenSections;
+  setTimeout(syncHiddenSections, 500);
 })();
 
 
