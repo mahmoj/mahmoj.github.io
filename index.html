@@ -1282,7 +1282,15 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
       html += '<div class="' + cls.join(' ') + '" data-key="' + key + '" data-day="' + d + '" role="button" tabindex="0"><span class="wb-cal-day-num">' + toFa(d) + '</span>' + ((evs.length || pers.length) ? '<span class="wb-cal-day-dot"></span>' : '') + (pers.length ? '<span class="wb-cal-day-personal"></span>' : '') + '</div>';
     }
     elGrid.innerHTML = html;
-    elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(el => { el.addEventListener('click', () => select(key)); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(el.dataset.key); } }); });
+    elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(el => {
+  el.addEventListener('click', () => select(el.dataset.key));
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      select(el.dataset.key);
+    }
+  });
+});
     if (state.selectedDate && state.selectedDate.startsWith(String(year) + '-' + pad2(month))) showEvents(state.selectedDate); else showEmpty();
     updateCd();
   }
