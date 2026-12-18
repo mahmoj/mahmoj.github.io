@@ -623,6 +623,65 @@ html.wb-simple .wb-edit-section,html.wb-simple .wb-edit-controls,html.wb-simple 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 body.about-open .to-top,body.about-open .wb-fab-note,body.about-open .music-btn,body.about-open .about-close,body.about-open .wb-fab-ai{z-index:200!important;pointer-events:auto!important}
 body.about-open .to-top{opacity:1!important;transform:none!important}
+
+
+
+     .wb-nettest-tabs{display:flex;gap:.35rem;margin-bottom:.9rem;flex-wrap:wrap}
+.wb-nettest-tab{flex:1;min-width:90px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem .8rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);color:var(--muted);font-family:inherit;font-size:.75rem;font-weight:800;cursor:pointer;transition:.2s}
+.wb-nettest-tab:hover{color:var(--gold);border-color:rgba(217,194,0,.45)}
+.wb-nettest-tab.active{background:var(--soft);border-color:var(--gold);color:var(--gold)}
+.wb-nettest-pane[hidden]{display:none}
+.wb-nettest-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.9rem}
+.wb-nettest-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1.1rem;border-radius:10px;background:linear-gradient(140deg,var(--gold),#8a7a00);color:#001830;font-family:inherit;font-size:.78rem;font-weight:800;border:0;cursor:pointer;transition:.3s var(--ease);box-shadow:0 6px 18px rgba(217,194,0,.3)}
+.wb-nettest-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(217,194,0,.5)}
+.wb-nettest-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.wb-nettest-plan{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--muted)}
+.wb-nettest-plan select{padding:.4rem .6rem;border-radius:8px;background:var(--panel);border:1px solid var(--stroke);color:var(--text);font-family:inherit;font-size:.72rem;outline:none}
+.wb-nettest-plan select option{background:#001830;color:var(--text)}
+.wb-nettest-results{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
+@media (max-width:520px){.wb-nettest-results{grid-template-columns:1fr}}
+.wb-nettest-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1.6rem .8rem;color:var(--muted);font-size:.76rem;text-align:center;border:1px dashed var(--stroke);border-radius:12px}
+.wb-nettest-empty i{font-size:1.6rem;color:var(--gold);opacity:.6}
+.wb-nettest-metric{padding:.75rem .85rem;border-radius:12px;background:var(--panel);border:1px solid var(--stroke);display:flex;flex-direction:column;gap:.15rem}
+.wb-nettest-metric-lbl{font-size:.62rem;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.3rem}
+.wb-nettest-metric-lbl i{color:var(--gold)}
+.wb-nettest-metric-val{font-family:"Readex Pro","Space Grotesk",monospace;font-size:1.25rem;font-weight:800;color:var(--gold);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.wb-nettest-metric-val small{font-size:.6rem;color:var(--muted);font-weight:600;margin-inline-start:.2rem}
+.wb-nettest-metric-sub{font-size:.6rem;color:var(--muted)}
+.wb-nettest-meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:.3rem}
+.wb-nettest-meter-fill{height:100%;border-radius:99px;transition:width .4s var(--ease)}
+.wb-nettest-progress{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-radius:10px;background:rgba(217,194,0,.08);border:1px solid rgba(217,194,0,.25);font-size:.72rem;color:var(--gold);font-weight:700}
+.wb-nettest-progress i{animation:spin 1s linear infinite}
+.wb-nettest-dns-list{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
+.wb-nettest-dns-item{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);cursor:pointer;transition:.2s}
+.wb-nettest-dns-item:hover{border-color:var(--gold);background:var(--soft)}
+.wb-nettest-dns-item-i{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(140deg,rgba(217,194,0,.2),rgba(217,194,0,.08));color:var(--gold);font-size:.85rem}
+.wb-nettest-dns-item-body{flex:1;min-width:0}
+.wb-nettest-dns-item-name{font-size:.75rem;font-weight:800;color:var(--text);line-height:1.4}
+.wb-nettest-dns-item-desc{font-size:.6rem;color:var(--muted);line-height:1.5}
+.wb-nettest-dns-item-ip{font-family:"Readex Pro","Space Grotesk",monospace;font-size:.78rem;font-weight:800;color:var(--gold);direction:ltr;white-space:nowrap}
+.wb-nettest-dns-item-copy{flex:none;font-size:.62rem;color:var(--muted)}
+.wb-nettest-dns-note{display:flex;gap:.4rem;font-size:.62rem;color:var(--muted);line-height:1.7;padding:.5rem .6rem;border-radius:9px;background:rgba(255,255,255,.03);border:1px dashed var(--stroke)}
+.wb-nettest-dns-note i{color:var(--gold);flex:none;margin-top:.15rem}
+.wb-nettest-diag-row{grid-column:1/-1;display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border-radius:10px;background:var(--panel);border:1px solid var(--stroke);font-size:.74rem}
+.wb-nettest-diag-row .ok{color:#7ddba0;font-weight:800;margin-inline-start:auto}
+.wb-nettest-diag-row .fail{color:#ff8b8b;font-weight:800;margin-inline-start:auto}
+.wb-nettest-diag-row i.ic{color:var(--gold);width:22px;text-align:center}           
+  
+.wb-cal-event-item.important{background:rgba(217,194,0,.09);border-color:rgba(217,194,0,.3);color:var(--gold-soft)}
+.wb-cal-event-item.important i.cat-icon{color:var(--gold)}
+
+
+
+  .wb-aqi-uv{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;border-radius:11px;background:var(--panel);border:1px solid var(--stroke);margin-bottom:.5rem}
+.wb-aqi-uv-lbl{font-size:.68rem;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.3rem}
+.wb-aqi-uv-lbl i{color:var(--gold)}
+.wb-aqi-uv-val{font-family:"Readex Pro","Space Grotesk",monospace;font-size:1.3rem;font-weight:900;direction:ltr;margin-inline-start:auto}
+.wb-aqi-uv-desc{font-size:.64rem;color:var(--muted);flex:1;text-align:right;line-height:1.6}
+.wb-aqi-advice{display:flex;gap:.5rem;align-items:flex-start;padding:.6rem .8rem;border-radius:11px;background:rgba(217,194,0,.06);border:1px dashed rgba(217,194,0,.25);font-size:.72rem;color:var(--text);line-height:1.7;margin-top:.5rem}
+.wb-aqi-advice i{color:var(--gold);flex:none;margin-top:.2rem}
+
+  
 </style>
 </head>
 <body>
@@ -912,6 +971,64 @@ body.about-open .to-top{opacity:1!important;transform:none!important}
       </div>
     </div>
   </section>
+
+
+
+
+
+  <section class="wb-section" data-section-id="nettest" data-section-title="تست اینترنت" data-section-icon="fa-gauge-high" data-default-hidden="true" hidden>
+  <div class="wb-market-card">
+    <div class="wb-market-head">
+      <h2><i class="fa-solid fa-gauge-high"></i> تست اینترنت</h2>
+    </div>
+
+    <div class="wb-nettest-tabs" role="tablist">
+      <button type="button" class="wb-nettest-tab active" data-tab="speed" role="tab" aria-selected="true"><i class="fa-solid fa-gauge-high"></i> سرعت</button>
+      <button type="button" class="wb-nettest-tab" data-tab="network" role="tab" aria-selected="false"><i class="fa-solid fa-stethoscope"></i> تشخیص شبکه</button>
+      <button type="button" class="wb-nettest-tab" data-tab="dns" role="tab" aria-selected="false"><i class="fa-solid fa-server"></i> DNS</button>
+    </div>
+
+    <div class="wb-nettest-pane" id="nettestPaneSpeed">
+      <div class="wb-nettest-actions">
+        <button type="button" class="wb-nettest-btn" id="netTestStartBtn"><i class="fa-solid fa-play"></i> شروع تست</button>
+        <div class="wb-nettest-plan">
+          <label for="netPlanSelect">سرعت اسمی بسته:</label>
+          <select id="netPlanSelect">
+            <option value="0">نمی‌دانم</option>
+            <option value="10">۱۰ مگابیت</option>
+            <option value="20">۲۰ مگابیت</option>
+            <option value="50">۵۰ مگابیت</option>
+            <option value="100">۱۰۰ مگابیت</option>
+            <option value="200">۲۰۰ مگابیت</option>
+            <option value="500">۵۰۰ مگابیت</option>
+            <option value="1000">۱۰۰۰ مگابیت</option>
+          </select>
+        </div>
+      </div>
+      <div class="wb-nettest-results" id="netTestResults">
+        <div class="wb-nettest-empty"><i class="fa-solid fa-signal"></i><span>برای شروع، روی «شروع تست» بزنید</span></div>
+      </div>
+    </div>
+
+    <div class="wb-nettest-pane" id="nettestPaneNetwork" hidden>
+      <div class="wb-nettest-actions">
+        <button type="button" class="wb-nettest-btn" id="netDiagnoseStartBtn"><i class="fa-solid fa-stethoscope"></i> تشخیص وضعیت</button>
+      </div>
+      <div class="wb-nettest-results" id="netDiagnoseResults">
+        <div class="wb-nettest-empty"><i class="fa-solid fa-stethoscope"></i><span>برای تشخیص، روی دکمه بزنید</span></div>
+      </div>
+    </div>
+
+    <div class="wb-nettest-pane" id="nettestPaneDns" hidden>
+      <div class="wb-nettest-dns-list" id="netDnsList"></div>
+      <div class="wb-nettest-dns-note"><i class="fa-solid fa-circle-info"></i><span>روی هر DNS بزنید تا کپی شود. سپس در تنظیمات شبکه دستگاه وارد کنید.</span></div>
+    </div>
+  </div>
+</section>
+
+
+
+  
 
   <section class="wb-quote-section" data-section-id="quote" data-section-title="جمله روز" data-section-icon="fa-quote-right">
     <div class="wb-quote">
@@ -1248,7 +1365,20 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   if (!elGrid) return;
   const JM = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
   const CATS = { national: 'ملی', religious: 'مذهبی', cultural: 'فرهنگی', international: 'جهانی', other: 'سایر' };
+const IMPORTANT_EVENTS = [
+  'نوروز', 'عید نوروز', 'تحویل سال', 'سیزده‌بدر', 'چهارشنبه‌سوری',
+  'شب یلدا', 'یلدا', 'روز پدر', 'روز مادر', 'روز زن',
+  'عید فطر', 'عید قربان', 'عید غدیر', 'محرم', 'عاشورا', 'تاسوعا',
+  'اربعین', 'نیمه شعبان', 'مبعث', 'میلاد پیامبر', 'شب قدر',
+  'روز جمهوری اسلامی', 'روز دانش‌آموز', 'روز معلم', 'روز کارگر'
+];
+function isImportant(title) {
+  if (!title) return false;
+  return IMPORTANT_EVENTS.some(k => title.includes(k));
+}
+  
 
+  
   function gregToJalali(gy, gm, gd) { const gdm = [0,31,59,90,120,151,181,212,243,273,304,334]; let jy = (gy <= 1600) ? 0 : 979; gy -= (gy <= 1600) ? 621 : 1600; const gy2 = (gm > 2) ? (gy + 1) : gy; let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + gdm[gm-1]; jy += 33 * Math.floor(days/12053); days %= 12053; jy += 4 * Math.floor(days/1461); days %= 1461; jy += Math.floor((days-1)/365); if (days > 365) days = (days-1) % 365; const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30); const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30)); return [jy, jm, jd]; }
   function jalaliToGreg(jy, jm, jd) { let gy = (jy <= 979) ? 621 : 1600; jy -= (jy <= 979) ? 0 : 979; let days = (365*jy) + (Math.floor(jy/33)*8) + Math.floor(((jy%33)+3)/4) + 78 + jd + ((jm < 7) ? (jm-1)*31 : ((jm-7)*30)+186); gy += 400 * Math.floor(days/146097); days %= 146097; if (days > 36524){ gy += 100 * Math.floor(--days/36524); days %= 36524; if (days >= 365) days++; } gy += 4 * Math.floor(days/1461); days %= 1461; if (days > 365){ gy += Math.floor((days-1)/365); days = (days-1) % 365; } let gd = days + 1; const sa = [0,31,((gy%4===0 && gy%100!==0) || gy%400===0)?29:28,31,30,31,30,31,31,30,31,30,31]; let gm = 0; for (gm = 1; gm <= 12; gm++){ if (gd <= sa[gm]) break; gd -= sa[gm]; } return [gy, gm, gd]; }
   function isFriday(y, m, d) { const [gy, gm, gd] = jalaliToGreg(y, m, d); return new Date(gy, gm - 1, gd).getDay() === 5; }
@@ -1282,7 +1412,7 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
       html += '<div class="' + cls.join(' ') + '" data-key="' + key + '" data-day="' + d + '" role="button" tabindex="0"><span class="wb-cal-day-num">' + toFa(d) + '</span>' + ((evs.length || pers.length) ? '<span class="wb-cal-day-dot"></span>' : '') + (pers.length ? '<span class="wb-cal-day-personal"></span>' : '') + '</div>';
     }
     elGrid.innerHTML = html;
-    elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(el => {
+elGrid.querySelectorAll('.wb-cal-day:not(.empty)').forEach(el => {
   el.addEventListener('click', () => select(el.dataset.key));
   el.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -1291,6 +1421,8 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     }
   });
 });
+
+  
     if (state.selectedDate && state.selectedDate.startsWith(String(year) + '-' + pad2(month))) showEvents(state.selectedDate); else showEmpty();
     updateCd();
   }
@@ -1309,7 +1441,11 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     let html = '';
     if (!evs.length && !pers.length) { const f = isFriday(y, m, d); html = '<div class="wb-cal-events-empty"><i class="fa-regular fa-calendar"></i><span>' + esc(lbl) + ' — مناسبت خاصی ثبت نشده' + (f ? ' (جمعه)' : '') + '</span></div>'; }
     else {
-      evs.forEach(e => { const cl = (e.categories && e.categories.length) ? (CATS[e.categories[0]] || '') : ''; html += '<div class="wb-cal-event-item' + (e.isHoliday ? ' holiday' : '') + '"><i class="fa-solid cat-icon ' + (e.isHoliday ? 'fa-circle-exclamation' : 'fa-circle-info') + '"></i><div class="wb-cal-event-body"><span>' + esc(e.title || '') + '</span></div>' + (cl ? '<span class="wb-cal-event-cat">' + esc(cl) + '</span>' : '') + '</div>'; });
+      evs.forEach(e => {
+  const imp = isImportant(e.title);
+  const cl = (e.categories && e.categories.length) ? (CATS[e.categories[0]] || '') : '';
+  html += '<div class="wb-cal-event-item' + (e.isHoliday ? ' holiday' : '') + (imp ? ' important' : '') + '"><i class="fa-solid cat-icon ' + (e.isHoliday ? 'fa-circle-exclamation' : imp ? 'fa-star' : 'fa-circle-info') + '"></i><div class="wb-cal-event-body"><span>' + esc(e.title || '') + '</span></div>' + (cl ? '<span class="wb-cal-event-cat">' + esc(cl) + '</span>' : '') + '</div>';
+});
       pers.forEach((p, idx) => { html += '<div class="wb-cal-event-item personal"><i class="fa-solid cat-icon fa-user-pen"></i><div class="wb-cal-event-body">' + (p.time ? '<span class="wb-cal-event-time"><i class="fa-regular fa-clock"></i> ' + esc(p.time) + '</span>' : '') + '<span>' + esc(p.title || '') + '</span></div><button class="wb-cal-event-del" data-del-idx="' + idx + '"><i class="fa-solid fa-xmark"></i></button></div>'; });
     }
     html += '<button class="wb-cal-add-event" id="calAddEventBtn"><i class="fa-solid fa-plus"></i> افزودن رویداد شخصی</button><div class="wb-cal-event-form" id="calEventForm"><input type="text" id="calEventTitle" placeholder="عنوان رویداد..." maxlength="80"><input type="text" id="calEventTime" placeholder="زمان (اختیاری)" maxlength="10"><div class="wb-cal-event-form-actions"><button class="save" id="calEventSave">ذخیره</button><button class="cancel" id="calEventCancel">لغو</button></div></div>';
@@ -1324,16 +1460,37 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   }
 
   function updateCd() {
-    if (!elCountdown) return; const now = new Date(); const [ty, tm, td] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate()); const tk = String(ty) + '-' + pad2(tm) + '-' + pad2(td);
-    let bestKey = null, bestDiff = Infinity, bestTitle = '';
-    const keys = new Set([...Object.keys(eventsMap), ...Object.keys(personalMap)]);
-    keys.forEach(k => { if (k <= tk) return; const [y, m, d] = k.split('-').map(Number); const [gy, gm, gd] = jalaliToGreg(y, m, d); const target = new Date(gy, gm - 1, gd); const diff = Math.floor((target.getTime() - now.getTime()) / 86400000); if (diff > 0 && diff < bestDiff) { let title = ''; if (eventsMap[k] && eventsMap[k].length) title = eventsMap[k][0].title; else if (personalMap[k] && personalMap[k].length) title = personalMap[k][0].title; if (title) { bestDiff = diff; bestKey = k; bestTitle = title; } } });
-    if (!bestKey) { elCountdown.style.display = 'none'; return; }
-    elCountdown.style.display = 'flex'; elCountdown.innerHTML = '<i class="fa-solid fa-hourglass-half"></i><span>تا <b>' + esc(bestTitle) + '</b>: <span class="cd-days">' + toFa(bestDiff) + ' روز</span></span>';
-  }
+  if (!elCountdown) return;
+  const now = new Date();
+  const [ty, tm, td] = gregToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const tk = String(ty) + '-' + pad2(tm) + '-' + pad2(td);
+  let bestKey = null, bestDiff = Infinity, bestTitle = '';
+  const keys = new Set([...Object.keys(eventsMap), ...Object.keys(personalMap)]);
+  keys.forEach(k => {
+    if (k <= tk) return;
+    const [y, m, d] = k.split('-').map(Number);
+    const [gy, gm, gd] = jalaliToGreg(y, m, d);
+    const target = new Date(gy, gm - 1, gd);
+    const diff = Math.floor((target.getTime() - now.getTime()) / 86400000);
+    if (diff <= 0 || diff >= bestDiff) return;
+    let title = '';
+    if (eventsMap[k]) {
+      const imp = eventsMap[k].find(e => isImportant(e.title));
+      if (imp) title = imp.title;
+    }
+    if (!title && personalMap[k] && personalMap[k].length) {
+      const imp = personalMap[k].find(e => isImportant(e.title));
+      if (imp) title = imp.title + ' (شخصی)';
+    }
+    if (title) { bestDiff = diff; bestKey = k; bestTitle = title; }
+  });
+  if (!bestKey) { elCountdown.style.display = 'none'; return; }
+  elCountdown.style.display = 'flex';
+  elCountdown.innerHTML = '<i class="fa-solid fa-hourglass-half"></i><span>تا <b>' + esc(bestTitle) + '</b>: <span class="cd-days">' + toFa(bestDiff) + ' روز</span></span>';
+}
   async function loadYear(year) { currentYear = year; const c = loadCache(year); eventsMap = c || {}; render(); if (navigator.onLine) { try { const f = await fetchEvents(year); if (Object.keys(f).length) { eventsMap = f; render(); if (state.selectedDate) showEvents(state.selectedDate); } } catch(e){} } }
   elPrev.addEventListener('click', () => { state.month--; if (state.month < 1) { state.month = 12; state.year--; } saveState(); loadYear(state.year); });
-  elNext.addEventListener('click', () => { state.month++; if (state.month > 12) { state.month = 1; state.year++; } saveState(); loadYear(state.year); });
+  elNext.addEventListener('click', () => { ; if (state.month > 12) { state.month = 1; state.year++; } saveState(); loadYear(state.year); });
   if (elToday) elToday.addEventListener('click', () => { const n = new Date(); const [jy, jm, jd] = gregToJalali(n.getFullYear(), n.getMonth() + 1, n.getDate()); state.year = jy; state.month = jm; state.selectedDate = String(jy) + '-' + pad2(jm) + '-' + pad2(jd); saveState(); if (currentYear !== jy) loadYear(jy); else { render(); select(state.selectedDate); } toast('به امروز برگشتید'); });
   let st = null;
   if (elSearchInput) { elSearchInput.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { const q = (elSearchInput.value || '').trim(); if (q.length < 2) { elSearchResults.classList.remove('show'); return; } const results = []; Object.keys(eventsMap).forEach(k => { (eventsMap[k] || []).forEach(it => { if (it.title && it.title.includes(q)) results.push({ key: k, title: it.title }); }); }); Object.keys(personalMap).forEach(k => { (personalMap[k] || []).forEach(it => { if (it.title && it.title.includes(q)) results.push({ key: k, title: it.title + ' (شخصی)' }); }); }); if (!results.length) elSearchResults.innerHTML = '<div class="wb-cal-search-empty">چیزی پیدا نشد</div>'; else elSearchResults.innerHTML = results.slice(0, 20).map(r => { const [y, m, d] = r.key.split('-').map(Number); return '<div class="wb-cal-search-result" data-key="' + r.key + '"><span>' + esc(r.title) + '</span><small>' + toFa(d) + ' ' + JM[m-1] + ' ' + toFa(y) + '</small></div>'; }).join(''); elSearchResults.classList.add('show'); }, 250); }); document.addEventListener('click', e => { if (!elSearchResults.contains(e.target) && e.target !== elSearchInput) elSearchResults.classList.remove('show'); }); elSearchResults.addEventListener('click', e => { const it = e.target.closest('.wb-cal-search-result'); if (!it) return; const k = it.dataset.key; const [y, m, d] = k.split('-').map(Number); state.year = y; state.month = m; state.selectedDate = k; saveState(); elSearchResults.classList.remove('show'); elSearchInput.value = ''; if (currentYear !== y) loadYear(y); else { render(); select(k); } }); }
@@ -1412,7 +1569,27 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     if (no2 !== null) polls.push({ lbl: 'NO₂', val: no2 });
     if (so2 !== null) polls.push({ lbl: 'SO₂', val: so2 });
     if (co !== null) polls.push({ lbl: 'CO', val: co });
+    
+
     if (polls.length) { h += '<div class="wb-aqi-pollutants">'; polls.forEach(p => { h += '<div class="wb-aqi-pollutant"><div class="wb-aqi-pollutant-lbl">' + p.lbl + '</div><div class="wb-aqi-pollutant-val">' + toFa(p.val) + '</div></div>'; }); h += '</div>'; }
+
+    
+const uv = (d.current && d.current.uv_index != null) ? d.current.uv_index : (d.hourly && d.hourly.uv_index ? d.hourly.uv_index[new Date().getHours()] : null);
+let uvRounded = null;
+if (uv != null) {
+  uvRounded = Math.round(uv);
+  const uvColor = uvRounded <= 2 ? '#7ddba0' : uvRounded <= 5 ? '#f4d940' : uvRounded <= 7 ? '#ffa940' : uvRounded <= 10 ? '#ff8b8b' : '#d985e8';
+  const uvDesc = uvRounded <= 2 ? 'کم — بی‌خطر' : uvRounded <= 5 ? 'متوسط — ضدآفتاب توصیه می‌شود' : uvRounded <= 7 ? 'بالا — ضدآفتاب و کلاه' : uvRounded <= 10 ? 'بسیار بالا — از آفتاب دوری کنید' : 'خطرناک — در خانه بمانید';
+  h += '<div class="wb-aqi-uv"><div class="wb-aqi-uv-lbl"><i class="fa-solid fa-sun"></i> شاخص UV</div><div class="wb-aqi-uv-val" style="color:' + uvColor + '">' + toFa(uvRounded) + '</div><div class="wb-aqi-uv-desc">' + uvDesc + '</div></div>';
+}
+let advice = '';
+if (aqi > 150) advice = 'امروز از بیرون رفتن پرهیز کنید. اگر مجبورید، ماسک بزنید.';
+else if (aqi > 100) advice = 'کودکان، سالمندان و بیماران قلبی احتیاط کنند.';
+else if (aqi > 50) advice = 'هوا قابل قبول است، ولی برای ورزش سنگین در فضای باز احتیاط کنید.';
+else advice = 'هوا پاک است — فرصت خوبی برای فعالیت در فضای باز.';
+if (uvRounded != null && uvRounded >= 6) advice += ' UV بالا است؛ ضدآفتاب و عینک آفتابی توصیه می‌شود.';
+h += '<div class="wb-aqi-advice"><i class="fa-solid fa-lightbulb"></i><span>' + advice + '</span></div>';
+    
     if (hourly && hourly.time && hourly.us_aqi) {
       const ts = hourly.time.slice(0, 24), vs = hourly.us_aqi.slice(0, 24);
       const maxV = Math.max(...vs, 100);
@@ -1429,7 +1606,11 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
     if (c) render(c);
     if (!navigator.onLine) { if (!c) body.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>عدم دسترسی به اینترنت</div>'; return; }
     try {
-      const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + city.lat + '&longitude=' + city.lon + '&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&hourly=us_aqi&timezone=Asia/Tehran&forecast_days=2&cachebust=' + Date.now();
+
+      
+
+const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + city.lat + '&longitude=' + city.lon + '&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,uv_index&hourly=us_aqi,uv_index&timezone=Asia/Tehran&forecast_days=2&cachebust=' + Date.now();
+      
       const r = await fetch(url, { cache: 'reload' }); if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json(); render(d); try { localStorage.setItem(LS_CACHE + '_' + cp + '_' + cc, JSON.stringify(d)); } catch(e){}
     } catch(e) { if (!c) body.innerHTML = '<div class="wb-prayer-loading" style="color:#ff8b8b"><i class="fa-solid fa-wifi"></i>خطا در دریافت</div>'; }
@@ -1941,11 +2122,12 @@ const FALLBACK_CITIES = [{id:1,name:'شوشتر',province_id:6,lat:32.0497,lon:4
   if (!main) return;
 
 
+
+
+const KT = { hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر', favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ', about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر', calendar:'تقویم ایران', weather:'هواشناسی', currency:'نرخ ارز', gold:'طلا و سکه', crypto:'ارز دیجیتال', aqi:'کیفیت هوا', nettest:'تست اینترنت' };
+const KI = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left', favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed', about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard', calendar:'fa-calendar-days', weather:'fa-cloud-sun', currency:'fa-money-bill-transfer', gold:'fa-coins', crypto:'fa-bitcoin', aqi:'fa-wind', nettest:'fa-gauge-high' };
+
   
-  const KT = { hero:'ساعت و تاریخ', prayer:'اوقات شرعی', recent:'ابزارهای اخیر', favorites:'مورد علاقه‌ها', cta:'همه ابزارها', blog:'آخرین مطلب وبلاگ', about:'درباره من', quote:'جمله روز', keys:'کلیدهای میانبر', calendar:'تقویم ایران', weather:'هواشناسی', currency:'نرخ ارز', gold:'طلا و سکه', crypto:'ارز دیجیتال', aqi:'کیفیت هوا' };
-const KI = { hero:'fa-clock', prayer:'fa-mosque', recent:'fa-clock-rotate-left', favorites:'fa-star', cta:'fa-toolbox', blog:'fa-feather-pointed', about:'fa-user', quote:'fa-quote-right', keys:'fa-keyboard', calendar:'fa-calendar-days', weather:'fa-cloud-sun', currency:'fa-money-bill-transfer', gold:'fa-coins', crypto:'fa-bitcoin', aqi:'fa-wind' };
-
-
   
   let state = { version: 1, order: [], hidden: [] };
   let editSnapshot = null;
@@ -2607,6 +2789,168 @@ if ('serviceWorker' in navigator) { addEventListener('load', () => { const u = '
   
 
 
+
+
+
+
+
+  /* ═══ NET TEST ═══ */
+(function(){
+  const section = document.querySelector('[data-section-id="nettest"]');
+  if (!section) return;
+
+  const tabs = Array.from(section.querySelectorAll('.wb-nettest-tab'));
+  const panes = {
+    speed: section.querySelector('#nettestPaneSpeed'),
+    network: section.querySelector('#nettestPaneNetwork'),
+    dns: section.querySelector('#nettestPaneDns')
+  };
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => { x.classList.toggle('active', x === t); x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+    Object.keys(panes).forEach(k => panes[k].hidden = k !== t.dataset.tab);
+  }));
+
+  // DNS
+  const DNS_LIST = [
+    { name: 'شکن (Shecan)', ip: '178.22.122.100', ip2: '185.51.200.2', desc: 'بهینه برای دسترسی به سرویس‌های تحریمی و کاهش تحریم بازی' },
+    { name: 'الکترو (Electro)', ip: '37.152.182.112', ip2: '37.152.182.113', desc: 'بهینه برای بازی و کاهش پینگ بازی‌های آنلاین' },
+    { name: 'بگذر (Begzar)', ip: '185.55.225.25', ip2: '185.55.226.26', desc: 'DNS عمومی با تمرکز بر دسترسی به سرویس‌های تحریمی' },
+    { name: 'رادار (Radar)', ip: '10.202.10.10', ip2: '10.202.10.102', desc: 'بهینه برای اینترنت داخلی و کاهش تأخیر' },
+    { name: 'پرشین‌تی‌وی', ip: '10.202.10.202', ip2: '10.202.10.102', desc: 'بهینه برای سرویس‌های داخلی' },
+    { name: 'پرو (403)', ip: '10.202.10.10', ip2: '10.202.10.11', desc: 'DNS معروف برای دسترسی به سرویس‌های تحریمی' },
+    { name: 'ایرانسل', ip: '217.218.155.155', ip2: '217.218.155.251', desc: 'DNS اپراتور ایرانسل' },
+    { name: 'پژوهشگاه علوم پایه', ip: '194.225.152.12', ip2: '194.225.62.30', desc: 'DNS دانشگاهی با دسترسی پایدار داخلی' }
+  ];
+  const dnsList = section.querySelector('#netDnsList');
+  if (dnsList) {
+    dnsList.innerHTML = DNS_LIST.map(d =>
+      '<div class="wb-nettest-dns-item" data-ip="' + esc(d.ip) + '" data-ip2="' + esc(d.ip2) + '">' +
+      '<span class="wb-nettest-dns-item-i"><i class="fa-solid fa-server"></i></span>' +
+      '<span class="wb-nettest-dns-item-body"><span class="wb-nettest-dns-item-name">' + esc(d.name) + '</span><span class="wb-nettest-dns-item-desc">' + esc(d.desc) + '</span></span>' +
+      '<span class="wb-nettest-dns-item-ip">' + esc(d.ip) + '</span>' +
+      '<span class="wb-nettest-dns-item-copy"><i class="fa-regular fa-copy"></i></span></div>'
+    ).join('');
+    dnsList.addEventListener('click', async e => {
+      const item = e.target.closest('.wb-nettest-dns-item');
+      if (!item) return;
+      const ip = item.dataset.ip, ip2 = item.dataset.ip2;
+      try { await navigator.clipboard.writeText(ip + ' / ' + ip2); toast('کپی شد: ' + ip + ' / ' + ip2); }
+      catch(err) { toast('کپی نشد — دستی کپی کنید: ' + ip); }
+    });
+  }
+
+  // سرعت
+  const startBtn = section.querySelector('#netTestStartBtn');
+  const resultsEl = section.querySelector('#netTestResults');
+  const planSel = section.querySelector('#netPlanSelect');
+
+  async function measurePing() {
+    const samples = [], total = 12; let lost = 0;
+    for (let i = 0; i < total; i++) {
+      const t0 = performance.now();
+      try {
+        await fetch('https://speed.cloudflare.com/__down?bytes=1&cachebust=' + Date.now() + Math.random(), { cache: 'no-store' });
+        samples.push(performance.now() - t0);
+      } catch(e) { lost++; }
+    }
+    if (!samples.length) return { ping: null, jitter: null, loss: 100 };
+    const sorted = samples.slice().sort((a,b)=>a-b);
+    const ping = sorted[Math.floor(sorted.length/2)];
+    const avg = samples.reduce((a,b)=>a+b,0) / samples.length;
+    const jitter = Math.sqrt(samples.reduce((a,b)=>a + Math.pow(b-avg,2),0) / samples.length);
+    return { ping: Math.round(ping), jitter: Math.round(jitter), loss: Math.round((lost/total)*100) };
+  }
+
+  async function measureDownload() {
+    const t0 = performance.now();
+    try {
+      const res = await fetch('https://speed.cloudflare.com/__down?bytes=10000000&cachebust=' + Date.now(), { cache: 'no-store' });
+      const reader = res.body.getReader();
+      let received = 0;
+      while (true) { const {done, value} = await reader.read(); if (done) break; received += value.length; }
+      const dt = (performance.now() - t0) / 1000;
+      return { mbps: Math.round((received * 8) / dt / 1e6 * 10) / 10, sec: dt };
+    } catch(e) { return { mbps: null, sec: 0 }; }
+  }
+
+  async function measureUpload() {
+    const size = 5 * 1024 * 1024;
+    const data = new Uint8Array(size);
+    const t0 = performance.now();
+    try {
+      await fetch('https://speed.cloudflare.com/__up?cachebust=' + Date.now(), { method: 'POST', body: data, cache: 'no-store' });
+      const dt = (performance.now() - t0) / 1000;
+      return { mbps: Math.round((size * 8) / dt / 1e6 * 10) / 10, sec: dt };
+    } catch(e) { return { mbps: null, sec: 0 }; }
+  }
+
+  function metricCard(label, icon, value, unit, sub) {
+    return '<div class="wb-nettest-metric"><div class="wb-nettest-metric-lbl"><i class="fa-solid ' + icon + '"></i> ' + label + '</div><div class="wb-nettest-metric-val">' + value + (unit ? '<small>' + unit + '</small>' : '') + '</div>' + (sub ? '<div class="wb-nettest-metric-sub">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function renderSpeed(r, planMbps) {
+    const p = parseFloat(planMbps || '0') || 0;
+    let planHtml = '';
+    if (p > 0 && r.download != null) {
+      const pct = Math.min(200, (r.download / p) * 100);
+      const color = pct >= 80 ? '#7ddba0' : pct >= 50 ? '#f4d940' : '#ff8b8b';
+      planHtml = '<div class="wb-nettest-metric" style="grid-column:1/-1"><div class="wb-nettest-metric-lbl"><i class="fa-solid fa-gauge"></i> تحقق سرعت اسمی</div><div class="wb-nettest-metric-val" style="color:' + color + '">' + toFa(Math.round(pct)) + '<small>٪</small></div><div class="wb-nettest-metric-sub">سرعت واقعی ' + toFa(r.download) + ' از ' + toFa(p) + ' مگابیت</div><div class="wb-nettest-meter"><div class="wb-nettest-meter-fill" style="width:' + Math.min(100, pct) + '%;background:' + color + '"></div></div></div>';
+    }
+    resultsEl.innerHTML =
+      metricCard('دانلود', 'fa-arrow-down', r.download != null ? toFa(r.download) : '—', 'Mbps', r.download != null ? 'زمان: ' + toFa(Math.round(r.dSec*10)/10) + ' ثانیه' : 'خطا') +
+      metricCard('آپلود', 'fa-arrow-up', r.upload != null ? toFa(r.upload) : '—', 'Mbps', r.upload != null ? 'زمان: ' + toFa(Math.round(r.uSec*10)/10) + ' ثانیه' : 'خطا') +
+      metricCard('پینگ', 'fa-stopwatch', r.ping != null ? toFa(r.ping) : '—', 'ms', r.ping != null ? 'میانه تأخیر' : 'خطا') +
+      metricCard('نوسان', 'fa-wave-square', r.jitter != null ? toFa(r.jitter) : '—', 'ms', r.jitter != null ? 'پراکندگی تأخیر' : 'خطا') +
+      metricCard('افت بسته', 'fa-plug-circle-xmark', r.loss != null ? toFa(r.loss) : '—', '٪', r.loss === 0 ? 'بدون افت' : 'افت در مسیر') + planHtml;
+  }
+
+  if (startBtn) startBtn.addEventListener('click', async () => {
+    startBtn.disabled = true;
+    resultsEl.innerHTML = '<div class="wb-nettest-progress"><i class="fa-solid fa-spinner"></i> اندازه‌گیری پینگ...</div>';
+    const ping = await measurePing();
+    resultsEl.innerHTML = '<div class="wb-nettest-progress"><i class="fa-solid fa-spinner"></i> اندازه‌گیری دانلود...</div>';
+    const down = await measureDownload();
+    resultsEl.innerHTML = '<div class="wb-nettest-progress"><i class="fa-solid fa-spinner"></i> اندازه‌گیری آپلود...</div>';
+    const up = await measureUpload();
+    const r = { download: down.mbps, dSec: down.sec, upload: up.mbps, uSec: up.sec, ping: ping.ping, jitter: ping.jitter, loss: ping.loss };
+    try { localStorage.setItem('wb_nettest_last', JSON.stringify({ ...r, ts: Date.now() })); } catch(e){}
+    renderSpeed(r, planSel ? planSel.value : '0');
+    startBtn.disabled = false;
+  });
+
+  try {
+    const last = JSON.parse(localStorage.getItem('wb_nettest_last') || 'null');
+    if (last && last.download != null && resultsEl) renderSpeed(last, planSel ? planSel.value : '0');
+  } catch(e){}
+
+  // تشخیص شبکه
+  const diagBtn = section.querySelector('#netDiagnoseStartBtn');
+  const diagEl = section.querySelector('#netDiagnoseResults');
+  const DIAG = [
+    { name: 'اینترنت بین‌الملل (Cloudflare)', url: 'https://speed.cloudflare.com/__down?bytes=1', icon: 'fa-globe' },
+    { name: 'گوگل', url: 'https://www.google.com/generate_204', icon: 'fa-magnifying-glass' },
+    { name: 'یوتیوب', url: 'https://www.youtube.com/favicon.ico', icon: 'fa-brands fa-youtube' },
+    { name: 'تلگرام', url: 'https://telegram.org/favicon.ico', icon: 'fa-brands fa-telegram' },
+    { name: 'اینستاگرام', url: 'https://www.instagram.com/favicon.ico', icon: 'fa-brands fa-instagram' },
+    { name: 'دیجی‌کالا (داخلی)', url: 'https://www.digikala.com/favicon.ico', icon: 'fa-solid fa-bag-shopping' },
+    { name: 'آپارات (داخلی)', url: 'https://www.aparat.com/favicon.ico', icon: 'fa-solid fa-video' }
+  ];
+  async function testOne(t) {
+    const t0 = performance.now();
+    try { await fetch(t.url + '?cachebust=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }); return { ok: true, ms: Math.round(performance.now() - t0) }; }
+    catch(e) { return { ok: false, ms: null }; }
+  }
+  if (diagBtn) diagBtn.addEventListener('click', async () => {
+    diagBtn.disabled = true;
+    diagEl.innerHTML = '<div class="wb-nettest-progress"><i class="fa-solid fa-spinner"></i> در حال تشخیص...</div>';
+    const res = [];
+    for (const t of DIAG) { const r = await testOne(t); res.push({ ...t, ...r }); }
+    diagEl.innerHTML = res.map(r =>
+      '<div class="wb-nettest-diag-row"><i class="ic fa-solid ' + r.icon + '"></i><span>' + esc(r.name) + '</span>' + (r.ok ? '<span class="ok">قابل دسترس · ' + toFa(r.ms) + ' ms</span>' : '<span class="fail">مسدود / خطا</span>') + '</div>'
+    ).join('');
+    diagBtn.disabled = false;
+  });
+})();
 
   
   
